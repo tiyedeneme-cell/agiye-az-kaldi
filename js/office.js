@@ -73,15 +73,23 @@ function office(s,o){
  if(t>=2&&!popped)v+=`<ellipse cx="36" cy="234" rx="22" ry="12" fill="#ff5a8a" stroke="#2b2140" stroke-width="2.5"/><g transform="translate(330 222)"><rect width="56" height="26" rx="3" fill="#16a34a" stroke="#2b2140" stroke-width="2.5"/><path d="M28 0 V26" stroke="#fff" stroke-width="2"/><circle cx="12" cy="-6" r="3" fill="#fff" stroke="#2b2140" stroke-width="1.5"/></g>`;
  if(t>=3&&!popped)v+=`<g transform="translate(240 176)"><rect width="18" height="30" rx="8" fill="#c7f0d8" stroke="#2b2140" stroke-width="2.5"/><text x="9" y="20" font-size="4.6" text-anchor="middle" fill="#2b2140" font-family="Rubik,sans-serif" font-weight="700">KOMBU</text></g>`;
  /* çalışanlar */
- const nw=popped?Math.min(2,hc):Math.min(t===0?3:8,Math.max(hc>0?1:0,Math.round(Math.sqrt(hc)*1.4)));
+ /* çalışanlar: sen + gerçekten işe aldıkların, her biri kendi masasında */
  const slots=t===0?[[250,188],[316,188],[200,214]]:[[110,186],[176,186],[242,186],[308,186],[78,216],[144,216],[210,216],[276,216]];
+ const crew=[{me:1}].concat((s.staff||[]).map(p=>({p})));
+ const nw=Math.min(slots.length,crew.length);
  const sleepers=mor<40?3:mor<60?1:0;
+ let tags='';
  for(let i=0;i<nw;i++){
-  const [x,y]=slots[i],zz=i<sleepers&&!popped;
-  v+=`<g class="ofw${zz?' slp':''}" style="animation-delay:-${(i*.6).toFixed(1)}s">${nested(toonSVG(workerCfg(i+(s.co.name.length*3)),zz?'calm':i%3===1?'grin':undefined),x-26,y-48,50)}</g>`;
+  const [x,y]=slots[i],c=crew[i],zz=!c.me&&i<=sleepers&&!popped;
+  const cfg=c.me?toonOf('sen',s):workerCfg(c.p.look);
+  v+=`<g class="ofw${zz?' slp':''}" style="animation-delay:-${(i*.6).toFixed(1)}s">${nested(toonSVG(cfg,zz?'calm':i%3===1?'grin':undefined),x-26,y-48,50)}</g>`;
   v+=`<g transform="translate(${x-28} ${y})"><rect width="56" height="8" rx="2" fill="${t===0?'#7a5130':'#f4f4f6'}" stroke="#2b2140" stroke-width="2.5"/><path d="M5 8 V30 M51 8 V30" stroke="#2b2140" stroke-width="3"/><rect x="30" y="-15" width="22" height="14" rx="2" fill="#1d1d26" stroke="#2b2140" stroke-width="2"/><rect x="32" y="-13" width="18" height="10" fill="${i%2?'#38bdf8':'#a78bfa'}" class="ofscr"/><path d="M41 -1 V1" stroke="#2b2140" stroke-width="2"/></g>`;
+  const lb=c.me?'SEN':(c.p.n||'').toUpperCase().slice(0,8);
+  tags+=`<g transform="translate(${x} ${y+21})"><rect x="-20" y="-7" width="40" height="11" rx="5" fill="${c.me?'#ff5a3c':'#fff'}" stroke="#2b2140" stroke-width="1.5"/><text y="1.5" font-size="6.5" font-weight="800" text-anchor="middle" fill="${c.me?'#fff':'#2b2140'}" font-family="Rubik,sans-serif">${esc(lb)}</text></g>`;
   if(zz)v+=`<text x="${x-2}" y="${y-44}" font-size="9" font-weight="800" fill="#5b4bff" class="ofz" font-family="Rubik,sans-serif">Zzz</text>`;
  }
+ v+=tags;
+ if(crew.length>nw)v+=`<g transform="translate(352 210)"><circle r="18" fill="#5b4bff" stroke="#2b2140" stroke-width="2.5"/><text y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#fff" font-family="Rubik,sans-serif">+${crew.length-nw}</text></g>`;
  if(popped)v+=`<g transform="translate(250 188)"><rect width="34" height="26" fill="#d8b27a" stroke="#2b2140" stroke-width="2.5"/><path d="M0 8 H34" stroke="#2b2140" stroke-width="2"/><rect x="40" y="6" width="30" height="20" fill="#d8b27a" stroke="#2b2140" stroke-width="2.5"/></g>`;
  v+=`</svg>`;
  /* televizyon yazısı (HTML, kayar haber) */

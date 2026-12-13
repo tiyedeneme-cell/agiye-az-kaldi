@@ -14,7 +14,7 @@ function stageBG(k,s,e){
  const O='#2b2140';
  let v=`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" class="csv" aria-hidden="true">`;
  switch(k){
-  case 'stage':{const tx=(e&&e.stageTxt)||STAGE_TXT.stage[(s.m+((e&&e.id)||'').length)%4];
+  case 'stage':{const tx=(e&&e.stageTxt)||STAGE_TXT.stage[(s.w+((e&&e.id)||'').length)%4];
    v+=`<rect width="400" height="200" fill="#120f2a"/><rect x="60" y="14" width="280" height="92" rx="6" fill="#1f1a4a" stroke="#4b3fa8" stroke-width="3"/><rect x="66" y="20" width="268" height="80" rx="4" fill="url(#cg1)"/><defs><linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b4bff"/><stop offset="1" stop-color="#ff5a8a"/></linearGradient><radialGradient id="cg2"><stop offset="0" stop-color="#fff8c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff8c8" stop-opacity="0"/></radialGradient></defs><text x="200" y="68" text-anchor="middle" font-family="Unbounded,Rubik,sans-serif" font-weight="800" font-size="15" fill="#fff" textLength="${Math.min(250,tx.length*11)}" lengthAdjust="spacingAndGlyphs">${esc(tx)}</text>`;
    v+=`<path d="M70 0 L20 200 H140 Z M330 0 L260 200 H380 Z" fill="url(#cg2)"/><rect y="150" width="400" height="50" fill="#2a2150"/><rect y="148" width="400" height="5" fill="#8a7bff" opacity=".6"/>`+[...Array(16)].map((_,i)=>`<circle cx="${12+i*25}" cy="${196-(i%3)*3}" r="9" fill="#0b0920"/>`).join('');break}
   case 'tv':
