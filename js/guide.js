@@ -1,4 +1,4 @@
-/* AGI'ye Az Kaldı v0.8 — Kaan Hoca'nın parmağı: bir düğmeyi gösterir, hiçbir dokunuşu engellemez. */
+/* AGI'ye Az Kaldı v0.9 — Kaan Hoca'nın parmağı: bir düğmeyi gösterir, hiçbir dokunuşu engellemez. */
 'use strict';
 let GP=null;/* {tab,sel,t,el} */
 function gBlocked(){const v=id=>{const e=$(id);return e&&!e.hidden};return v('#dlg')||v('#modal')||v('#screen')||BUSY}

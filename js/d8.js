@@ -1,4 +1,4 @@
-/* AGI'ye Az Kaldı v0.8 — yeni veri: 2022 başlangıcı, rakip takvimi, trendler, odak, araştırma, yorumlar, yollar, gölge işler */
+/* AGI'ye Az Kaldı v0.9 — yeni veri: 2022 başlangıcı, rakip takvimi, trendler, odak, araştırma, yorumlar, yollar, gölge işler */
 'use strict';
 
 /* oyun Haziran 2022'de başlar: SohbetGPT çıkmadan önce, DeepSink gelmeden önce */
@@ -179,3 +179,10 @@ G.TAGS={
  veri:['VerimiSattılar','{CO}Sızdırıyor','KVKK'],
  bench:['KopyaModel','{CO}Hilesi']
 };
+
+/* ===== v0.9: sade yüzey, derin mekanik ===== */
+/* odak simgeleri ve açılma koşulları: p1 = ilk ürün, p2 = ikinci ürün, r:x = araştırma */
+G.FOC_IC={kolay:'👆',kisilik:'😄',hiz:'⚡',dogru:'🎯',kaynak:'📚',anlat:'🪜',derin:'🔍'};
+G.FOC_UNL={kolay:0,kisilik:0,dogru:0,hiz:'p1',anlat:'p2',kaynak:'r:p_tools',derin:'r:m_long'};
+/* ekip temposu: k = iş hızı, mo = haftalık moral, bug = geliştirirken haftalık hata değişimi */
+G.PACE=[{n:'Rahat',ic:'😌',k:.8,mo:1.2,bug:-.006},{n:'Normal',ic:'🙂',k:1,mo:0,bug:0},{n:'Mesai',ic:'🔥',k:1.35,mo:-3,bug:.012}];

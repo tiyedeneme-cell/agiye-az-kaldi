@@ -1,4 +1,4 @@
-/* AGI'ye Az Kaldı v0.8 — hikâye: mentor, ilk rezalet, teşvik, uzun yaya yayılmış olaylar */
+/* AGI'ye Az Kaldı v0.9 — hikâye: mentor, ilk rezalet, teşvik, uzun yaya yayılmış olaylar */
 'use strict';
 TOONS.memur={sk:2,hd:'square',hr:'side',hc:'#2b211b',hs:'#9a948f',bd:'stubble',gl:'square',of:'suit',oc:'#5b5f6b',tc:'#8a1c2b',ex:'calm'};
 NPC.memur={n:'Teşvik memuru',r:'Yerli YZ Hamlesi masası, 3. kat'};
@@ -182,4 +182,40 @@ G.storyCheck=storyCheck=function(s,R){
  if(s.ended)return;
  for(const id of ['yol1','yol2','yol3']){const e=EV[id];if(!s.seen[id]&&!s.evQ.includes(id)&&!R.ev.includes(id)&&e.cond(s)){R.ev.push(id);return}}
  _sc(s,R);
+};
+
+/* v0.9: topluluklar baştan yoktur. Dünya değiştikçe olaylarla ortaya çıkarlar. */
+const joinC=(id,extra)=>s=>{s.comm[id]=s.w;s.commW=s.w;const g=id==='nefret'?HATERS:byId(SEGS,id);if(extra)extra(s);return `Yeni topluluk: ${g.ic} ${g.n}`};
+Object.assign(EV,{
+ k_kod:{t:'Yazılımcılar seni buldu',scene:'tv',who:'gen1',cond:s=>s.seen.flop!=null&&s.w-s.seen.flop>=3,lines:s=>[
+  ['gen1',`Bir yazılımcı forumunda yeni başlık: "${co(s)} API'si ucuz. Bozuk ama ucuz."`],
+  ['kaan','Yazılımcılar artık seni takip ediyor. Onlar acımasızdır ama bir kez severlerse herkese anlatırlar.']],
+  ch:[{t:'Hoş geldiniz',fx:joinC('kod')}]},
+ k_genel:{t:'Herkes yapay zekâ konuşuyor',scene:'tv',who:'ann',cond:s=>s.w>=22,lines:s=>[
+  ['ann','Son dakika: SohbetGPT beş günde bir milyon kişiye ulaştı. Teyzeler, taksiciler, belediye başkanları... herkes yapay zekâya bir şey soruyor.'],
+  ['gen1','"Yapay zekâya kendimi anlattım, bana terapiste gitmemi söyledi." 2 milyon beğeni.'],
+  ['kaan','İşte beklediğimiz an. Artık sıradan insanlar da yapay zekâ kullanıyor. Pasta büyüdü.']],
+  ch:[{t:'Hadi bakalım',fx:joinC('genel')}]},
+ k_mat:{t:'Okullarda ödev krizi',scene:'tv',who:'ann',cond:s=>hasC(s,'genel')&&s.w>=40,lines:s=>[
+  ['ann','Öğretmenler isyanda: bir lisede aynı kompozisyon 31 kez teslim edildi. Kompozisyonun konusu "dürüstlük".'],
+  ['kaan','Öğrenciler ve matematikçiler artık yapay zekâdan ders çalışıyor. Yeni bir kalabalık.']],
+  ch:[{t:'Not aldım',fx:joinC('mat')}]},
+ k_hukuk:{t:'Uydurma içtihat skandalı',scene:'tv',who:'gen2',cond:s=>hasC(s,'genel')&&s.w>=56,lines:s=>[
+  ['ann','Bir avukat, yapay zekânın uydurduğu altı davayı mahkemeye sundu. Hâkim: "Bu davaların hiçbiri yok. Avukat bey de yakında olmayabilir."'],
+  ['gen2','Hukukçular hem korktu hem meraklandı. Doğru çalışan bir asistana para öderiz. Uyduranına dava açarız.']],
+  ch:[{t:'Anlaşıldı',fx:joinC('hukuk')}]},
+ k_nefret:{t:'İlk işten çıkarma dalgası',scene:'tv',who:'gen1',cond:s=>hasC(s,'genel')&&s.w>=72&&(users(s)>=2000||s.w>=96),lines:s=>[
+  ['ann','Büyük bir çağrı merkezi 3.000 kişiyi işten çıkardı. Yerine yapay zekâ geldi. Yapay zekâ ilk gün müşterilere "sizi çok iyi anlıyorum" dedi.'],
+  ['gen1','#YZKarşıtları hareketi kuruldu. İlk toplantı bir kafede yapıldı. Kafenin kasası yapay zekâlıydı.'],
+  ['kaan','Bu insanlar seni kullanmayacak ama her yaptığına yorum yapacaklar. Sayıları işsizlikle büyür.']],
+  txt:'Ne yapacaksın?',
+  ch:[{t:'Açıklama yap',d:'5 bin $, öfke yavaş başlar',fx:joinC('nefret',s=>{s.cash-=5000;s.impact=Math.max(2,s.impact*.6)})},
+      {t:'Bizi ilgilendirmez',d:'Bedava, öfke hızlı başlar',fx:joinC('nefret',s=>{s.impact=Math.max(8,s.impact+6)})}]}
+});
+const COMM_EV=['k_kod','k_genel','k_mat','k_hukuk','k_nefret'];
+const _sc2=storyCheck;
+G.storyCheck=storyCheck=function(s,R){
+ if(s.ended)return;
+ if(s.w-(s.commW||-99)>=3)for(const id of COMM_EV){const e=EV[id];if(s.seen[id]==null&&!s.evQ.includes(id)&&!R.ev.includes(id)){let ok=false;try{ok=e.cond(s)}catch(x){}if(ok){R.ev.push(id);s.commW=s.w;return}}}
+ _sc2(s,R);
 };

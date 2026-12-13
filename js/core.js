@@ -1,4 +1,4 @@
-/* AGI'ye Az Kaldı v0.8 — oyun çekirdeği: haftalık akış, aynı anda model ve ürün, araştırma, rakip takvimi, para */
+/* AGI'ye Az Kaldı v0.9 — oyun çekirdeği: haftalık akış, aynı anda model ve ürün, araştırma, rakip takvimi, para */
 'use strict';
 G.S=null;
 
@@ -32,12 +32,12 @@ G.hasR=hasR;G.hasPath=path;
 
 /* ---------- yeni oyun ---------- */
 function newGame(o){
- const s={v:8,w:0,cash:6000,run:false,
+ const s={v:9,w:0,cash:6000,run:false,
   f:{name:o.fname,look:o.look},co:{name:o.cname,logo:o.logo,slogan:pick(SLOGANS)},
   office:0,staff:[],nid:1,cands:[],gigs:[],gig:null,
   hw:{pc:1,g1:0,g2:0,g3:0},deliv:[],cloud:0,share:.8,rentOut:false,gpuDisc:1,dlvMul:1,
   models:[],model:null,mp:null,pp:null,prods:[],
-  aware:0,impact:0,morale:75,
+  aware:0,impact:0,morale:75,pace:1,comm:{sempati:0},commW:-99,
   rivals:RIV8.map(r=>Object.assign({},r)),relI:0,rrel:[],
   news:[],newsUsed:{},yp:[],tags:[],
   seen:{},storyW:-99,evQ:[],
@@ -100,8 +100,10 @@ function rivalWeek(s,R){
 }
 
 /* ---------- topluluklar ---------- */
-function segSize(s,id){const g=byId(SEGS,id);return Math.min(g.max,g.base*Math.exp(g.gr*s.w/52))}
-function haters(s){return Math.round(segSize(s,'genel')*s.impact/100*.25+users(s)*s.impact/400)}
+function hasC(s,id){return !!s.comm&&s.comm[id]!=null}
+G.hasC=hasC;
+function segSize(s,id){if(!hasC(s,id))return 0;const g=byId(SEGS,id);return Math.min(g.max,g.base*Math.exp(g.gr*s.w/52))}
+function haters(s){if(!hasC(s,'nefret'))return 0;return Math.round(segSize(s,'genel')*s.impact/100*.25+users(s)*s.impact/400)}
 function segUsers(s){const o={};for(const g of SEGS)o[g.id]=0;for(const p of s.prods)for(const k in p.seg)o[k]+=p.seg[k];return o}
 G.segSize=segSize;G.haters=haters;G.segUsers=segUsers;
 
@@ -109,10 +111,11 @@ G.segSize=segSize;G.haters=haters;G.segUsers=segUsers;
 /* ham haftalık üretim */
 function out(s){
  let T=0,D=0,R=0,M=0;const fg=s.gig&&!s.gig.staff?.5:1;
- T+=2*fg;D+=2*fg;R+=1*fg;
  const sg=s.gig&&s.gig.staff?.7:1,mo=.7+.5*s.morale/100;
+ T+=2*fg*mo;D+=2*fg*mo;R+=1*fg*mo;
  for(const p of s.staff){const k=p.sk*.8*mo*sg;
   if(p.role==='muh'){T+=k;}else if(p.role==='tas'){D+=k}else if(p.role==='ars'){R+=k*.6;T+=k*.25}else if(p.role==='paz'){M+=k;D+=k*.2}}
+ const pk=(PACE[s.pace]||PACE[1]).k;T*=pk;D*=pk;R*=pk;M*=pk;
  if(path(s,'open'))R*=1.3;
  return {T,D,R,M};
 }
@@ -195,6 +198,7 @@ function ptLock(s,T){/* ürün türü açık mı? null = açık, yoksa sebep */
  if(!s.model)return 'model';
  const need={kod:'p_tools',hukuk:'m_long',ara:'p_agent'}[T.id];
  if(need&&!hasR(s,need))return 'res:'+need;
+ if(!T.seg.some(g=>hasC(s,g)))return 'comm';
  if(s.model.q<T.minQ)return 'q';
  return null;
 }
@@ -202,7 +206,7 @@ G.ptLock=ptLock;
 function prodNeed(s,Z){return Z.exp*(1+s.w/130)*(hasR(s,'p_ux')?.85:1)*(path(s,'fast')?.85:1)}
 function startProd(s,type,size,f1,f2){
  const T=byId(PTYPES,type),Z=byId(PSIZE,size);if(!T||!Z||s.pp||!s.model)return false;
- if(ptLock(s,T)||s.staff.length<Z.minStaff||!f1||f1===f2)return false;
+ if(ptLock(s,T)||s.staff.length<Z.minStaff||!f1||f1===f2||!focOpen(s,f1)||(f2&&(!focOpen(s,f2)||!f2Open(s))))return false;
  s.pp={kind:'prod',type,size,f1,f2:f2||null,phase:'gelistir',T:0,D:0,need:prodNeed(s,Z),wk:0,bugs:.3,tw:0,w0:s.w};
  return true;
 }
@@ -246,7 +250,7 @@ function projWeek(s,R){
  }
  const p=s.pp;
  if(p&&p.phase!=='hazir'){
-  if(p.phase==='gelistir'){const l=load(s);let t=l.T,d=l.D;if(t+d<.5){t+=.25;d+=.25}p.T+=t;p.D+=d;p.wk++;if(p.T+p.D>=p.need){p.phase='test';p.tw=0;R.phase=1}}
+  if(p.phase==='gelistir'){const l=load(s);let t=l.T,d=l.D;if(t+d<.5){t+=.25;d+=.25}p.T+=t;p.D+=d;p.wk++;p.bugs=clamp(p.bugs+(PACE[s.pace]||PACE[1]).bug,.12,.6);if(p.T+p.D>=p.need){p.phase='test';p.tw=0;R.phase=1}}
   else if(p.phase==='test'){p.tw++;testStep(s,p);if(p.tw>=testWk(s,p)){p.phase='hazir';R.stop.push('hazir')}}
  }
 }
@@ -281,15 +285,22 @@ function focScore(type,f1,f2){const I=IMP[type];return (2*(I[f1]||0)+(f2?(I[f2]|
 function bestFocus(type){const I=IMP[type];return Object.keys(I).sort((a,b)=>I[b]-I[a])[0]}
 G.focScore=focScore;G.bestFocus=bestFocus;
 function learn(s,type,f,v){s.know[type]=s.know[type]||{};s.know[type][f]=v}
+/* odaklar zamanla açılır: başta üç odak, ikinci odak ilk üründen sonra */
+function nProd(s){return s.prods.filter(p=>p.type!=='api').length}
+function focOpen(s,f){const u=FOC_UNL[f];if(!u)return true;if(u==='p1')return nProd(s)>=1;if(u==='p2')return nProd(s)>=2;if(u.startsWith('r:'))return hasR(s,u.slice(2));return true}
+function focList(s){return Object.keys(FOCI).filter(f=>focOpen(s,f))}
+function f2Open(s){return nProd(s)>=1}
+G.focOpen=focOpen;G.focList=focList;G.f2Open=f2Open;G.nProd=nProd;
 /* tekrar etmeyen seçim: aynı yorum bir daha çıkmaz, havuz bitince sıfırlanır */
 function pickU(s,arr,tag){const k=x=>tag+':'+x;let L=arr.filter(x=>!s.revUsed[k(x)]);if(!L.length){for(const x of arr)delete s.revUsed[k(x)];L=arr}const x=pick(L);s.revUsed[k(x)]=s.w;return x}
 G.pickU=pickU;
 function fillT(s,t,o){const tr=topRival(s);return t.replace(/\{rm\}/g,tr?tr.model:'büyük modeller').replace(/\{rc\}/g,tr?tr.n:'büyükler').replace(/\{yil\}/g,yearOf(s.w)).replace(/\{prev\}/g,o.prev!=null?String(o.prev).replace('.',','):'').replace(/\{sc\}/g,o.sc).replace(/\{last\}/g,o.last||'önceki sürüm').replace(/\{co\}/g,s.co.name).replace(/\{f\}/g,s.f.name).replace(/\{p\}/g,o.p||'')}
 function mkReviews(s,type,score,miss){
  const T=type==='api'?PT_API:byId(PTYPES,type);
- const pool=[];for(const g of T.seg)for(const c of CRITICS[g]||[])pool.push([g,c]);
+ let SG=T.seg.filter(g=>hasC(s,g));if(!SG.length)SG=['sempati'];
+ const pool=[];for(const g of SG)for(const c of CRITICS[g]||[])pool.push([g,c]);
  pool.sort(()=>Math.random()-.5);const rv=pool.slice(0,3);
- if(s.impact>18&&(s.prods.length>1||s.models.length>1))rv.push(['nefret',pick(CRITICS.nefret)]);else{const g=pick(T.seg.concat(['sempati']));rv.push([g,pick(CRITICS[g])])}
+ if(hasC(s,'nefret')&&s.impact>18&&(s.prods.length>1||s.models.length>1))rv.push(['nefret',pick(CRITICS.nefret)]);else{const g=pick(SG.concat(['sempati']));rv.push([g,pick(CRITICS[g])])}
  const mem=s.revMem[type];const band=score<4.5?'lo':score<7.5?'mid':'hi';
  let usedCmp=false,usedMem=false;
  return rv.slice(0,4).map(([g,who],i)=>{
@@ -306,7 +317,7 @@ function bonusFor(s,type){let b=hasR(s,'p_ux')?.3:0;if((type==='chat'||type==='m
 function modelScore(s,q){const r=clamp(q/rivalTop(s),0,1.2);return 10*Math.pow(r,1.4)/Math.pow(1.2,1.4)}
 function release(s,p,price,nameIn){
  if(!p||p.phase!=='hazir')return null;
- const top=rivalTop(s);let rep;
+ const top=rivalTop(s);let rep;const fo0=focList(s),f20=f2Open(s);
  if(p.kind==='model'){
   let q=modelPuan(s,p);const Z=byId(MSIZE,p.size);
   if(p.bench)q=Math.min(Z.cap+6,q+5);
@@ -333,8 +344,9 @@ function release(s,p,price,nameIn){
   const x={id:'p'+(s.nid++),type:p.type,size:p.size,f1:p.f1,f2:p.f2,n:nm,price:price||'frem',users:0,seg:{},score,peak:0,appeal:1,relW:s.w,w:s.w,mv:s.model.v};
   s.prods.push(x);
   const best=bestFocus(p.type);
-  learn(s,p.type,p.f1,IMP[p.type][p.f1]);if(p.f2)learn(s,p.type,p.f2,IMP[p.type][p.f2]);learn(s,p.type,best,3);
+  learn(s,p.type,p.f1,IMP[p.type][p.f1]);if(p.f2)learn(s,p.type,p.f2,IMP[p.type][p.f2]);
   rep={kind:'prod',n:nm,score,type:p.type,pr,mix,fit,foc,f1:p.f1,f2:p.f2,best,reviews:mkReviews(s,p.type,score,p.f1!==best?best:null),hint:hintFor(s,p,T,pr,mix,fit,foc,rep2,best)};
+  rep.unl=focList(s).filter(f=>!fo0.includes(f));rep.f2new=!f20&&f2Open(s);
   s.aware=clamp(s.aware+score*score/75*(1-s.aware/100)*Z.uMul*.6*(path(s,'open')?1.5:1),0,100);
  }else{
   const x=s.prods.find(q=>q.id===p.pid);const old=x.score;
@@ -351,13 +363,12 @@ function release(s,p,price,nameIn){
 }
 G.release=release;
 function hintFor(s,p,T,pr,mix,fit,foc,rep2,best){
- const kn=`${T.n} için en önemli şey "${FOCI[best].n}" çıktı.`;
  if(rep2>=2)return 'Son zamanlarda aynı türde çok ürün çıkardın, kullanıcılar sıkıldı. Başka bir ürün türü dene ya da eskisini güncelle.';
  if(fit<.5)return 'Model zayıf. Ürün ne kadar iyi olursa olsun, altındaki model kötüyse kullanıcı fark ediyor. Daha büyük bir model eğit.';
- if(foc<.75){const w=IMP[p.type][p.f1]<=1?` "${FOCI[p.f1].n}" bu ürün için ${IMP_TXT[IMP[p.type][p.f1]]}.`:'';return `Odağı tutturamadık.${w} ${kn} Bunu artık ürün ekranında görebilirsin.`}
+ if(foc<.75)return IMP[p.type][p.f1]<=1?`"${FOCI[p.f1].n}" bu ürünün kullanıcılarını pek ilgilendirmedi. Eleştirmenlerin ne istediğine bak.`:'Odak fena değil ama tam isabet değil. Yorumlarda ipucu var.';
  if(pr<.6)return 'Ekip bu ürün için küçük kaldı, ürün yarım hissettiriyor. Daha çok mühendis ve tasarımcı al ya da daha küçük ürün yap.';
  if(mix<.6)return T.mix>.5?'Bu ürün daha çok teknik iş istiyor. Mühendis al.':'Bu ürün daha çok tasarım istiyor. Tasarımcı al.';
- return `İyi iş. ${kn} Böyle devam et.`;
+ return foc>=.95?'Tam isabet. Kullanıcılar tam bunu istiyordu.':'İyi iş. Böyle devam et.';
 }
 /* ---------- Y paylaşımları ve etiketler ---------- */
 function tagTxt(s,t,pn){const c=s.co.name.replace(/\s+/g,'').replace(/[^\wçğıöşüÇĞİÖŞÜ]/g,'');return t.replace('{CO}',c).replace('{P}',(pn||'').replace(/\s+/g,'').replace(/[^\wçğıöşüÇĞİÖŞÜ]/g,'')).replace('{YZ}','YZ')}
@@ -426,6 +437,11 @@ function weekTick(s){
  s.deliv=s.deliv.filter(d=>d.left>0);
  projWeek(s,R);
  resWeek(s,R);
+ /* ekip temposu: mesai hızlandırır ama moral düşer, moral bitince insanlar gider */
+ {const pc=PACE[s.pace]||PACE[1];const busy=!!(s.pp&&s.pp.phase!=='hazir')||!!(s.mp&&s.mp.phase!=='hazir');
+  let dm=pc.mo;if(s.pace===1)dm=(70-s.morale)*.04;if(!busy&&s.pace===2)dm=-1;
+  s.morale=clamp(s.morale+dm,0,100);
+  if(s.staff.length&&s.morale<25&&Math.random()<(s.pace===2?.07:.025)){const q=pick(s.staff);s.staff=s.staff.filter(x=>x!==q);R.notes.push(`😫 ${q.n} tükendi ve istifa etti.`);R.stop.push('istifa');s.morale=clamp(s.morale+6,0,100)}}
  /* yan iş */
  if(s.gig){s.gig.left--;if(s.gig.left<=0){const g=byId(GIGS,s.gig.id)||{n:'Teşvik evrakı',pay:0};const py=g.pay?gigPay(s,g):0;s.cash+=py;R.notes.push(`💼 Yan iş bitti: ${g.n}.${py?' +'+money(py):''}`);s.gig=null;R.stop.push('gig');s.flags.gigs=(s.flags.gigs||0)+1}}
  /* teşvik evrakı */
@@ -439,7 +455,7 @@ function weekTick(s){
  const o=ld.o;
  s.aware=clamp(s.aware+o.M*.02*(1-s.aware/100)-s.aware*.002,0,100);
  const ig=(.04+Math.min(.06,users(s)/2e7))*(path(s,'safe')?.6:1)*(hasR(s,'g_filter')?.7:1)*(path(s,'fast')?1.2:1);
- s.impact=clamp(s.impact+ig,0,100);
+ if(hasC(s,'nefret'))s.impact=clamp(s.impact+ig,0,100);
  rivalWeek(s,R);
  /* kilometre taşları */
  const u=users(s);
@@ -478,7 +494,7 @@ function monthEnd(s,R){
  const pref=pool.filter(([x])=>x[0]===tier&&(x[1]==='is'||x[1]==='nefret'));
  const pk=(tier>0&&pref.length&&Math.random()<.35+tier*.2)?pick(pref):pool.length?pick(pool):null;
  if(pk){s.newsUsed[pk[1]]=1;addNews(s,pk[0][2])}else s.newsUsed={};
- if(Math.random()<.6){const hate=s.impact>30&&Math.random()<.4;const y2=hate?pick(YP8.hate):pick(YP.rnd);postY(s,y2[0],y2[1],hate?addTag(s,'hate'):null)}
+ if(Math.random()<.6){const hate=hasC(s,'nefret')&&s.impact>30&&Math.random()<.4;const y2=hate?pick(YP8.hate):pick(YP.rnd);postY(s,y2[0],y2[1],hate?addTag(s,'hate'):null)}
  if(s.aware>=4&&s.impact>20&&Math.random()<.3){const x=pick(YP8.ins);postY(s,x[0],x[1],null)}
  for(const t of s.tags)t.n=Math.round(t.n*.7);s.tags=s.tags.filter(t=>t.n>50||s.w-t.w<8);
  if(mon(s.w)%3===0&&s.w>=12)R.stop.push('haber');
