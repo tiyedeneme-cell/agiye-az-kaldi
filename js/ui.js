@@ -37,7 +37,7 @@ function renderTop(){
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===TAB));
  const al=alerts(s).filter(a=>a.tone==='bad').length;const nb=document.querySelector('#nav [data-v="merkez"] em');if(nb)nb.textContent=al?al:'';
 }
-function render(){if(!S)return;renderTop();$('#main').innerHTML=({merkez:tMerkez,ekip:tEkip,model:tModel,altyapi:tAlt,finans:tFin,dunya:tDunya})[TAB]();$('#main').scrollTop=$('#main').scrollTop}
+function render(){if(!S)return;renderTop();$('#main').innerHTML='<div class="mw">'+({merkez:tMerkez,ekip:tEkip,model:tModel,altyapi:tAlt,finans:tFin,dunya:tDunya})[TAB]()+'</div>';$('#main').scrollTop=$('#main').scrollTop}
 
 /* ---------- uyarılar ve danışman ---------- */
 function alerts(s){

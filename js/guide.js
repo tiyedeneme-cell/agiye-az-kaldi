@@ -58,6 +58,7 @@ function gStep(s){
   const id=s.gq[0],g=GOALS[id];
   if(!g||s.gdone[id]){s.gq.shift();s.gi=0;continue}
   if(s.gi===0&&!s.gst){s.gst=1;for(const k of g.unl||[])s.unl[k]=1}
+  if(s.gskip){for(const k of g.unl||[])s.unl[k]=1;s.gdone[id]=1;s.gq.shift();s.gi=0;s.gst=0;continue}
   const st=g.steps[s.gi];
   if(!st){s.gdone[id]=1;s.gq.shift();s.gi=0;s.gst=0;continue}
   if(st.nav&&TAB===st.nav){s.gi++;continue}
@@ -76,26 +77,48 @@ function guideTick(){
  const cur=gStep(s);
  renderNavLocks();
  if(!cur){gHide();return}
- GD=cur;gDraw();
+ const first=!GD||GD.el!==cur.el||GD.st!==cur.st;GD=cur;gDraw(first);
 }
-function gDraw(){
+function gDraw(first){
  if(!GD)return;
  const {st,el}=GD;
  let o=$('#guide');if(!o){o=document.createElement('div');o.id='guide';document.body.appendChild(o)}
  o.hidden=false;
  document.querySelectorAll('.g-on').forEach(e=>{if(e!==el)e.classList.remove('g-on')});
  el.classList.add('g-on');
- let r=el.getBoundingClientRect();const H=window.innerHeight||700;
- if(!st.nav&&(r.top<60||r.bottom>H-140)&&el.scrollIntoView){el.scrollIntoView({block:'center'});r=el.getBoundingClientRect()}
- const pad=6,top=Math.max(4,r.top-pad),h=Math.min(H-top-4,r.height+pad*2);
- const below=top+h<H*.5;
+ const H=window.innerHeight||700,W=window.innerWidth||400;
+ let r=el.getBoundingClientRect();
+ /* sadece adım ilk çizildiğinde kaydır; kullanıcı sonra serbestçe kaydırabilsin */
+ if(first&&!st.nav&&el.scrollIntoView&&(r.top<70||r.bottom>H-150)){el.scrollIntoView({block:r.height>H*.5?'start':'center'});r=el.getBoundingClientRect()}
+ const pad=6,top=Math.max(4,r.top-pad),bot=Math.min(H-4,r.bottom+pad),h=Math.max(20,bot-top);
+ const left=Math.max(4,r.left-pad),wd=Math.min(W-8,r.width+pad*2);
+ const sa=top,sb=H-bot;/* üstte ve altta kalan boşluk */
  const w=resolveWho('cof',S);
- o.innerHTML=`<div class="ghole" style="left:${Math.max(4,r.left-pad)}px;top:${top}px;width:${r.width+pad*2}px;height:${h}px"></div>
- ${st.ok?'':`<div class="gfing" style="left:${r.left+r.width/2-18}px;top:${below?top+h-6:top-40}px">${below?'👆':'👇'}</div>`}
- <div class="gbox" style="${below?`top:${Math.min(H-200,top+h+(st.ok?10:34))}px`:`bottom:${Math.max(10,H-top+(st.ok?10:34))}px`}">
-  <div class="tpp pp">${P(w,S,'grin')}</div><div class="ttx"><p>${esc(st.x)}</p>${st.ok?`<div class="tbt">${btn('gOk',null,'Tamam','sm pri')}</div>`:''}</div>
- </div>`;
+ const fing=st.ok?'':(sb>=sa?`<div class="gfing" style="left:${r.left+r.width/2-18}px;top:${Math.min(H-50,bot-6)}px">👆</div>`:`<div class="gfing" style="left:${r.left+r.width/2-18}px;top:${Math.max(4,top-40)}px">👇</div>`);
+ o.innerHTML=`<div class="ghole" style="left:${left}px;top:${top}px;width:${wd}px;height:${h}px"></div>${fing}
+ <div class="gbox"><div class="tpp pp">${P(w,S,'grin')}</div><div class="ttx"><p>${esc(st.x)}</p><div class="tbt">${btn('gSkip',null,'Rehberi kapat','sm ghost')}${st.ok?btn('gOk',null,'Tamam','sm pri'):''}</div></div></div>`;
+ gPlace();
 }
+/* konuşma kutusunu her zaman ekranın içinde tut: boşluk neredeyse oraya, yoksa altta sabit */
+function gPlace(){
+ const o=$('#guide');if(!o||o.hidden||!GD)return;
+ const b=o.querySelector('.gbox'),hole=o.querySelector('.ghole');if(!b||!hole)return;
+ const H=window.innerHeight||700,bh=b.offsetHeight||130;
+ const top=parseFloat(hole.style.top)||0,bot=top+(parseFloat(hole.style.height)||0);
+ const gap=GD.st.ok?10:44;
+ let y;
+ if(H-bot>=bh+gap+8)y=bot+gap;
+ else if(top>=bh+gap+8)y=top-gap-bh;
+ else y=H-bh-12-((S&&$('#nav'))?($('#nav').offsetHeight||0):0);
+ y=Math.max(8,Math.min(H-bh-8,y));
+ b.style.top=y+'px';b.style.bottom='auto';
+}
+function gRedraw(){if(!GD)return;const o=$('#guide');if(!o||o.hidden)return;
+ const r=GD.el.getBoundingClientRect(),H=window.innerHeight||700,W=window.innerWidth||400,pad=6;
+ const top=Math.max(4,r.top-pad),bot=Math.min(H-4,r.bottom+pad);
+ const hole=o.querySelector('.ghole');if(hole){Object.assign(hole.style,{left:Math.max(4,r.left-pad)+'px',top:top+'px',width:Math.min(W-8,r.width+pad*2)+'px',height:Math.max(20,bot-top)+'px'})}
+ const f=o.querySelector('.gfing');if(f)f.style.display=(r.bottom<0||r.top>H)?'none':'';
+ gPlace()}
 function renderNavLocks(){
  const s=S;if(!s)return;
  document.querySelectorAll('#nav button').forEach(b=>{const k=b.dataset.v;const lk=k!=='merkez'&&!U(s,k);b.classList.toggle('lk',lk);b.classList.toggle('nw',!lk&&!!s.unl&&!!s.unl[k]&&!(s.tabSeen&&s.tabSeen[k])&&k!=='merkez')});
@@ -110,16 +133,19 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#guide .gbox')||e.target.closest('#tour'))return;
  if(GD.el.contains(e.target)&&!GD.st.ok){S.gi++;gHide();setTimeout(guideTick,30);return}
  e.stopPropagation();e.preventDefault();
+ /* bilgi adımında ekrana dokunmak = Tamam */
+ if(GD.st.ok){ACT.gOk();return}
  const b=o.querySelector('.gbox');if(b){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}
  sfx('no');
 },true);
 ACT.gOk=()=>{if(!S)return;S.gi++;GD=null;guideTick()};
+ACT.gSkip=()=>{if(!S)return;S.gskip=1;gStep(S);gHide();toast('Rehber kapandı. Yeni şeyler yine açılacak, YENİ etiketiyle.');save()};
 /* her çizimden sonra rehberi güncelle */
 const _render=render;render=function(){_render();if(S){if(!S.tabSeen)S.tabSeen={};S.tabSeen[TAB]=1}guideTick()};
 const _close=closeModal;closeModal=function(){_close();setTimeout(guideTick,30)};
 const _tab=ACT.tab;ACT.tab=v=>{if(S&&!U(S,v)){toast(LOCKMSG[v]||'Henüz kilitli.');sfx('no');return}_tab(v)};
-window.addEventListener('resize',()=>{if(GD)gDraw()});
-document.addEventListener('scroll',()=>{if(GD)gDraw()},true);
+window.addEventListener('resize',()=>{if(GD)gRedraw()});
+document.addEventListener('scroll',()=>{if(GD)gRedraw()},true);
 G.guideTick=guideTick;
 /* bir pencere açılınca ya da kapanınca rehberi hemen gizle/yeniden çiz */
 if(window.MutationObserver){const mo=new MutationObserver(()=>{if(gBlocked())gHide();else setTimeout(guideTick,30)});
