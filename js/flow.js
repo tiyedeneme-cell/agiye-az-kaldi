@@ -1,8 +1,9 @@
-/* AGI'ye Az Kaldı v0.7 — akış: akan zaman, olaylar, proje kurma, yayın ve eleştiriler, kutlamalar */
+/* AGI'ye Az Kaldı v0.8 — akış: akan zaman, olaylar, proje kurma, yayın ve eleştiriler, kutlamalar */
 'use strict';
 
 /* ---------- modallar ---------- */
-function modal(html,cls){const m=$('#modal');m.className=cls||'';m.querySelector('.mb').innerHTML=html;m.hidden=false;m.querySelector('.mb').scrollTop=0;sfx('page')}
+/* keep: aynı modalı yeniden çizerken kaydırma yerini koru (odak seçerken yukarı zıplamasın) */
+function modal(html,cls,keep){const m=$('#modal'),mb=m.querySelector('.mb');const y=keep&&!m.hidden?mb.scrollTop:0;m.className=cls||'';mb.innerHTML=html;m.hidden=false;mb.scrollTop=y;if(!keep)sfx('page')}
 function closeModal(){$('#modal').hidden=true;const n=MNEXT;MNEXT=null;if(n)n()}
 let MNEXT=null;
 function modalThen(html,cls,next){modal(html,cls);MNEXT=next}
@@ -25,7 +26,7 @@ function stepDlg(){
  const d=DQ,s=S,box=$('#dlg .db');
  if(d.phase==='lines'){
   const [who,txt]=d.lines[d.i];const w=resolveWho(who,s);const v=dispWho(w);
-  box.innerHTML=`<div class="dh"><span>${esc(d.e.t)}</span><em>${d.i+1}/${d.lines.length}</em></div>`+cutStage(d,s,w==='nar'?'nar':v,lineMood(txt,v))+(w==='nar'?`<div class="cbx nar"><p id="dt"></p></div>`:`<div class="cbx ${d.cast&&d.cast[1]===v?'rt':''}"><b>${esc(nm(v))}<small>${esc(rl(v))}</small></b><p id="dt"></p></div>`)+`<button class="b pri wide" data-a="dnext">Devam</button>`;
+  box.innerHTML=`<div class="dh"><span>${esc(d.e.t)}</span><em>${d.i+1}/${d.lines.length}</em></div>`+cutStage(d,s,w==='nar'?'nar':v,lineMood(txt,v))+(w==='nar'?`<div class="cbx nar"><p id="dt"></p></div>`:`<div class="cbx ${d.cast&&d.cast[1]===v?'rt':''}" style="--cc:${PORT_BG[v]||'#ffc23c'}"><b>${esc(nm(v))}<small>${esc(rl(v))}</small></b><p id="dt"></p></div>`)+`<button class="b pri wide" data-a="dnext">Devam</button>`;
   $('#dlg').classList.add('cut');typeInto($('#dt'),txt,w);return;
  }
  if(d.phase==='choice'){
@@ -33,7 +34,7 @@ function stepDlg(){
   const chs=(e.ch||[{t:'Devam',fx:()=>''}]).filter(c=>{try{return !c.req||c.req(s)}catch(x){return false}});d.chs=chs;
   if(chs.length===1&&!txt&&d.lines.length){box.innerHTML=box.innerHTML.replace(/<button class="b pri wide" data-a="dnext">Devam<\/button>/,'')+`<button class="b pri wide" data-a="dch" data-v="0">${esc(chs[0].t)}</button>`;return}
   const v=dispWho(w);$('#dlg').classList.add('cut');
-  box.innerHTML=`<div class="dh"><span>${esc(e.t)}</span></div>`+cutStage(d,s,txt?(w==='nar'?'nar':v):'sen',txt?lineMood(txt,v):'n')+(txt?(w==='nar'?`<div class="cbx nar"><p>${esc(txt)}</p></div>`:`<div class="cbx ${d.cast&&d.cast[1]===v?'rt':''}"><b>${esc(nm(v))}<small>${esc(rl(v))}</small></b><p>${esc(txt)}</p></div>`):'')+
+  box.innerHTML=`<div class="dh"><span>${esc(e.t)}</span></div>`+cutStage(d,s,txt?(w==='nar'?'nar':v):'sen',txt?lineMood(txt,v):'n')+(txt?(w==='nar'?`<div class="cbx nar"><p>${esc(txt)}</p></div>`:`<div class="cbx ${d.cast&&d.cast[1]===v?'rt':''}" style="--cc:${PORT_BG[v]||'#ffc23c'}"><b>${esc(nm(v))}<small>${esc(rl(v))}</small></b><p>${esc(txt)}</p></div>`):'')+
   `<div class="chs">${chs.map((c,i)=>{const dd=typeof c.d==='function'?c.d(s):c.d;return `<button class="ch" data-a="dch" data-v="${i}"><b>${esc(c.t)}</b>${dd?`<small>${esc(dd)}</small>`:''}</button>`}).join('')}</div>`;
   return;
  }
@@ -66,13 +67,13 @@ function runQueue(done){
 /* ---------- akan zaman ---------- */
 let TIMER=null;
 function blocked(){const v=q=>{const e=$(q);return e&&!e.hidden};return v('#dlg')||v('#modal')||v('#screen')||BUSY}
-function startTime(){if(!S||S.ended)return;if(S.proj&&S.proj.phase==='hazir'){toast('Önce bekleyen projeye yayın onayı ver.');ACT.relOpen();return}S.run=true;renderPlay();clearInterval(TIMER);TIMER=setInterval(loop,Math.round(700/(CFG.speed||1)));sfx('tap')}
+function startTime(){if(!S||S.ended)return;if(readyP(S)){toast('Önce bekleyen projeye yayın onayı ver.');ACT.relOpen();return}S.run=true;renderPlay();clearInterval(TIMER);TIMER=setInterval(loop,Math.round(700/(CFG.speed||1)));sfx('tap')}
 function stopTime(){if(S)S.run=false;clearInterval(TIMER);TIMER=null;if(S)renderPlay()}
 G.startTime=startTime;G.stopTime=stopTime;
 function loop(){if(!S||!S.run){stopTime();return}if(blocked())return;stepWeek()}
 function stepWeek(){
  const s=S,R=weekTick(s);
- if(R.mon){sfx('month');const h=s.hist[s.hist.length-1];if(h&&!R.notes.length)toast(`${AYLAR[h.m%12]} bitti · gelir ${money(h.rev)} · gider ${money(h.cost)}`)}
+ if(R.mon){sfx('month');if(R.rep)repBanner(R.rep)}
  if(R.notes.length){toast(R.notes[R.notes.length-1],'good');if(R.stop.includes('teslimat'))sfx('cash');else sfx('coin')}
  if(R.phase&&s.models.length===0)sfx('ping');
  if(s.ended){stopTime();render();setTimeout(showEnding,300);return}
@@ -84,64 +85,97 @@ function stepWeek(){
   runQueue(()=>{BUSY=false;if(S.ended){showEnding();return}save();render();
    if(R.stop.includes('hazir')){sfx('win');pointAdvice()}
    else if(R.stop.includes('sunucu')){sfx('alert');pointAdvice()}
-   else if(R.stop.includes('olay')||R.stop.includes('tesvik')||R.stop.includes('gig')||R.stop.includes('teslimat'))pointAdvice(true)});
+   else if(R.stop.includes('olay')||R.stop.includes('tesvik')||R.stop.includes('gig')||R.stop.includes('teslimat')||R.stop.includes('arastirma'))pointAdvice(true)});
   return;
  }
  render();if(R.mon)save();
 }
 G.stepWeek=stepWeek;
-function pointAdvice(soft){if(!S)return;const a=advice(S);if(a&&a.sel&&(!soft||S.tut))point(a.tab,a.sel,a.t)}
+function pointAdvice(soft){if(!S||CFG.kaanMute)return;const a=advice(S);if(a&&a.sel&&(!soft||S.tut))point(a.tab,a.sel,a.t)}
+
+/* ---------- ay raporu: dokunuşu engellemeyen şerit ---------- */
+let RBT=null;
+function repBanner(r){
+ let e=$('#repb');if(!e){e=document.createElement('div');e.id='repb';document.body.appendChild(e)}
+ e.innerHTML=`<div><b>📊 ${esc(monName(r.m))} raporu</b><span>Gelir <i class="pos">${money(r.rev)}</i> · Gider <i class="neg">${money(r.cost)}</i> · Net <i class="${r.net>=0?'pos':'neg'}">${sgn(r.net)}</i></span></div><button class="b sm" data-a="repOpen" data-v="0">Ayrıntı</button><button class="x" data-a="repX" aria-label="Kapat">✕</button>`;
+ e.className='on';clearTimeout(RBT);RBT=setTimeout(()=>{e.className=''},6500);
+}
+function repModal(i){const s=S,r=s.reps[+i||0];if(!r)return;$('#repb')&&($('#repb').className='');modal(`<h2>📊 ${esc(monName(r.m))} raporu</h2>${repHTML(s,r)}<div class="mrow">${btn('repOpen',(+i||0)+1,'‹ Önceki ay','ghost',!s.reps[(+i||0)+1])}${btn('close',null,'Kapat','pri')}</div>`,'pm')}
+
+/* ---------- araştırma ağacı ---------- */
+function resModal(){
+ const s=S,r=s.res;
+ const br=Object.keys(RBRANCH).map(b=>{const L=RTREE.filter(n=>n.b===b);return `<div class="rbr"><h4>${RBRANCH[b].ic} ${RBRANCH[b].n}</h4>${L.map(n=>{
+  const done=r.done[n.id]!=null,av=rAvail(s,n),vis=rVisible(s,n),cur=r.cur===n.id;
+  if(!vis)return `<div class="rn lk"><b>❓ ???</b><small>Önce: ${n.req.map(x=>rVisible(s,rNode(x))?esc(rNode(x).n):'???').join(' + ')}</small></div>`;
+  return `<button class="rn ${done?'ok':cur?'on':''}" data-a="resSet" data-v="${n.id}" ${done||!av?'disabled':''}><b>${done?'✅ ':cur?'🔬 ':''}${esc(n.n)}</b><small>${esc(n.d)}</small><em>${done?'Bitti':cur?`${Math.round(r.acc)}/${n.c}`:n.c+' puan'}</em></button>`}).join('')}</div>`}).join('');
+ modal(`<h2>🔬 Araştırma ağacı</h2><p class="mut">Araştırmacılar her hafta puan üretir (${sc1(out(s).R*.6)}/hafta). Bir dal bitince yenisi görünür. Yarım bıraktığın puan kaybolmaz, sonraki araştırmaya geçer.</p><div class="rtree">${br}</div>${btn('close',null,'Kapat','pri wide')}`,'pm',RES_KEEP);RES_KEEP=false;
+}
+let RES_KEEP=false;
 
 /* ---------- yeni model ---------- */
 let NM=null;
-function modelModal(){
+function modelModal(keep){
  const s=S;if(!NM)NM={size:MSIZE.filter(z=>canModel(s,z)).slice(-1)[0].id,data:'wiki'};
  const tot=totalTF(s);
- const Z=byId(MSIZE,NM.size),D=byId(DATA,NM.data);
- const wk=Z.dw+Math.ceil(Z.work/Math.max(.01,tot*s.share))+2+MSIZE.indexOf(Z);
+ const Z=byId(MSIZE,NM.size);
+ const wk=Z.dw+Math.ceil(workOf(s,Z)/Math.max(.01,tot*s.share))+testWk(s,{kind:'model',size:Z.id});
  const cost=NM.data==='lic'?Z.lic:0;
+ const nOk=MSIZE.filter(z=>canModel(s,z)).length,nxt=MSIZE[nOk];
  modal(`<h2>🧠 Model eğit</h2>
- <div class="kaan">${P('kaan',s,'grin')}<p>${s.models.length?'Daha büyük model daha akıllıdır ama daha çok güç ister. Gücün yetmeyen boyları açmak için GPU al.':'Eğitim üç aşamadır: <b>veri hazırlığı</b>, <b>eğitim</b> (bilgisayar veriyi okuyup öğrenir) ve <b>test</b>. Senin tek ekran kartın var, o yüzden sadece "Minik" model açık. Bu ilk model kötü olacak. Herkesinki öyle.'}</p></div>
+ <div class="kaan">${P('kaan',s,'grin')}<p>${s.models.length?'Daha büyük model daha akıllıdır ama daha çok güç ister. Eğitimi bilgisayar yapar, bu sırada ekip ürün geliştirebilir.':'Eğitim üç aşamadır: <b>veri hazırlığı</b>, <b>eğitim</b> (bilgisayar veriyi okuyup öğrenir) ve <b>test</b>. Senin tek ekran kartın var, o yüzden sadece "Minik" model açık. Bu ilk model kötü olacak. Herkesinki öyle.'}</p></div>
  <h4>Boyut <small>sende ${num(tot)} TF güç var</small></h4>
- ${MSIZE.slice(0,Math.min(MSIZE.length,MSIZE.findIndex(z=>!canModel(s,z))+1||MSIZE.length)).map(z=>{const ok=canModel(s,z);return `<button class="pick ${NM.size===z.id?'on':''}" data-a="nmSet" data-v="size|${z.id}" ${ok?'':'disabled'}><b>${esc(z.n)} <em>${esc(z.par)}</em></b><small>${ok?`En fazla ${z.cap} puan`:`🔒 En az ${num(z.minTF)} TF gerekir. Sunucu sekmesinden GPU al.`}</small></button>`}).join('')}
+ ${MSIZE.slice(0,nOk).map(z=>`<button class="pick ${NM.size===z.id?'on':''}" data-a="nmSet" data-v="size|${z.id}"><b>${esc(z.n)} <em>${esc(z.par)}</em></b><small>En fazla ${z.cap} puan</small></button>`).join('')}
+ ${nxt?`<button class="pick" disabled><b>❓ Daha büyük bir model</b><small>🔒 En az ${num(nxt.minTF)} TF güç gerekir. Sunucu sekmesinden GPU al.</small></button>`:''}
  <h4>Veri</h4>
  <div class="opts">${DATA.map(x=>`<button class="opt ${NM.data===x.id?'on':''}" data-a="nmSet" data-v="data|${x.id}"><b>${esc(x.n)}${x.id==='lic'?` · ${money(Z.lic)}`:''}</b><small>${esc(x.d)}</small></button>`).join('')}</div>
+ ${s.shady.bench?'<p class="tag warn">🤫 Bu modele test kopyası uygulanacak.</p>':''}
  <div class="kv"><div><span>Tahmini süre</span><b>~${wk} hafta</b></div><div><span>Maliyet</span><b>${money(cost)}</b></div></div>
- <div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('nmGo',null,'Eğitime başla','pri',s.cash<cost)}</div>`,'pm');
+ <div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('nmGo',null,'Eğitime başla','pri',s.cash<cost)}</div>`,'pm',keep);
 }
 /* ---------- yeni ürün ---------- */
 let NP=null;
-function prodModal(){
- const s=S;if(!NP)NP={type:'chat',size:'s',focus:null};
- const T=byId(PTYPES,NP.type);if(!NP.focus||!T.foci.includes(NP.focus))NP.focus=T.foci[0];
- const first=!s.prods.some(p=>p.type!=='demo');
+const STARS=v=>v==null?'?':v===0?'✕':'★'.repeat(v);
+function prodModal(keep){
+ const s=S;
+ const open=PTYPES.filter(t=>!ptLock(s,t));
+ if(!NP)NP={type:(open[0]||PTYPES[0]).id,size:'s',f1:null,f2:null};
+ const T=byId(PTYPES,NP.type),kn=s.know[NP.type]||{};
+ const first=!s.prods.some(p=>p.type!=='api');
+ const types=PTYPES.map(t=>{const lk=ptLock(s,t);
+  if(!lk)return `<button class="pick ${NP.type===t.id?'on':''}" data-a="npSet" data-v="type|${t.id}"><b>${t.ic} ${esc(t.n)}${trendMul(s,t.id)>1?' <em>📈 trend</em>':''}</b><small>${esc(t.d)}</small>${NP.type===t.id?`<em>Hedef: ${t.seg.map(g=>{const x=byId(SEGS,g);return x.ic+' '+x.n}).join(', ')}</em>`:''}</button>`;
+  if(lk.startsWith('res:')){const n=rNode(lk.slice(4));if(!rVisible(s,n))return `<button class="pick" disabled><b>❓ Gizli ürün</b><small>Araştırma ilerledikçe ortaya çıkacak.</small></button>`;return `<button class="pick" disabled><b>${t.ic} ${esc(t.n)}</b><small>🔒 Araştırma gerekir: ${esc(n.n)}</small></button>`}
+  return `<button class="pick" disabled><b>${t.ic} ${esc(t.n)}</b><small>🔒 Model puanın en az ${t.minQ} olmalı (şu an ${s.model.q}).</small></button>`}).join('');
+ const Z=byId(PSIZE,NP.size),need=prodNeed(s,Z),wk=Math.ceil(need/prodRate(s))+testWk(s,{kind:'prod'});
+ const fbtn=(slot)=>Object.keys(FOCI).map(f=>{const on=NP[slot]===f,dis=slot==='f2'&&NP.f1===f;return `<button class="fo ${on?'on':''}" data-a="npSet" data-v="${slot}|${f}" ${dis?'disabled':''}><b>${esc(FOCI[f].n)} <i>${STARS(kn[f])}</i></b><small>${esc(FOCI_FX[f])}</small></button>`}).join('');
  modal(`<h2>📦 Ürün geliştir</h2>
- ${first?`<div class="kaan">${P('kaan',s,'grin')}<p>Bir ürün seç, kime yaptığını ve neye odaklanacağını belirle. Her topluluk farklı bir şeyi önemser. Eleştirmenler sonra ne eksik olduğunu söyler, oradan öğrenirsin.</p></div>`:''}
- <h4>Ne yapalım?</h4>
- ${PTYPES.map(t=>{const ok=s.model.q>=t.minQ;return `<button class="pick ${NP.type===t.id?'on':''}" data-a="npSet" data-v="type|${t.id}" ${ok?'':'disabled'}><b>${t.ic} ${esc(t.n)}</b><small>${ok?esc(t.d):`🔒 Model puanın en az ${t.minQ} olmalı (şu an ${s.model.q}).`}</small>${NP.type===t.id?`<em>Hedef: ${t.seg.map(g=>{const x=byId(SEGS,g);return x.ic+' '+x.n+' ('+FOCI[x.pref].n.toLowerCase()+' ister)'}).join(', ')}</em>`:''}</button>`}).join('')}
+ ${first?`<div class="kaan">${P('kaan',s,'grin')}<p>Ürünü ekip yapar, sen de onlara yardım edersin. Önce ne yapacağını seç, sonra neye odaklanacağını. Her ürün türünde başka bir şey önemli. Ürün çıkınca hangisinin önemli olduğunu öğrenirsin, yıldızlar burada belirir.</p></div>`:''}
+ <h4>Ne yapalım?</h4>${types}
  <h4>Büyüklük</h4>
- <div class="opts">${PSIZE.map(z=>`<button class="opt ${NP.size===z.id?'on':''}" data-a="npSet" data-v="size|${z.id}" ${s.staff.length>=z.minStaff?'':'disabled'}><b>${esc(z.n)}</b><small>${esc(z.d)}</small></button>`).join('')}</div>
- <h4>Odak</h4>
- <div class="seg s3">${T.foci.map(f=>`<button class="${NP.focus===f?'on':''}" data-a="npSet" data-v="focus|${f}">${esc(FOCI[f].n)}<small>${esc(FOCI[f].d)}</small></button>`).join('')}</div>
- <div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('npGo',null,'Geliştirmeye başla','pri')}</div>`,'pm');
+ <div class="opts">${PSIZE.map(z=>`<button class="opt ${NP.size===z.id?'on':''}" data-a="npSet" data-v="size|${z.id}" ${s.staff.length>=z.minStaff?'':'disabled'}><b>${esc(z.n)}</b><small>${s.staff.length>=z.minStaff?`${Math.round(prodNeed(s,z))} iş puanı`:`En az ${z.minStaff} çalışan ister.`}</small></button>`).join('')}</div>
+ <h4>Ana odak <small>★ = öğrendiğin önem, ? = henüz bilmiyorsun</small></h4><div class="fos">${fbtn('f1')}</div>
+ <h4>İkinci odak <small>yarı etkili</small></h4><div class="fos">${fbtn('f2')}</div>
+ <div class="kv"><div><span>Tahmini süre</span><b>~${wk} hafta</b></div><div><span>Ekip gücü</span><b>${sc1(prodRate(s))}/hafta</b></div></div>
+ <div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('npGo',null,'Geliştirmeye başla','pri',!NP.f1||!NP.f2)}</div>`,'pm',keep);
 }
 function updModal(){
- const s=S,L=s.prods.filter(p=>p.type!=='demo');
- modal(`<h2>🔧 Hangi ürünü güncelleyelim?</h2><p class="mut">Güncelleme 5 hafta sürer. Ürün yeni modele (${esc(s.model.n)}) taşınır, eskiyen ürün kullanıcı kazanır.</p>${L.map(p=>`<button class="pick" data-a="upGo" data-v="${p.id}"><b>${esc(p.n)}</b><small>Puan ${sc1(p.score)} · ${num(p.users)} kullanıcı · model v${p.mv}</small></button>`).join('')}${btn('close',null,'Vazgeç','ghost wide')}`,'pm');
+ const s=S,L=s.prods.filter(p=>p.type!=='api');
+ modal(`<h2>🔧 Hangi ürünü güncelleyelim?</h2><p class="mut">Ürün yeni modele (${esc(s.model.n)}) taşınır, eskiyen ürün kullanıcı kazanır. İşi ekip yapar.</p>${L.map(p=>`<button class="pick" data-a="upGo" data-v="${p.id}"><b>${esc(p.n)}</b><small>Puan ${sc1(p.score)} · ${num(p.users)} kullanıcı · model v${p.mv}${p.mv===s.model.v?' (zaten en yeni modelde)':''}</small></button>`).join('')}${btn('close',null,'Vazgeç','ghost wide')}`,'pm');
 }
 
 /* ---------- yayın onayı ve eleştiriler ---------- */
 let RP=null;
-function relModal(){
- const s=S,p=s.proj;if(!p||p.phase!=='hazir')return;
- if(!RP)RP={price:p.kind==='prod'&&p.type==='hukuk'?'paid':'frem',name:''};
+function relModal(keep){
+ const s=S,p=RP&&RP.p&&RP.p.phase==='hazir'?RP.p:readyP(s);if(!p)return;
+ if(!RP||RP.p!==p)RP={p,price:p.kind==='prod'&&p.type==='hukuk'?'paid':'frem',name:''};
  const isP=p.kind==='prod';
- modal(`<h2>Yayın onayı</h2><h3>${esc(projName(s))}</h3>
- <p class="mut">${p.kind==='model'?'Model yayınlanınca herkes açık demoda deneyebilir. Eleştirmenler puan verecek.':'Ürün yayınlanınca topluluklar dener, eleştirmenler puan verir.'} Hazır değil diyorsan biraz daha test edebilirsin: hata azalır.</p>
+ const bg=p.lastBugs!=null?`önceki ${pct(p.lastBugs,1)} → şimdi <b>${pct(p.bugs,1)}</b>`:`<b>${pct(p.bugs,1)}</b>`;
+ modal(`<h2>Yayın onayı</h2><h3>${esc(projName(s,p))}</h3>
+ <p class="mut">${p.kind==='model'?'Model yayınlanınca API olarak satışa çıkar ve herkes dener. Eleştirmenler puan verecek.':'Ürün yayınlanınca topluluklar dener, eleştirmenler puan verir.'} Hazır değil diyorsan biraz daha test edebilirsin: hata her hafta azalır.</p>
  ${isP?`<label class="fl">Ürün adı<input data-in="pname" maxlength="24" value="${esc(RP.name)}" placeholder="${esc(s.co.name+' '+byId(PTYPES,p.type).n.split(' ')[0])}" autocomplete="off"></label>
  <h4>Fiyat</h4><div class="seg s3">${Object.keys(PRICE).map(k=>`<button class="${RP.price===k?'on':''}" data-a="rpSet" data-v="${k}">${esc(PRICE[k].n)}<small>${esc(PRICE[k].d)}</small></button>`).join('')}</div>`:''}
- <p class="mut">Kalan hata oranı: <b>${pct(p.bugs)}</b></p>
- <div class="mrow">${btn('relTest',null,'2 hafta daha test','ghost')}${btn('relGo',null,'Yayınla!','pri')}</div>${btn('close',null,'Sonra karar ver','ghost sm wide')}`,'pm');
+ <p class="mut">Kalan hata oranı: ${bg}</p>
+ <div class="mrow">${btn('relTest',null,'2 hafta daha test','ghost')}${btn('relGo',null,'Yayınla!','pri')}</div>${btn('close',null,'Sonra karar ver','ghost sm wide')}`,'pm',keep);
 }
 function reviewScreen(rep,next){
  const s=S,avg=rep.score;
@@ -149,7 +183,8 @@ function reviewScreen(rep,next){
  const ys=(rep.ys||[]).map(y=>`<div class="yp"><div class="pp">${P(y.who,s)}</div><div><b>${esc(nm(y.who))}</b><p>${esc(y.t)}</p></div></div>`).join('');
  const tone=avg>=7?'hi':avg<4.5?'lo':'';
  modalThen(`<div class="rel"><span class="tag">${rep.kind==='model'?'Model yayınlandı':rep.kind==='upd'?'Güncelleme yayında':'Ürün yayınlandı'}</span><h2>${esc(rep.n)}</h2>
- ${rep.kind==='model'?`<p class="mut">Model puanı <b>${rep.q}</b>${rep.prevQ?` (önceki ${rep.prevQ})`:''} · En iyi rakip ${Math.round(rep.top)}</p>`:''}
+ ${rep.kind==='model'?`<p class="mut">Model puanı <b>${rep.q}</b>${rep.prevQ?` (önceki ${rep.prevQ})`:''} · En iyi rakip ${rep.topN?esc(rep.topN.model)+' ':''}${Math.round(rep.top)}<br>🔌 Model API olarak satışta: başka şirketler kullandıkça para kazanırsın.</p>`:''}
+ ${rep.kind==='prod'?`<p class="lrn">🎓 Öğrendin: ${esc(byId(PTYPES,rep.type).n)} için en önemli şey <b>${esc(FOCI[rep.best].n)}</b>. Senin odakların: ${esc(FOCI[rep.f1].n)} ${STARS(IMP[rep.type][rep.f1])}${rep.f2?', '+esc(FOCI[rep.f2].n)+' '+STARS(IMP[rep.type][rep.f2]):''}</p>`:''}
  <div class="rvs">${cards}</div>
  <div class="avg ${tone}" style="animation-delay:${.4+rep.reviews.length*.55}s"><span>Ortalama</span><b>${sc1(avg)}</b><small>${avg>=8?'Muhteşem!':avg>=7?'Çok iyi!':avg>=5.5?'Fena değil':avg>=4?'Zayıf':'Rezalet'}</small></div>
  ${rep.hint?`<div class="kaan" style="animation-delay:${.6+rep.reviews.length*.55}s">${P('kaan',s,avg>=7?'grin':'n')}<p>${esc(rep.hint)}</p></div>`:''}
@@ -178,21 +213,21 @@ const ACT={
  dnext:()=>dNext(),
  dch:v=>doChoice(+v),
  goTo:v=>{let o={};try{o=JSON.parse(v)}catch(e){}if($('#modal')&&!$('#modal').hidden)$('#modal').hidden=true;if(o.tab&&!U(S,o.tab)){S.unl[o.tab]=1}if(o.tab&&TAB!==o.tab){TAB=o.tab;render();$('#main').scrollTop=0}point(null,o.sel,o.t)},
- newModel:()=>{if(S.proj)return;NM=null;modelModal()},
- nmSet:v=>{const [k,x]=v.split('|');NM[k]=x;sfx('tap');modelModal()},
+ newModel:()=>{if(S.mp)return;NM=null;modelModal()},
+ nmSet:v=>{const [k,x]=v.split('|');NM[k]=x;sfx('tap');modelModal(true)},
  nmGo:()=>{if(startModel(S,NM.size,NM.data)){closeModal();sfx('buy');toast('Model eğitimi başladı: önce veri hazırlığı.');render();if(S.tut)pointAdvice()}},
- newProd:()=>{if(S.proj||!S.model)return;NP=null;prodModal()},
- npSet:v=>{const [k,x]=v.split('|');NP[k]=x;sfx('tap');prodModal()},
- npGo:()=>{if(startProd(S,NP.type,NP.size,NP.focus)){closeModal();sfx('buy');toast('Geliştirme başladı.');render();if(S.tut)pointAdvice()}else{sfx('no');toast('Bu ürünü şu an başlatamazsın.')}},
- newUpd:()=>{if(S.proj)return;updModal()},
+ newProd:()=>{if(S.pp||!S.model)return;NP=null;prodModal()},
+ npSet:v=>{const [k,x]=v.split('|');NP[k]=x;if(k==='f1'&&NP.f2===x)NP.f2=null;sfx('tap');prodModal(true)},
+ npGo:()=>{if(startProd(S,NP.type,NP.size,NP.f1,NP.f2)){closeModal();sfx('buy');toast('Geliştirme başladı.');render();if(S.tut)pointAdvice()}else{sfx('no');toast('Bu ürünü şu an başlatamazsın.')}},
+ newUpd:()=>{if(S.pp)return;updModal()},
  upGo:v=>{if(startUpd(S,v)){closeModal();sfx('buy');render()}},
- relOpen:()=>{stopTime();RP=null;relModal()},
- rpSet:v=>{RP.price=v;sfx('tap');relModal()},
- relTest:()=>{moreTest(S);closeModal();toast('2 hafta daha test. Hata azalacak.');render();startTime()},
- relGo:()=>{const s=S,p=s.proj;const first=s.models.length===0&&p.kind==='model';const rep=release(s,RP&&RP.price,RP&&RP.name);if(!rep)return;
+ relOpen:v=>{stopTime();const s=S;const p=v==='m'?s.mp:v==='p'?s.pp:readyP(s);RP=p&&p.phase==='hazir'?{p,price:p.kind==='prod'&&p.type==='hukuk'?'paid':'frem',name:''}:null;relModal()},
+ rpSet:v=>{RP.price=v;sfx('tap');relModal(true)},
+ relTest:()=>{const p=RP&&RP.p;if(!p)return;p.lastBugs=p.bugs;moreTest(S,p);closeModal();toast('2 hafta daha test. Hata azalacak.');render();startTime()},
+ relGo:()=>{const s=S,p=RP&&RP.p;if(!p)return;const first=s.models.length===0&&p.kind==='model';const rep=release(s,p,RP.price,RP.name);if(!rep)return;RP=null;
   if(first){s.unl.sunucu=1;s.unl.dunya=1;s.unl.ekip=1}
-  if(rep.kind==='prod'&&s.tut&&s.prods.filter(x=>x.type!=='demo').length>=1){s.tut=0}
-  if(rep.kind==='model'&&rep.q>=95&&!s.ended){s.flags.agiQ=1}
+  if(rep.kind==='prod'&&s.tut){s.tut=0}
+  if(rep.kind==='model'&&rep.q>=95&&hasR(s,'m_self')&&!s.ended){s.flags.agiQ=1}
   $('#modal').hidden=true;save();
   reviewScreen(rep,()=>{render();if(first){BUSY=true;showEvent('flop',()=>{BUSY=false;render();save();pointAdvice()})}else if(s.flags.agiQ){s.ended='agi';showEnding()}else pointAdvice(true)})},
  hire:v=>{const r=hire(S,+v);if(r==='ok'){sfx('buy');confetti(20);toast('Hoş geldin! Ofiste yeni bir masa var.');if(!S.seen.ilkIs){S.evQ.push('ilkIs');BUSY=true;runQueue(()=>{BUSY=false;render()})}}else{sfx('no');toast(r==='dolu'?'Ofis dolu. Önce taşın.':'Aday gitmiş.')}render()},
@@ -209,6 +244,15 @@ const ACT={
  loan:()=>{const c=loanCap(S);if(c<=0)return;S.loan+=c;S.cash+=c;sfx('coin');toast(money(c)+' kredi çekildi. Faiz aylık %3.');render()},
  repay:()=>{if(S.cash<S.loan)return;S.cash-=S.loan;S.loan=0;sfx('cash');render()},
  pitch:v=>pitch(v),
+ dpop:()=>dpopToggle(),
+ kaanMute:()=>{CFG.kaanMute=!CFG.kaanMute;saveCfg();if(CFG.kaanMute){unpoint();if(S)S.tut=0;toast('Kaan Hoca sustu. Menüden ya da Ofis\'ten konuşturabilirsin.')}else toast('Kaan Hoca geri döndü.');if($('#modal')&&!$('#modal').hidden&&$('#modal .mn'))showMenu();render()},
+ repOpen:v=>repModal(v),
+ repX:()=>{const e=$('#repb');if(e)e.className=''},
+ resOpen:()=>resModal(),
+ resSet:v=>{if(setResearch(S,v)){sfx('tap');toast('Araştırma başladı: '+rNode(v).n);RES_KEEP=true;resModal();render()}},
+ hype:()=>{const s=S,g=buyHype(s);if(g){sfx('coin');toast(`Fenomenler paylaştı. Bilinirlik +${sc1(g)}. Umarım kimse sözleşmeyi görmez.`);render()}else{sfx('no');toast('Para yetmiyor.')}},
+ veri:()=>{const s=S;if(s.shady.veri){s.shady.veri=0;toast('Veri satışı durduruldu.')}else{if(s.shady.veriBan>s.w)return;s.shady.veri=1;s.shady.cnt++;toast('Veri satışı açıldı. Her ay para gelir. Her ay risk de.')}sfx('tap');render()},
+ bench:()=>{const s=S;s.shady.bench=s.shady.bench?0:1;if(s.shady.bench)s.shady.cnt++;toast(s.shady.bench?'Sıradaki model test sorularıyla eğitilecek.':'Vazgeçtin. İyi karar.');sfx('tap');render()},
  pAcc:v=>{const r=byId(ROUNDS,v);takeRound(S,r);closeModal();sfx('sign');confetti(80);setTimeout(()=>sfx('win'),300);toast(`${r.n}: ${money(r.cash)} hesabında!`);save();render()},
  /* menü */
  mus:()=>{CFG.mus=!CFG.mus;A.mus=CFG.mus;setVol();saveCfg();showMenu()},
@@ -216,7 +260,7 @@ const ACT={
  spd:()=>{CFG.speed=CFG.speed===1?2:CFG.speed===2?.5:1;saveCfg();showMenu()},
  help:()=>showHelp(),
  shop:()=>showShop(),
- guideOn:()=>{if(S){S.tut=1;closeModal();pointAdvice()}},
+ guideOn:()=>{if(S){S.tut=1;CFG.kaanMute=false;saveCfg();closeModal();pointAdvice()}},
  toTitle:()=>{save();closeModal();showTitle()},
  newConfirm:()=>modal(`<h2>Yeni oyun?</h2><p>Bu şirket silinecek. Geri dönüşü yok.</p><div class="mrow">${btn('menu',null,'Vazgeç','ghost')}${btn('newGo',null,'Sil ve baştan kur','pri')}</div>`),
  newGo:()=>{ls(KEY,null);S=null;closeModal();startCreate()},
@@ -251,15 +295,17 @@ function pitch(id){
 /* ---------- menü, yardım, mağaza ---------- */
 function showMenu(){
  modal(`<h2>Menü</h2>
- <div class="mn">${btn('mus',null,'Müzik: '+(CFG.mus?'açık':'kapalı'),'ghost')}${btn('sfxT',null,'Efektler: '+(CFG.sfx?'açık':'kapalı'),'ghost')}${btn('spd',null,'Oyun hızı: '+(CFG.speed===2?'hızlı':CFG.speed===.5?'yavaş':'normal'),'ghost')}${S?btn('guideOn',null,'Kaan Hoca bana yol göstersin','ghost'):''}${btn('help',null,'Nasıl oynanır','ghost')}${btn('shop',null,'Mağaza','ghost')}${btn('toTitle',null,'Kaydet ve ana menüye dön','ghost')}${btn('newConfirm',null,'Yeni oyun','ghost')}</div>
+ <div class="mn">${btn('mus',null,'Müzik: '+(CFG.mus?'açık':'kapalı'),'ghost')}${btn('sfxT',null,'Efektler: '+(CFG.sfx?'açık':'kapalı'),'ghost')}${btn('spd',null,'Oyun hızı: '+(CFG.speed===2?'hızlı':CFG.speed===.5?'yavaş':'normal'),'ghost')}${btn('kaanMute',null,'Kaan Hoca: '+(CFG.kaanMute?'susturuldu':'konuşuyor'),'ghost')}${S&&!CFG.kaanMute?btn('guideOn',null,'Kaan Hoca bana yol göstersin','ghost'):''}${btn('help',null,'Nasıl oynanır','ghost')}${btn('shop',null,'Mağaza','ghost')}${btn('toTitle',null,'Kaydet ve ana menüye dön','ghost')}${btn('newConfirm',null,'Yeni oyun','ghost')}</div>
  <p class="mut">Oyun her ay sonunda bu cihaza kaydedilir.</p>${btn('close',null,'Kapat','pri wide')}`);
 }
 function showHelp(){
  modal(`<h2>Nasıl oynanır</h2><div class="help">
  <p><b>Amaç:</b> babanın garajında tek başına başla, bir yapay zekâ şirketi büyüt. Rakiplerin ClosedAI, Gugıl ve Y-Zekâ.</p>
  <p><b>Zaman akar:</b> alttaki ▶ düğmesine dokun. Haftalar akar, önemli bir şey olunca oyun kendi durur.</p>
- <p><b>Model eğit:</b> veri hazırlığı, eğitim, test. Büyük model için çok GPU gerekir.</p>
- <p><b>Ürün yap:</b> modelin üstüne avukatlar, yazılımcılar ya da öğrenciler için ürün yap. Yayın senin onayınla olur, sonra eleştirmenler puan verir.</p>
+ <p><b>Model eğit:</b> veri hazırlığı, eğitim, test. Eğitimi bilgisayar yapar, büyük model için çok GPU gerekir. Yayınlanan model API olarak satılır.</p>
+ <p><b>Ürün yap:</b> modelin üstüne ürün yap. Ürünü ekip yapar, bu yüzden model eğitilirken aynı anda ürün geliştirebilirsin. İki odak seç: hangisinin önemli olduğunu ürün çıkınca öğrenirsin.</p>
+ <p><b>Araştırma:</b> araştırmacılar ağacı ilerletir. Yeni ürünler ve güçler açılır.</p>
+ <p><b>Dünya:</b> rakipler 2022'den itibaren gerçek takvime benzer şekilde model çıkarır. Onların iyi modeli senin ürünlerinden kullanıcı çalar.</p>
  <p><b>Sunucu:</b> kullanıcı arttıkça sunucu gerekir. Yetmezse kullanıcılar gider. GPU kargo ile gelir, bulut hemen gelir ama pahalıdır.</p>
  <p><b>Para:</b> her ay maaş, kira, sunucu parası çıkar. Para biterse yan iş al, kredi çek ya da yatırımcıya git.</p>
  <p><b>Kaan Hoca:</b> Ofis sekmesinin en üstünde ne yapman gerektiğini söyler. "Göster" düğmesi parmakla gösterir.</p>
@@ -279,7 +325,7 @@ function showTitle(){
  showScreen(`<div class="ttl"><div class="tsc">${scene(0,'AGI\'YE AZ KALDI',{sy:'l_brain',c1:'#ff5a3c'})}</div>
  <h1>AGI'ye<br>Az Kaldı</h1><p class="sub">Babanın garajında, tek bir ekran kartıyla bir yapay zekâ şirketi kur. Model eğit, ürün çıkar, Ultman'ı geç.</p>
  <div class="tb">${g?btn('tContinue',null,`Devam et<small>${esc(g.co.name)} · ${dateStr(g.w)}</small>`,'pri wide'):''}${btn('tNew',null,'Yeni şirket kur',g?'wide':'pri wide')}${btn('help',null,'Nasıl oynanır','ghost wide')}</div>
- <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.7</p></div>`,'title');
+ <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.8</p></div>`,'title');
 }
 let NEW=null;
 const LOOK_BG={f1:'#ffd36e',f2:'#bcd2ff',f3:'#c9f2d6',f4:'#ffd0dc',f5:'#e3d7ff',f6:'#ffe0b8'};
@@ -322,6 +368,8 @@ const ENDS={
  zombi:{t:'Zombi şirket',st:2,mood:'n',x:s=>`Sekiz yıl geçti. ${s.co.name} yaşıyor. Teknik olarak. Her ay zarar ediyor, her çeyrek "yeni bir strateji" açıklıyor.`},
  agi:{t:'AGI (galiba)',st:5,mood:'grin',x:s=>`${s.co.name} genel zekâya ulaştığını ilan etti. Model her soruya mükemmel cevap veriyor ve her cevabın sonunda biraz daha GPU istiyor. Jen Hong'un ceketi artık altın. Ultman küçük harflerle "tebrikler" yazdı.`}
 };
+const PATH_END={open:'Ağırlıkları açtın; dünyanın yarısı senin modelinin bir kopyasını çalıştırıyor.',closed:'Modelini kasada tuttun; API faturaların efsane oldu.',cons:'Herkes için yaptın; teyzen bile kullanıyor.',b2b:'Şirketlere sattın; kimse adını bilmiyor ama herkes faturanı ödüyor.',safe:'Güvenliği seçtin; skandalsız tek şirket olarak anıldın.',fast:'Hızı seçtin; her çeyrek bir ürün, her ay bir özür.'};
+function endPath(s){const L=['a','b','c'].map(k=>s.path&&s.path[k]).filter(Boolean).map(k=>PATH_END[k]);return (L.length?' '+L.join(' '):'')+(s.shady&&s.shady.cnt?` Gölge işlere ${s.shady.cnt} kez el attın.`:'')}
 function showEnding(){
  const s=S,E=ENDS[s.ended]||ENDS.zombi;stopTime();
  ls(KEY,null);setAct(E.st>=3?2:5);
@@ -329,7 +377,7 @@ function showEnding(){
  const stars=[...Array(5)].map((_,i)=>`<i class="${i<E.st?'on':''}">★</i>`).join('');
  const best=Math.max(0,...s.models.map(m=>m.q));
  const txt=`${s.co.name} · ${E.t}\n${dateStr(s.w)} · ${Math.floor(s.w/4)} ay\nEn iyi model: ${best||'yok'} puan\nEn iyi ürün: ${sc1(bestScore(s))}\nKullanıcı: ${num(users(s))}\nAGI'ye Az Kaldı`;
- showScreen(`<div class="end"><div class="pp big">${avatar(s.f.look,{mood:E.mood,logo:s.co.logo})}</div><span class="tag">${dateStr(s.w)} · ${Math.floor(s.w/4)}. ay</span><h1>${esc(E.t)}</h1><div class="stars">${stars}</div><p>${esc(E.x(s))}</p>
+ showScreen(`<div class="end"><div class="pp big">${avatar(s.f.look,{mood:E.mood,logo:s.co.logo})}</div><span class="tag">${dateStr(s.w)} · ${Math.floor(s.w/4)}. ay</span><h1>${esc(E.t)}</h1><div class="stars">${stars}</div><p>${esc(E.x(s)+endPath(s))}</p>
  <div class="kv"><div><span>En iyi model</span><b>${best||'yok'}</b></div><div><span>En iyi ürün</span><b>${sc1(bestScore(s))}</b></div><div><span>Kullanıcı</span><b>${num(users(s))}</b></div><div><span>Ekip</span><b>${s.staff.length+1}</b></div></div>
  <pre id="endTxt">${esc(txt)}</pre><div class="mrow">${btn('copyEnd',null,'Sonucu kopyala','ghost')}${btn('again',null,'Yeniden kur','pri')}</div>${btn('home',null,'Ana menü','ghost wide')}</div>`,'ending');
 }

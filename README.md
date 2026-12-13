@@ -1,5 +1,5 @@
 # AGI'ye Az Kaldı
 
-Yapay zeka şirketi kurma oyunu (web sürümü, v0.7). Oyun statik bir sitedir: `index.html` kökte.
+Yapay zeka şirketi kurma oyunu (web sürümü, v0.8). Oyun statik bir sitedir: `index.html` kökte.
 
 Bu depoya yapılan her push, GitHub Pages'teki siteyi günceller.

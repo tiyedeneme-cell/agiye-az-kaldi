@@ -55,14 +55,27 @@ function castOf(d,s){
  if(c.length===1)c.push(null);
  d.cast=c;return c;
 }
+/* v0.8: konuşan kişi her zaman sahnede. Sağda konuşan, solda "sen" ya da bir önceki konuşan */
+function castFor(d,s,active){
+ const c=castOf(d,s).slice();
+ if(active&&active!=='nar'&&!c.includes(active)){
+  const prev=d.prevSp&&d.prevSp!==active?d.prevSp:null;
+  if(active==='sen'){c[0]='sen';c[1]=prev||c[1]||c[0]}
+  else{c[0]=c.includes('sen')?'sen':(prev||c[0]||c[1]);c[1]=active}
+  if(c[0]===c[1])c[0]=null;
+  d.cast=c;
+ }
+ if(active&&active!=='nar')d.prevSp=active;
+ return d.cast||c;
+}
 function cutStage(d,s,active,mood,cap){
  const e=d.e,w0=resolveWho(e.who||'nar',s);
  const key=d.key||(d.key=cutKey(e,w0==='gen1'?'gen1':w0,s));
- const [L,R]=castOf(d,s);
+ const [L,R]=castFor(d,s,active);
  const slot=(id,side)=>{if(!id)return '';const on=active===id,m=on?mood:(active==='nar'||!active?'n':(id==='sen'&&mood==='shock'?'shock':'n'));
   return `<div class="cc ${side}${on?' on':''}${active&&!on?' off':''}">${bigToon(id,s,m)}</div>`};
  const tv=key==='tv'?`<div class="clt"><b>SON DAKİKA</b><span>${esc(e.t)}</span></div>`:'';
  return `<div class="cst k-${key}">${stageBG(key,s,e)}${slot(L,'l')}${slot(R,'r')}${tv}${cap?`<div class="ccap">${esc(cap)}</div>`:''}</div>`;
 }
 function dispWho(w){return w==='gen1'?'ann':w}
-G.cutStage=cutStage;G.dispWho=dispWho;G.stageBG=stageBG;
+G.cutStage=cutStage;G.castFor=castFor;G.dispWho=dispWho;G.stageBG=stageBG;

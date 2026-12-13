@@ -1,4 +1,4 @@
-/* AGI'ye Az Kaldı v0.7 — Kaan Hoca'nın parmağı: bir düğmeyi gösterir, hiçbir dokunuşu engellemez. */
+/* AGI'ye Az Kaldı v0.8 — Kaan Hoca'nın parmağı: bir düğmeyi gösterir, hiçbir dokunuşu engellemez. */
 'use strict';
 let GP=null;/* {tab,sel,t,el} */
 function gBlocked(){const v=id=>{const e=$(id);return e&&!e.hidden};return v('#dlg')||v('#modal')||v('#screen')||BUSY}
@@ -7,7 +7,7 @@ function unpoint(){GP=null;gHide()}
 function gFind(sel){if(!sel)return null;return [...document.querySelectorAll(sel)].find(e=>!e.disabled)||document.querySelector(sel)}
 /* tab: hangi sekmede; sel: hangi düğme; t: Kaan'ın sözü */
 function point(tab,sel,t){
- if(!S)return;GP={tab:tab||null,sel:sel||null,t:t||'',first:1};gTick();
+ if(!S||CFG.kaanMute)return;GP={tab:tab||null,sel:sel||null,t:t||'',first:1};gTick();
 }
 G.point=point;G.unpoint=unpoint;
 function gTarget(){
@@ -48,7 +48,7 @@ function gPlaceBox(r){
  let y;if(!r)y=H-nh-bh-90;else if(r.top>H*.5)y=Math.max(70,r.top-bh-60);else y=Math.min(H-nh-bh-80,r.bottom+60);
  b.style.top=Math.max(64,Math.min(H-bh-8,y))+'px';
 }
-ACT.gClose=()=>{unpoint();if(S)S.tut=0;toast('Kaan Hoca sustu. Menüden tekrar çağırabilirsin.')};
+ACT.gClose=()=>{unpoint();if(S)S.tut=0;toast('Parmak kapandı. Kaan Hoca\'yı tamamen susturmak için Ofis\'teki 🔇 düğmesine dokun.')};
 /* hedefe dokununca parmak kaybolur; dokunuş asla engellenmez */
 document.addEventListener('click',e=>{
  if(!GP)return;const b=e.target.closest('[data-a]');if(!b)return;

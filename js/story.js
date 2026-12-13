@@ -1,4 +1,4 @@
-/* AGI'ye Az Kaldı v0.7 — hikâye: mentor, ilk rezalet, teşvik, uzun yaya yayılmış olaylar */
+/* AGI'ye Az Kaldı v0.8 — hikâye: mentor, ilk rezalet, teşvik, uzun yaya yayılmış olaylar */
 'use strict';
 TOONS.memur={sk:2,hd:'square',hr:'side',hc:'#2b211b',hs:'#9a948f',bd:'stubble',gl:'square',of:'suit',oc:'#5b5f6b',tc:'#8a1c2b',ex:'calm'};
 NPC.memur={n:'Teşvik memuru',r:'Yerli YZ Hamlesi masası, 3. kat'};
@@ -29,6 +29,7 @@ const EV={
   ['sen','...'],
   ['kaan','Normal. Herkesin ilk modeli böyledir. Tek ekran kartıyla ClosedAI\'yi geçemezsin, kimse geçemez.'],
   ['kaan','İki yol var. Bir: daha çok donanım bul, daha büyük model eğit. İki: genel sohbette yarışma. Belli bir kesime iyi bir ürün yap. Avukatlar, yazılımcılar, öğrenciler.'],
+  ['kaan','Bu arada modelin boşta durmuyor: API olarak satışta. Başka şirketler kullandıkça az da olsa para getirir. Model iyileştikçe API de iyileşir.'],
   ['kaan','Bir de devletin "Yerli YZ Hamlesi" diye bir teşviki var. Evrak çok ama para da var. Ona da bakalım.']],
   ch:[{t:'Pes etmek yok',d:'Moral +5',fx:s=>{s.morale=clamp(s.morale+5,0,100);return ''}}]},
  tesvik:{t:'Yerli YZ Hamlesi',scene:'doc',who:'memur',lines:s=>[
@@ -83,12 +84,12 @@ const EV={
   ['gen2','İltifat telif ödemez.']],
   ch:[{t:'Uzlaş',d:`Yüklü bir ödeme`,fx:s=>{const c=Math.max(15000,Math.round(s.lastRev*2));s.cash-=c;return `Uzlaştın: ${money(c)}. Yazarlar ödemeyi kendi aralarında paylaştı, kişi başı bir tost parası.`}},
       {t:'Mahkemede savaş',d:'%50 şans. Kaybedersen daha pahalı',fx:s=>{if(Math.random()<.5){s.aware=clamp(s.aware+3,0,100);return 'Kazandın! Hâkim "makine okudu, insan da okur" dedi. Hukukçular bunu tartışıyor.'}const c=Math.max(40000,Math.round(s.lastRev*5));s.cash-=c;s.impact=clamp(s.impact+4,0,100);return `Kaybettin: ${money(c)}. Bir de dava haberlere çıktı.`}}]},
- deepsink:{t:'DeepSink şoku',major:1,cond:s=>s.w>=160,scene:'tv',who:'ann',lines:s=>[
+ deepsink:{t:'DeepSink şoku',major:1,cond:s=>s.w>=125,scene:'tv',who:'ann',lines:s=>[
   ['ann','Son dakika: Hangzhou\'dan DeepSink, ClosedAI ile neredeyse aynı güçte bir modeli bedavaya çıkardı. Eğitim maliyeti: bir hafta sonu.'],
   ['deepsink','Biz sadece balık tutuyorduk. Bir model çıktı.'],
   ['ann','Greenvidia hisseleri bir günde %17 düştü. Jen Hong ceketini çıkarmadı ama fermuarı açtı.'],
   ['kaan','Pazar değişti. GPU ucuzlayacak ama modelden para kazanmak zorlaşacak. Ürünlerin önemli artık.']],
-  ch:[{t:'Anladım',fx:s=>{const d=s.rivals.find(r=>r.id==='deep');if(d)d.q=Math.max(d.q,rivalTop(s)-1);s.gpuDisc*=.8;return 'GPU fiyatları %20 düştü.'}}]},
+  ch:[{t:'Anladım',fx:s=>{s.gpuDisc*=.8;return 'GPU fiyatları %20 düştü. API fiyatları da düştü: artık herkes ucuz model bekliyor.'}}]},
  bulut:{t:'Bay Bulut\'tan teklif',major:1,cond:s=>!!s.rounds.a,scene:'board',lines:s=>[
   ['macro','Macrosoft olarak size 2 yıl boyunca bulut kredisi vermek istiyoruz. Her ay 5 paket bulut, bedava.'],
   ['macro','Karşılığında... küçük bir pay. %5. Bir de modelleriniz sadece bizim bulutumuzda çalışacak. Sonsuza kadar. Küçük bir detay.']],
@@ -140,3 +141,45 @@ function storyCheck(s,R){
   if(ok){R.ev.push(id);s.storyW=s.w;return}}
 }
 G.storyCheck=storyCheck;
+
+/* v0.8: şirket yolları (tekrar oynanabilirlik) ve gölge işlerin ortaya çıkması */
+const pth=(k,v)=>s=>{s.path[k]=v;return PATHS[v].d};
+Object.assign(EV,{
+ yol1:{t:'Açık mı, kapalı mı?',scene:'garage',cond:s=>s.models.length>=1&&s.w-s.models[0].w>=6,lines:s=>[
+  ['kaan','Bir karar vermen lazım, sonradan değiştiremezsin. Modelinin ağırlıklarını herkese açacak mısın?'],
+  ['kaan','Açarsan topluluk seni sever, araştırmacılar yardım eder, ama başkaları modelini bedava kullanır. Kapatırsan API\'den daha çok para kazanırsın, yatırımcılar sever.']],
+  txt:'Şirketin yolu ne olsun?',
+  ch:[{t:'Açık kaynak',d:PATHS.open.d,fx:pth('a','open')},{t:'Kapalı model',d:PATHS.closed.d,fx:pth('a','closed')}]},
+ yol2:{t:'Kime satacağız?',scene:'board',who:'gen2',cond:s=>{const p=s.prods.find(x=>x.type!=='api');return p&&s.w-p.relW>=4},lines:s=>[
+  ['gen2','İlk ürünün çıktı. Şimdi soru şu: herkese mi satacaksın, şirketlere mi?'],
+  ['kaan','Herkese satarsan kalabalık olursun ama kişi başı az kazanırsın. Şirketlere satarsan az ama sağlam müşterin olur.']],
+  txt:'Müşterin kim?',
+  ch:[{t:'Herkese',d:PATHS.cons.d,fx:pth('b','cons')},{t:'Şirketlere',d:PATHS.b2b.d,fx:pth('b','b2b')}]},
+ yol3:{t:'Güvenlik mi, hız mı?',scene:'board',who:'board',cond:s=>s.seen.yol2!=null&&(users(s)>=10000||s.w>=100),lines:s=>[
+  ['nar','Yönetim toplantısı. Masada iki dosya var. Birinin üstünde "güvenlik ekibi", ötekinde "3 ay erken çıkış" yazıyor.'],
+  ['kaan','Rakipler hızlanıyor. Ama her hızlı çıkış bir skandal riski demek. Hangisini seçersen şirketin karakteri o olur.']],
+  txt:'Önceliğin ne?',
+  ch:[{t:'Önce güvenlik',d:PATHS.safe.d,fx:pth('c','safe')},{t:'Önce hız',d:PATHS.fast.d,fx:pth('c','fast')}]},
+ ifsaHype:{t:'Paralı hype ortaya çıktı',scene:'tv',who:'gen1',lines:s=>[
+  ['ann',`Son dakika: ${co(s)} için "harika" diyen fenomenlerin para aldığı ortaya çıktı. Sözleşmeler sızdı.`],
+  ['gen1',`@${s.f.name} övgü satın almışsın, bari iyi bir ürün satın alsaydın.`],
+  ['kaan','Bunu sana söylemiştim. Şimdi ne diyeceğin önemli.']],
+  ch:[{t:'Özür dile',d:'Bilinirlik %25 düşer, öfke az artar',fx:s=>{s.aware*=.75;s.impact=clamp(s.impact+3,0,100);s.shady.hype=[];addTag(s,'hype');return 'Özür videosu çektin. Videonun altında da bir fenomen "sponsorlu değildir" yazdı.'}},
+      {t:'İnkâr et',d:'Bilinirlik %40 düşer, öfke çok artar',fx:s=>{s.aware*=.6;s.impact=clamp(s.impact+8,0,100);s.shady.hype=[];addTag(s,'hype');addTag(s,'hype');const x=pick(YP8.ins);postY(s,x[0],x[1],null);return 'İnkâr ettin. Ertesi gün banka dekontları da sızdı.'}}]},
+ ifsaVeri:{t:'Veri skandalı',scene:'doc',who:'memur',lines:s=>{const f=Math.max(25000,Math.round(s.lastRev*8));s.flags.veriFine=f;return [
+  ['ann',`Son dakika: ${co(s)} kullanıcıların sohbetlerini reklam şirketlerine sattı. Bir kullanıcı, sevgilisine yazdığı şiiri bir mayonez reklamında gördü.`],
+  ['memur',`Kişisel Verileri Koruma Kurulu adına geldim. Ceza: ${money(f)}. Bir yıl veri satışı yasak. Yatırımcılara da bildirdik.`],
+  ['kaan','Kullanıcıların bir kısmı gidecek. Bu iş burada bitsin.']]},
+  ch:[{t:'Cezayı öde',d:s=>`${money(s.flags.veriFine||25000)}, kullanıcıların %20'si gider`,fx:s=>{const g=hasR(s,'g_align')?.5:1;s.cash-=Math.round((s.flags.veriFine||25000)*g);s.shady.veri=0;s.shady.veriBan=s.w+52;s.flags.pitchBan=s.w+26;for(const p of s.prods){p.users*=.8;for(const k in p.seg)p.seg[k]*=.8}s.impact=clamp(s.impact+5,0,100);addTag(s,'veri');return 'Ceza ödendi. Gizlilik politikana "artık gerçekten" diye bir cümle eklendi.'}}]},
+ ifsaBench:{t:'Kopya ortaya çıktı',scene:'tv',who:'gen1',lines:s=>[
+  ['ann',`Bir araştırmacı, ${co(s)} modelinin test sorularını ezberlediğini gösterdi. Sorulardaki yazım hatasını bile aynen tekrarlıyor.`],
+  ['burrito','Ezber yapan model mi, ezber yapan şirket mi? İkisi de.'],
+  ['kaan','Puanın geri alınacak. Bir daha deneme.']],
+  ch:[{t:'Kabul et',d:'Puan geri alınır, bilinirlik %25 düşer',fx:s=>{const m=s.models.find(x=>x.bench&&x.v===s.shady.benchM);if(m){m.q=Math.max(3,m.q-5);m.bench=0}const a=s.prods.find(x=>x.type==='api');if(a)a.score=Math.max(1,a.score-1.5);s.aware*=.75;addTag(s,'bench');return 'Modelin puanı düzeltildi. Test sorularını hazırlayanlar sana teşekkür kartı gönderdi, içinde sadece "neden?" yazıyor.'}}]}
+});
+const _sc=storyCheck;
+G.storyCheck=storyCheck=function(s,R){
+ if(s.ended)return;
+ for(const id of ['yol1','yol2','yol3']){const e=EV[id];if(!s.seen[id]&&!s.evQ.includes(id)&&!R.ev.includes(id)&&e.cond(s)){R.ev.push(id);return}}
+ _sc(s,R);
+};
