@@ -16,26 +16,20 @@ G.renderTop=renderTop=function(){_renderTop();const k=$('#kpis');if(k&&S){k.clas
 
 /* ---------- ellerin ve makinen: haftanın iki kararı ---------- */
 function nextSize(s){const L=MSIZE.filter(z=>canModel(s,z));return (L.length?L[L.length-1]:MSIZE[0]).id}
-function dots(cls,n){return `<span class="fl ${cls}">${'<b></b>'.repeat(n||3)}</span>`}
 function ellerCard(s){
- hInit(s);const L=asilItems(s),m=s.mp,tr=m&&m.phase==='egitim',y=L.length>=2,rest=resting(s);
- /* eller: her iş bir jeton. Veri jetonundan depoya turuncu noktalar akar */
- const tok=x=>`<button class="tok${y?' yar':''}" data-a="${x.k==='v'?'vprep':'tab'}" ${x.k==='v'?'':`data-v="${x.k==='g'?'para':'proje'}"`} aria-label="${esc(x.n)}"><i>${x.ic}</i>${y?'<em>½</em>':''}</button>`;
- let hands=rest?`<span class="tok bos"><i>😴</i></span>`:L.length?L.map(tok).join(''):`<span class="tok bos"><i>🙌</i><sup>💤</sup></span>`;
- if(!s.vprep&&!rest)hands+=`<button class="tok add" data-a="vprep" aria-label="Veri işle"><i>🗂️</i><sup>＋</sup></button>`;
- const vOn=L.some(x=>x.k==='v');
- /* depo: her klasör 10 veri. Sonraki tarif soluk klasörlerle görünür */
- const sz=m?null:nextSize(s),nd=sz?dNeed(sz):0,have=Math.floor(s.vdepo/10),need=Math.ceil(nd/10),cap=9;
- const part=(s.vdepo%10)/10,tot=Math.max(have+(part>0?1:0),need);
- const pips=Array.from({length:Math.min(tot,cap)},(_,k)=>k<have?'<i class="vf">🗂️</i>':k===have&&part>0?`<i class="vp" style="--p:${Math.round(part*100)}%">🗂️</i>`:'<i class="vg">🗂️</i>').join('')+(tot>cap?`<small>+${tot-cap}</small>`:'');
- let h=`<div class="ln1"><div class="hands">${hands}</div>${vOn?dots('or'):'<span class="fl"></span>'}<div class="stk" title="Veri deposu">${pips||'<i class="vg">🗂️</i>'}</div></div>`;
- /* makine: çalışırken mavi noktalar modele akar; boştayken buharlaşır; kiradaysa anahtar ve kalan aylar */
- const ko=kiraOn(s);
- let mk=`<div class="gear${tr?' on':''}${ko?' kir':''}"><i>⚙️</i>${ko?'<sup>🔑</sup>':''}</div>`;
- if(tr)mk+=dots('bl')+`<span class="tgt">🧠</span>`;
- else if(!ko)mk+=`<span class="ev">${'<b></b>'.repeat(4)}</span>${kiraTF(s)>0?`<button class="kchip" data-a="tab" data-v="sunucu" aria-label="Kirala">💸</button>`:''}`;
- if(ko){const k=s.kira,left=Math.ceil((k.until-s.w)/WPM);mk+=`<span class="mon">${Array.from({length:k.ay},(_,i)=>i<left?'●':'○').join('')}</span><span class="coin">💸</span>`}
- h+=`<div class="ln2">${mk}</div>`;
+ hInit(s);const L=asilItems(s),m=s.mp,tr=m&&m.phase==='egitim',y=L.length>=2,r=handRate(s),rest=resting(s);
+ const er=(ic,n,v,right,cls)=>`<div class="er${cls?' '+cls:''}"><i>${ic}</i><b>${n}</b><span>${v}</span>${right||''}</div>`;
+ let h='';
+ if(rest)h+=er('😴','Dinleniyorsun','');
+ else if(!L.length)h+=er('🙌','Boş','⚡ +8 · 🏠 +4','', 'bos');
+ else h+=L.map(x=>er(x.ic,esc(x.n),`+${r} ✋${y?' <em>½</em>':''}`,x.k==='v'?btn('vprep',null,'Bırak','sm ghost'):'',y?'yar':'')).join('');
+ if(!s.vprep&&!rest)h+=btn('vprep',null,'🗂️ Veri işle','sm ghost wide');
+ const sz=m?null:nextSize(s),nd=sz?dNeed(sz):0;
+ h+=er('🗂️','Veri',`${Math.floor(s.vdepo)}${sz?` / ${nd}`:''}`)+(sz?bar(s.vdepo,nd,'var(--co)','sm'):'');
+ const mk=num(mkRate(s)),ko=kiraOn(s);
+ if(ko){const k=s.kira;h+=er('⚙️','Makine',`🔑 ${Math.ceil((k.until-s.w)/WPM)} ay · +${money(k.tf*k.rate)}/ay`,'','kir')}
+ if(tr)h+=er('⚙️','Makine',`+${mk} ⚙️`,'','on')+bar(m.work*MK,recipe(s,m).w,'var(--bl)','sm');
+ else if(!ko)h+=er('⚙️','Makine',`<span class="neg">boşta</span>`,kiraTF(s)>0?btn('tab','sunucu','💸 Kirala','sm ghost'):'');
  return card('',h,'eller','eller');
 }
 function aileCard(s){
@@ -93,11 +87,18 @@ G.gigCard=gigCard=function(s){
  const g=s.gig,D=gigDef(g.id),y=asilItems(s).length>=2;
  return card('💼 Yan iş',`<h3>${esc(D.n)}</h3>${bar(g.prog||0,D.wk,'var(--co)','lg')}<p class="eta">✋ ${Math.round((g.prog||0)*EL)}/${D.wk*EL} · ⏱️ ~${g.left} hafta${D.pay?` · 💰 ${money(gigPay(s,D))}`:''}</p>`,'hl job');
 };
+function gigCost(s,id){
+ const b=plan(s,8),w=plan(s,8,id),dm=s.mp&&b.mReady!=null&&w.mReady!=null?w.mReady-b.mReady:0;
+ return {dm,wk:w.gaDone,sp:asilItems(s).length>=1};
+}
 function gigList(s){
  const busy=!!s.gig||s.kBan>s.w;
  const rows=s.gigs.map(id=>{const D=byId(GIGS,id);if(!D)return '';const rw=GRW[id]||{};
-  const ex=(rw.itb?' 🗣️':'')+(rw.inc?' 🔥':'')+(rw.veri?' 🧠':'');
-  return row(ICON('pitch'),esc(D.n),`<b>${D.pay?money(gigPay(s,D)):'ödemesiz'}</b> · ${D.minStaff?`👤 ${D.wk} hf`:`✋ ${D.wk*EL}`}${ex?' · +'+ex.trim():''}`,btn('gig',id,'Al','sm',D.minStaff?!!s.gig:busy))}).join('');
+  const ex=(rw.itb?` · 🗣️ +${rw.itb}`:'')+(rw.inc?` · 🔥 +${rw.inc}`:'')+(rw.veri?' · 🧠 +':'');
+  if(D.minStaff)return row(ICON('pitch'),esc(D.n),`💰 ${money(gigPay(s,D))} · 👤 ${D.wk} hf`,btn('gig',id,'Al','sm',!!s.gig));
+  const c=busy?null:gigCost(s,id);
+  const cost=c?`${c.wk?` · ⏱️ ${c.wk} hf`:''}${s.mp?(c.dm>0?` · <span class="neg">🧠 +${c.dm} hf</span>`:' · <span class="pos">🧠 ±0</span>'):''}${c.sp?' · <span class="neg">⚡ −6/hf</span>':''}`:'';
+  return row(ICON('pitch'),esc(D.n),`💰 ${D.pay?money(gigPay(s,D)):'0'} · ✋ ${D.wk*EL}${cost}${ex}`,btn('gig',id,'Al','sm',busy))}).join('');
  return ellerCard(s)+card('💼 Yan işler',(rows||'<p class="mut">Ay sonunda yeni teklifler gelir.</p>'),'','gigCard');
 }
 G.gigList=gigList;
@@ -161,6 +162,11 @@ st.textContent=`
 .el.yar i{font-size:20px}.el.yar b{font-size:12.5px}
 .el em{position:absolute;top:-8px;right:-6px;background:var(--rd);color:#fff;font-style:normal;font-weight:800;font-size:11px;border-radius:9px;padding:1px 6px}
 @keyframes yar{50%{transform:translateY(-1px) rotate(-.4deg)}}
+.er{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--ln)}.er:first-child{border-top:0}
+.er i{font-style:normal;font-size:22px;width:28px;text-align:center;flex:none}.er b{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.er span{font-weight:800;font-size:13.5px;white-space:nowrap}.er span em{font-style:normal;background:var(--rd);color:#fff;border-radius:8px;padding:0 5px;font-size:11px}
+.er .b{flex:none}.er.yar b{color:var(--neg)}.er.bos b,.er.bos span{color:var(--mut)}.er.on span{color:var(--bl)}.er.kir span{color:var(--pos)}
+.card.eller .bar{margin:0 0 4px 38px}
 .card.eller{padding:12px 14px}
 .ln1,.ln2{display:flex;align-items:center;gap:8px;min-height:52px}.ln2{margin-top:6px;border-top:1px dashed var(--ln);padding-top:8px}
 .hands{display:flex;gap:6px;flex:none}
