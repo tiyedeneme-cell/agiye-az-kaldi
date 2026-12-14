@@ -16,21 +16,26 @@ G.renderTop=renderTop=function(){_renderTop();const k=$('#kpis');if(k&&S){k.clas
 
 /* ---------- ellerin ve makinen: haftanın iki kararı ---------- */
 function nextSize(s){const L=MSIZE.filter(z=>canModel(s,z));return (L.length?L[L.length-1]:MSIZE[0]).id}
+function dots(cls,n){return `<span class="fl ${cls}">${'<b></b>'.repeat(n||3)}</span>`}
 function ellerCard(s){
- hInit(s);const L=asilItems(s),m=s.mp,tr=m&&m.phase==='egitim',r=handRate(s),y=L.length>=2;
- const sl=x=>`<div class="el${y?' yar':''}"><i>${x.ic}</i><b>${esc(x.n)}</b><small>+${r} ✋</small>${x.k==='v'?btn('vprep',null,'✕','x','','Veri işlemeyi bırak'):''}</div>`;
- let h=`<div class="hl2"><span>✋ Ellerin</span></div>`;
- h+=resting(s)?`<div class="els"><div class="el bos"><i>😴</i><b>Dinleniyorsun</b></div></div>`:
-  `<div class="els">${L.map(sl).join('')}${!L.length?`<div class="el bos"><i>🙌</i><b>Boş</b><small>dinleniyorsun</small></div>`:''}</div>`;
- if(!s.vprep&&!resting(s))h+=btn('vprep',null,'🗂️ Veri işle','sm ghost wide');
- /* veri deposu: bir sonraki modelin tarifine doğru */
- const sz=m?null:nextSize(s),nd=sz?dNeed(sz):0;
- h+=`<div class="dep"><i>🗂️</i><span>Veri deposu <b>${Math.floor(s.vdepo)}</b>${sz?` / ${nd} · ${esc(byId(MSIZE,sz).n)} model`:''}</span>${sz?bar(s.vdepo,nd,'var(--co)','sm'):''}</div>`;
- /* makine */
- h+=`<div class="hl2"><span>⚙️ Makinen</span></div>`;
- if(kiraOn(s)){const k=s.kira;h+=`<div class="mak kir"><i>💸</i><span>Kirada · ${Math.ceil((k.until-s.w)/WPM)} ay · +${money(k.tf*k.rate)}/ay</span></div>`}
- if(tr)h+=`<div class="mak on"><i>⚙️</i><span>Eğitiyor · +${num(mkRate(s))} ⚙️/hf</span>${bar(m.work*MK,recipe(s,m).w,'var(--bl)','sm')}</div>`;
- else h+=`<div class="mak bos"><i>⚙️</i><span>Boşta · ${num(Math.round(totalTF(s)*MK))} ⚙️/hf boşa gidiyor</span>${!kiraOn(s)&&kiraTF(s)>0?btn('tab','sunucu','Kirala','sm ghost'):''}</div>`;
+ hInit(s);const L=asilItems(s),m=s.mp,tr=m&&m.phase==='egitim',y=L.length>=2,rest=resting(s);
+ /* eller: her iş bir jeton. Veri jetonundan depoya turuncu noktalar akar */
+ const tok=x=>`<button class="tok${y?' yar':''}" data-a="${x.k==='v'?'vprep':'tab'}" ${x.k==='v'?'':`data-v="${x.k==='g'?'para':'proje'}"`} aria-label="${esc(x.n)}"><i>${x.ic}</i>${y?'<em>½</em>':''}</button>`;
+ let hands=rest?`<span class="tok bos"><i>😴</i></span>`:L.length?L.map(tok).join(''):`<span class="tok bos"><i>🙌</i><sup>💤</sup></span>`;
+ if(!s.vprep&&!rest)hands+=`<button class="tok add" data-a="vprep" aria-label="Veri işle"><i>🗂️</i><sup>＋</sup></button>`;
+ const vOn=L.some(x=>x.k==='v');
+ /* depo: her klasör 10 veri. Sonraki tarif soluk klasörlerle görünür */
+ const sz=m?null:nextSize(s),nd=sz?dNeed(sz):0,have=Math.floor(s.vdepo/10),need=Math.ceil(nd/10),cap=9;
+ const part=(s.vdepo%10)/10,tot=Math.max(have+(part>0?1:0),need);
+ const pips=Array.from({length:Math.min(tot,cap)},(_,k)=>k<have?'<i class="vf">🗂️</i>':k===have&&part>0?`<i class="vp" style="--p:${Math.round(part*100)}%">🗂️</i>`:'<i class="vg">🗂️</i>').join('')+(tot>cap?`<small>+${tot-cap}</small>`:'');
+ let h=`<div class="ln1"><div class="hands">${hands}</div>${vOn?dots('or'):'<span class="fl"></span>'}<div class="stk" title="Veri deposu">${pips||'<i class="vg">🗂️</i>'}</div></div>`;
+ /* makine: çalışırken mavi noktalar modele akar; boştayken buharlaşır; kiradaysa anahtar ve kalan aylar */
+ const ko=kiraOn(s);
+ let mk=`<div class="gear${tr?' on':''}${ko?' kir':''}"><i>⚙️</i>${ko?'<sup>🔑</sup>':''}</div>`;
+ if(tr)mk+=dots('bl')+`<span class="tgt">🧠</span>`;
+ else if(!ko)mk+=`<span class="ev">${'<b></b>'.repeat(4)}</span>${kiraTF(s)>0?`<button class="kchip" data-a="tab" data-v="sunucu" aria-label="Kirala">💸</button>`:''}`;
+ if(ko){const k=s.kira,left=Math.ceil((k.until-s.w)/WPM);mk+=`<span class="mon">${Array.from({length:k.ay},(_,i)=>i<left?'●':'○').join('')}</span><span class="coin">💸</span>`}
+ h+=`<div class="ln2">${mk}</div>`;
  return card('',h,'eller','eller');
 }
 function aileCard(s){
@@ -156,6 +161,39 @@ st.textContent=`
 .el.yar i{font-size:20px}.el.yar b{font-size:12.5px}
 .el em{position:absolute;top:-8px;right:-6px;background:var(--rd);color:#fff;font-style:normal;font-weight:800;font-size:11px;border-radius:9px;padding:1px 6px}
 @keyframes yar{50%{transform:translateY(-1px) rotate(-.4deg)}}
+.card.eller{padding:12px 14px}
+.ln1,.ln2{display:flex;align-items:center;gap:8px;min-height:52px}.ln2{margin-top:6px;border-top:1px dashed var(--ln);padding-top:8px}
+.hands{display:flex;gap:6px;flex:none}
+.tok{position:relative;width:48px;height:48px;border-radius:16px;border:2px solid color-mix(in srgb,var(--co) 50%,transparent);background:color-mix(in srgb,var(--co) 16%,var(--sf));display:grid;place-items:center;padding:0;cursor:pointer;font:inherit}
+.tok i{font-style:normal;font-size:24px;line-height:1}
+.tok.yar{border-color:var(--rd);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--rd) 20%,var(--sf)) 0 6px,color-mix(in srgb,var(--rd) 8%,var(--sf)) 6px 12px);animation:yar 1.2s ease-in-out infinite}
+.tok em{position:absolute;top:-7px;right:-7px;background:var(--rd);color:#fff;font-style:normal;font-weight:800;font-size:10px;border-radius:8px;padding:1px 5px}
+.tok.bos{border:2px dashed var(--ln);background:var(--sf2);cursor:default}.tok.bos i{opacity:.7}
+.tok sup{position:absolute;top:-6px;right:-4px;font-size:13px;font-weight:800}
+.tok.bos sup{animation:zz 2s ease-in-out infinite}
+.tok.add{border:2px dashed color-mix(in srgb,var(--co) 60%,transparent);background:none}.tok.add i{opacity:.45}.tok.add sup{color:var(--co)}
+@keyframes zz{50%{transform:translate(3px,-4px);opacity:.4}}
+.fl{flex:1;position:relative;height:10px;min-width:30px;overflow:hidden}
+.fl b{position:absolute;top:2px;width:7px;height:7px;border-radius:50%;left:-10px;animation:fl 1.5s linear infinite}
+.fl b:nth-child(2){animation-delay:.5s}.fl b:nth-child(3){animation-delay:1s}
+.fl.or b{background:var(--co)}.fl.bl b{background:var(--bl)}
+@keyframes fl{to{left:100%}}
+.stk{display:flex;flex:none;gap:2px;justify-content:flex-end}
+.stk i{font-style:normal;font-size:16px;line-height:1}.stk i.vg{opacity:.22;filter:grayscale(1)}.stk small{font-weight:800;font-size:11px;align-self:center}
+.stk i.vp{-webkit-mask:linear-gradient(to top,#000 var(--p),rgba(0,0,0,.25) var(--p));mask:linear-gradient(to top,#000 var(--p),rgba(0,0,0,.25) var(--p))}
+.gear{position:relative;width:48px;height:48px;border-radius:16px;background:var(--sf2);display:grid;place-items:center;flex:none}
+.gear i{font-style:normal;font-size:26px;filter:grayscale(1);opacity:.55}
+.gear.on{background:color-mix(in srgb,var(--bl) 18%,var(--sf))}.gear.on i{filter:none;opacity:1;animation:spin 2s linear infinite}
+.gear.kir{background:color-mix(in srgb,var(--gr) 18%,var(--sf))}.gear.kir i{filter:none;opacity:1;animation:spin 3.5s linear infinite}
+.gear sup{position:absolute;top:-6px;right:-6px;font-size:15px}
+.tgt{font-size:22px}
+.ev{flex:1;position:relative;height:40px}
+.ev b{position:absolute;bottom:0;width:7px;height:7px;border-radius:50%;background:var(--bl);opacity:0;animation:ev 2.4s ease-out infinite}
+.ev b:nth-child(1){left:8%}.ev b:nth-child(2){left:30%;animation-delay:.6s}.ev b:nth-child(3){left:52%;animation-delay:1.2s}.ev b:nth-child(4){left:74%;animation-delay:1.8s}
+@keyframes ev{0%{opacity:.9;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-34px) scale(.3)}}
+.kchip{flex:none;width:40px;height:40px;border-radius:14px;border:2px dashed var(--gr);background:none;font-size:20px;cursor:pointer;padding:0}
+.mon{flex:1;letter-spacing:3px;color:var(--gr);font-size:14px}.coin{font-size:20px;animation:coin 2s ease-in-out infinite}
+@keyframes coin{50%{transform:translateY(-4px)}}
 .hl2{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}.hl2:first-child{margin-top:0}
 .el small{margin-left:auto;font-weight:800;color:var(--co2,var(--co));font-size:12px;white-space:nowrap}
 .el .b.x{position:absolute;top:-8px;left:-6px;min-width:22px;min-height:22px;padding:0;border-radius:11px;font-size:11px;line-height:22px;background:var(--sf);box-shadow:var(--sh1)}
