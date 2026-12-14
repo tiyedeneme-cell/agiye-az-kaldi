@@ -9,7 +9,7 @@ G.SG_W=20;/* SohbetGPT günü: RELS'teki çıkışla aynı hafta */
 
 /* ---------- dört çubuk ---------- */
 G.MET=[
- {id:'aile',n:'Aile',ic:'🏠',z:'Mesai haftası −8, normal hafta +1. Biterse baban seni garajdan atar.',d:'Saatini ailene verirsen artar, mesai yaparsan azalır.'},
+ {id:'aile',n:'Aile',ic:'🏠',z:'Tempona bağlı: rahat +3, normal −1, mesai −8 her hafta. Biterse baban seni garajdan atar.',d:'Saatini ailene verirsen artar, mesai yaparsan azalır.'},
  {id:'itb',n:'İtibar',ic:'🗣️',z:'Biterse kimse seni ciddiye almaz.',d:'İnsanlar senin hakkında ne düşünüyor. Yan işlerin ödemesine ve fırsatlara yansır. Vaat edip yapamazsan çöker.'},
  {id:'inc',n:'İnanç',ic:'🔥',z:'Biterse pes etmeyi düşünürsün.',d:'İşe hâlâ inanıyor musun? Dinlenmek doldurmaz, ancak başarı doldurur. Garajda geçen her hafta biraz azalır.'}
 ];
@@ -43,6 +43,10 @@ G.laneOf=laneOf;G.gigDef=gigDef;
    diğer işler bekler. Olaylar bu haftanın saatini alır ya da verir. Mesai +10 saat, bedeli 🏠 −8.
    Enerji yok: kıt olan zaman. */
 G.SAAT=40;G.MESAI=10;
+/* tempo: haftanın saati ile ev arasındaki takas. Tek düğme, üç kademe */
+G.TEMPO={r:{n:'Rahat',h:32,aile:3},n:{n:'Normal',h:40,aile:-1},m:{n:'Mesai',h:50,aile:-8}};
+function tempo(s){if(!s.tempo)s.tempo=s.mesai?'m':'n';return TEMPO[s.tempo]||TEMPO.n}
+G.tempo=tempo;
 function resting(s){return false}
 /* açık işlerin; her biri saatle ölçülür. Sıra: yan iş (son tarihi var), veri seti, model araştırması */
 function openJobs(s){
@@ -57,8 +61,8 @@ function openJobs(s){
 function curJob(s){const L=openJobs(s);let j=L.find(x=>x.k===s.isim);if(!j&&L.length){j=L[0];s.isim=j.k}if(!j)s.isim=null;return j||null}
 function setJob(s,k){if(!openJobs(s).some(x=>x.k===k))return false;s.isim=k;return true}
 function asilItems(s){const j=curJob(s);return j?[j]:[]}
-/* bu haftanın saati: 40 + mesai + olaylar */
-function fSaat(s){return Math.max(0,SAAT+(s.mesai?MESAI:0)+(s.hh||0))}
+/* bu haftanın saati: tempo + olaylar */
+function fSaat(s){return Math.max(0,tempo(s).h+(s.hh||0))}
 function hMul(s){return 1}
 function asilSp(s){return curJob(s)?fSaat(s)/SAAT:0}
 function curSp(s){return s.wkSp!=null?s.wkSp:asilSp(s)}
@@ -79,7 +83,7 @@ function plan(s,H,extra){
  const ord=['g','v','m'];let cur=s.isim&&J[s.isim]?s.isim:null;const done={};
  let mReady=m&&(m.ph==='cila'||m.ph==='hazir')?0:null;
  for(let t=0;t<T;t++){
-  const h=SAAT+(s.mesai?MESAI:0)+(t===0?(s.hh||0):0);
+  const h=tempo(s).h+(t===0?(s.hh||0):0);
   if(!cur||J[cur].left<=1e-9)cur=ord.find(k=>J[k]&&J[k].left>1e-9)||null;
   if(cur){J[cur].left-=Math.max(0,h);if(J[cur].left<=1e-9&&done[cur]==null)done[cur]=t+1}
   if(m&&m.ph==='egitim'){m.work+=tf;if(m.work>=W){m.ph='cila';mReady=t+1}}
@@ -146,8 +150,8 @@ function hWeek(s,R){
  /* bu haftanın saatleri tek işe akar; olayların saati bu haftayla biter */
  const J=curJob(s),H=J?fSaat(s):0;
  s.wkJ=J?J.k:null;s.wkH=H;s.wkSp=H/SAAT;s.hh=0;
- /* ev: mesai haftası 🏠 −8, değilse +1 */
- mAdd(s,'aile',s.mesai?-8:1);
+ /* ev tempona göre: rahat +3, normal −1, mesai −8 */
+ mAdd(s,'aile',tempo(s).aile);
  if(J&&J.k==='m'){const m=s.mp;m.fk=Math.min(fNeed(m),(m.fk||0)+H);if(m.fk>=fNeed(m)-1e-6){R.notes.push('🔬 Model araştırması tamam: puan bu veriyle en yüksek yerde.');R.stop.push('gig')}}
  if(J&&J.k==='v'){const j=s.vjob;j.prog+=H;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2)}}
  if(s.kira&&s.w>=s.kira.until){R.notes.push('⚙️ Kira sözleşmen bitti. Makinen yine senin.');s.kira=null}
@@ -188,13 +192,13 @@ function relMet(s,rep){
 }
 const _modelPuan=modelPuan;
 /* Deney 6-7: modelin puanı araştırmadan çıkar. Tek formül, zar yok:
-   puan = tavan × (0,25 + 0,1 × (⭐ − 1) + 0,5 × araştırma/hedef). Araştırma 🕐 saatle ölçülür. */
+   puan = tavan × (0,2 + 0,1 × (⭐ − 1) + 0,35 × araştırma/hedef). Araştırma 🕐 saatle ölçülür. */
 /* araştırma hedefi (saat): Minik 40, Küçük 120, Orta 320 */
 function fNeed(m){return dNeed(m.size)*2}
 function qPred(s,p,fk){
  const Z=byId(MSIZE,p.size),D=DSRC[p.dsrc]||DSRC.wiki,F=fNeed(p);
  const f=Math.min(1,(fk==null?p.fk||0:fk)/F);
- return Math.round(clamp(Z.cap*(.25+.1*(D.st-1)+.5*f+(s.flags.vBonus||0))+(p.bq||0),3,Z.cap));
+ return Math.round(clamp(Z.cap*(.2+.1*(D.st-1)+.35*f+(s.flags.vBonus||0))+(p.bq||0),3,Z.cap));
 }
 G.fNeed=fNeed;G.qPred=qPred;
 if(typeof PHN!=='undefined')PHN.cila='Yayına hazır';
@@ -256,7 +260,7 @@ function aileTick(s){
  if(s.w-(s.flags.amW==null?-9:s.flags.amW)<3||Math.random()>=.45)return;
  const M=s.m4;let k;
  if(openJobs(s).length>=3&&Math.random()<.7)k='hs';
- else if(s.mesai&&Math.random()<.6)k='stres';
+ else if(s.tempo==='m'&&Math.random()<.6)k='stres';
  else if(M.aile<35)k='aileLo';
  else if(runway(s)<2&&s.cash<6000)k='para';
  else if(M.itb>=40&&Math.random()<.4)k='tan';
@@ -400,7 +404,7 @@ Object.assign(EV,{
   txt:'Cuma akşamı nerdesin?',
   ch:[{t:'Meetup\'ta konuş',d:dots('itb+','aile+'),fx:s=>'Kırk kişi dinledi, üçü kartvizitini aldı. Eve geldiğinde pasta bitmişti.'+eff(s,{itb:9,aile:-12,saat:-4})},
       {t:'Doğum gününe git',d:dots('aile+','inc'),fx:s=>'Baban mumları üfledi, "dileğim garajın boşalması" dedi. Herkes güldü, o gülmedi. Sonra o da güldü.'+eff(s,{aile:14,inc:3,saat:-4})}]},
- d_gece:{t:'Üçüncü gece',scene:'garage',cond:s=>!!curJob(s)&&(openJobs(s).length>=2||s.mesai),lines:s=>[
+ d_gece:{t:'Üçüncü gece',scene:'garage',cond:s=>!!curJob(s)&&(openJobs(s).length>=2||s.tempo==='m'),lines:s=>[
   ['nar','Saat 03.40. Ekranda iki pencere açık. Gözlerin kendi kendine kapanıyor. Kahve artık işe yaramıyor, sadece sıcak.']],
   txt:'Bir gece daha mı?',
   ch:[{t:'Bir gece daha',d:dots('model','aile'),lock:noJob,fx:s=>'Sabah ezanında bitirdin. Kod çalışıyor. Sen çalışmıyorsun.'+eff(s,{saat:10,aile:-8})},

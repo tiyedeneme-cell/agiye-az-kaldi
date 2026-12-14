@@ -20,7 +20,9 @@ Durum: kararlar sohbette verildi, `deneme/is-modeli/` altındaki tahtada deneniy
 
 ## Saat ve çalışanlar
 
-- Enerji çubuğu yok. Kıt olan zamandır. Üç çubuk kalır: 🏠 ev, 🗣️ dünya, 🔥 sen. Para çubuk değildir.
+- Kurucunun enerji çubuğu yok; onun kıt kaynağı zamandır. Üç çubuk: 🏠 ev, 🗣️ dünya, 🔥 sen. Para çubuk değildir.
+- **Tempo** kurucunun saatiyle evi arasındaki takastır: Rahat 🕐 32 · 🏠 +3, Normal 🕐 40 · 🏠 −1, Mesai 🕐 50 · 🏠 −8 her hafta.
+- **Çalışanların enerjisi var** (Game Dev Tycoon'daki gibi). Avatarın altında küçük bir çubuk: yeşil, sarı, kırmızı. Çalıştığı hafta ⚡ −7, boştayken +10. ⚡ 25'in altında yorgun: katkısı %60'a düşer (avatarda 😮‍💨, sayı kırmızı, kişi kartında `160 → 96/hf`). **Tatil** 1 hafta: o hafta çalışmaz, dönünce ⚡ 100.
 - Bir çalışanın üç özelliği var: dalı (🛠️ mühendislik, 🔬 araştırma), haftalık işi (tek sayı) ve maaşı. Herkes yalnızca kendi dalındaki işe girer: araştırmacı modele, mühendis veri, ürün ve yan işe. Kurucu her işe girer. ("Başka dalda yarı sayılır" kuralı denendi, anlaşılmadığı için kalktı.)
 - Yetenek o sayının kendisidir ve o dalda çalıştıkça büyür (40 olur 42). Siparişte işi hızlandırır, projede kaliteyi artırır.
 - Ekranda yalnızca sonuç görünür: `Veri seti 240 · haftada 60 · 4 hafta`. Her seçim sonucunu aynı birimle önceden gösterir.

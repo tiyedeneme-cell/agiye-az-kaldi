@@ -37,7 +37,7 @@ function bot(){
   /* makul oyuncu: test sırasında ve yan işteyken veri setini durdurur, eller bölünmesin */
   /* Deney 7: tek iş. Sıra stratejiye göre: yan iş (para), model araştırması (puan), veri seti */
   {const O=openJobs(s).map(x=>x.k),ord=st.sira||['g','m','v'];const k=ord.find(x=>O.includes(x));if(k)setJob(s,k)}
-  s.mesai=!!(st.mesai&&s.m4.aile>(st.mesai||40));
+  s.tempo=st.mesai&&s.m4.aile>st.mesai?'m':st.rahat&&s.m4.aile<st.rahat?'r':'n';
   const offs=s.gigs.map(id=>byId(GIGS,id)).filter(g=>g&&!g.minStaff).sort((a,b)=>b.pay-a.pay);
   const train=s.mp&&s.mp.phase==='egitim';
   const trW=train?(workOf(s,byId(MSIZE,s.mp.size))-s.mp.work)/Math.max(.01,totalTF(s)*s.share):0;
@@ -64,6 +64,7 @@ const S={
  'Hala + 2 kasa, 6 ay kira':{gpu:2,gpuBuf:0,hala:1,a:'egitim',kira:6,dl:'rnd'},
  'Hala + 2 kasa, iş yok':{gpu:2,gpuBuf:0,hala:1,hedef:'m2',dl:'rnd'},
  'Vikipedi + mesai (🏠>40)':{gpu:0,a:'egitim',mesai:40,dl:'rnd'},
+ 'Hala + 2 kasa → Küçük, 🏠<40 rahat':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',rahat:40,dl:'rnd'},
  'Hala + 2 kasa → Küçük, önce araştırma':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',sira:['m','g','v'],dl:'rnd'},
  'Hala + 2 kasa → Küçük, hemen yayınla':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',erken:1,dl:'rnd'},
  'Hep ilk seçenek':{gpu:1,gpuBuf:1500,a:'egitim',dl:'ilk'},

@@ -294,3 +294,9 @@ Kararlar `design/is-modeli.md` dosyasında; önce `deneme/is-modeli/` tahtasınd
 - Tek iş kuralı yan işle modeli birbirine rakip yapıyor: her yan işi alan bot hiç model çıkaramıyor.
 - Enerji gidince 🏠 yalnız mesai ve olaylarla düşüyor; mesaisiz oyunda 🏠 90'ın üstünde kalıyor. Aile baskısı zayıf, denge geçişi gerekecek.
 - Model puanları yükseldi (Küçük 26–30). Rakiplerle karşılaştırma yapılınca ayarlanmalı.
+
+### Deney 7b: denge, tempo, çalışan enerjisi
+
+- **Model puanı:** formül `tavan × (0,2 + 0,1 × (⭐ − 1) + 0,35 × araştırma/hedef)`. Garajdaki Küçük model SohbetGPT'yi (28) yakalıyordu (26–30). Şimdi araştırması tam Küçük model 18,6, forum verisiyle 21,7; hemen yayınlanan 13,6.
+- **Tempo (oyunda):** mesai düğmesi üç kademe oldu. Rahat 🕐 32 · 🏠 +3, Normal 🕐 40 · 🏠 −1, Mesai 🕐 50 · 🏠 −8. Normal tempoda 🏠 SohbetGPT gününe 40–55 arasında geliyor; hep mesai yapan bot babayla krize giriyor (0,8 kez).
+- **Çalışan enerjisi (tahtada):** çalıştığı hafta ⚡ −7, boşta +10, ⚡ 25'in altında verim %60, tatil 1 hafta ve dönünce ⚡ 100. Avatarın altında küçük çubuk; yorgunken 😮‍💨 ve kırmızı sayı. Hackathon ekibe ⚡ +20 verir. Defne oyuna yorgun başlıyor (⚡ 30), ilk karar o.

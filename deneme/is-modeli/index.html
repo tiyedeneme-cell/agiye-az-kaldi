@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>İş modeli deneme tahtası</title>
-<meta name="claude:search" content="Bir yapay zekâ şirketi oyununun iş modelini denemek için oynanabilir bir tahta. İşlere kartlarından kişi eklersin, haftayı bitirirsin, olaylarda saatini harcarsın; işler ortak üretimle dolar. Garaj ve şirket olmak üzere iki senaryosu var. Lavanta zeminde yuvarlak kartlar, sembol ve sayılarla çalışan bir tycoon prototipi.">
+<meta name="claude:search" content="Bir yapay zekâ şirketi oyununun iş modelini denemek için oynanabilir bir tahta. İşlere kartlarından kişi eklersin, yorulanları tatile gönderirsin, haftayı bitirirsin, olaylarda saatini harcarsın; işler ortak üretimle dolar. Garaj ve şirket olmak üzere iki senaryosu var. Lavanta zeminde yuvarlak kartlar, sembol ve sayılarla çalışan bir tycoon prototipi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +48,7 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 40px}
 .mut{color:var(--mut)}.pos{color:var(--pos)}.neg{color:var(--neg)}
 .who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .av{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:20px;padding:2px 10px 2px 2px;font-size:14px}
-.av i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:13px}
+.avi>i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:13px}
 .c-muh{background:var(--muh)}.c-ars{background:var(--ars)}.c-hepsi{background:var(--kur)}
 .ch{display:inline-block;background:var(--soft);border-radius:10px;padding:2px 9px;font-size:14px;font-weight:500;margin:2px 4px 2px 0}
 .ch.pos{color:var(--pos)}.ch.neg{color:var(--neg)}
@@ -67,6 +67,14 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 40px}
 .olay button b{display:block;margin-bottom:4px}
 .olay .ch{background:var(--soft)}
 .done{opacity:.6}
+.avi{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.enb{display:block;width:26px;height:4px;border-radius:2px;background:var(--ln);overflow:hidden}
+.avi>i.big+.enb{width:40px;height:5px}
+.enb i{display:block;height:100%;background:var(--pos)}
+.enb.md i{background:#e0a100}.enb.lo i{background:var(--neg)}.enb.tt i{background:#29a3d6}
+.av.yorgun{background:light-dark(#ffe9e5,#4a2430)}
+.av.tatil{background:light-dark(#e3f4fb,#173847)}
+.tatilb{background:var(--co);color:#fff}
 .kc{display:inline-flex;align-items:center;gap:2px}
 .kc .x{min-height:32px;min-width:32px;padding:0;border-radius:50%;background:transparent;color:var(--mut);font-size:18px}
 .ek{min-height:36px;padding:4px 12px;border:2px dashed var(--ln);background:transparent;font-size:14px}
@@ -123,10 +131,10 @@ const SC={
  sirket:()=>({sc:'sirket',w:1,para:900e3,sabit:12e3,gelir:6e3,pay:62,rakip:64,bars:{aile:45,itb:48,inc:60},mesai:false,hh:0,takim:1,
   kisiler:[
    {id:'sen',ad:'Sen',dal:'hepsi',is:40,maas:0,kurucu:true,job:'tur',xp:0},
-   {id:'defne',ad:'Defne',dal:'ars',is:160,maas:10e3,job:'model4',xp:0},
+   {id:'defne',ad:'Defne',dal:'ars',is:160,maas:10e3,job:'model4',xp:0,en:30},
    {id:'can',ad:'Can',dal:'ars',is:80,maas:4e3,job:'model4',xp:0},
    {id:'zeynep',ad:'Zeynep',dal:'ars',is:60,maas:3e3,job:'model4',xp:0},
-   {id:'mert',ad:'Mert',dal:'muh',is:70,maas:3.5e3,job:'asistan',xp:0},
+   {id:'mert',ad:'Mert',dal:'muh',is:70,maas:3.5e3,job:'asistan',xp:0,en:55},
    {id:'elif',ad:'Elif',dal:'muh',is:60,maas:3e3,job:'asistan',xp:0},
    {id:'burak',ad:'Burak',dal:'muh',is:40,maas:2e3,job:'veri5',xp:0},
    {id:'selin',ad:'Selin (stajyer)',dal:'muh',is:25,maas:400,job:'veri5',xp:0}],
@@ -155,7 +163,7 @@ const EV={
   {id:'ameliyat',t:'Baban ameliyat oluyor',x:'Annen "gelmene gerek yok" dedi. Gelmeni istiyor.',o:[{a:'Yanında ol',e:{h:-16,aile:20}},{a:'Gidemem',e:{aile:-15}}]},
   {id:'podcast',t:'Büyük bir podcast',x:'Teknoloji dünyasının en çok dinlenen programı. Tur görüşmelerinde işe yarar.',o:[{a:'Git',e:{h:-8,itb:10}},{a:'Gitme',e:{}}]},
   {id:'mert',t:'Mert istifa etmeyi düşünüyor',x:'Ürün ekibinin en deneyimlisi. Bir saat konuşmak isteyecek, belki daha fazla.',k:S=>!!kisi(S,'mert'),o:[{a:'Oturup konuş',e:{h:-12}},{a:'Bırak gitsin',e:{git:'mert',inc:-4}}]},
-  {id:'hack',t:'Ekip hackathon istiyor',x:'Bütün ekip bir hafta kendi fikirleri üstünde çalışmak istiyor.',o:[{a:'Hep birlikte',e:{takim:.5,inc:10,itb:4}},{a:'Şimdi olmaz',e:{inc:-5}}]},
+  {id:'hack',t:'Ekip hackathon istiyor',x:'Bütün ekip bir hafta kendi fikirleri üstünde çalışmak istiyor.',o:[{a:'Hep birlikte',e:{takim:.5,inc:10,itb:4,enerji:20}},{a:'Şimdi olmaz',e:{inc:-5}}]},
   {id:'kurul',t:'Yapay Zekâ Kurulu çağırıyor',x:'Asistan okullarda kullanılıyor. Kurul savunma istiyor.',k:S=>!S.isler.some(j=>j.id==='kurul'),o:[{a:'Savunmayı sen hazırla',e:{kurucu:{id:'kurul',ad:'Kurul savunması',boy:60,sure:5,odul:{itb:8},kacarsa:{itb:-15,gelir:-10e3}}}},{a:'Avukata ver',e:{para:-80e3}}]},
   {id:'yildiz',t:'Bir yıldız araştırmacı müsait',x:'Rakipten ayrılmış. Seninle tanışmak istiyor ama başkalarıyla da görüşüyor.',k:S=>!S.adaylar.some(a=>a.id==='yildiz'),o:[{a:'Görüşmeye git',e:{h:-6,aday:{id:'yildiz',ad:'Kaya',dal:'ars',is:150,maas:12e3}}},{a:'Vaktim yok',e:{}}]}]
 };
@@ -171,8 +179,13 @@ const kurucu=S=>S.kisiler.find(p=>p.kurucu);
 const fJob=S=>{const f=kurucu(S),j=isBul(S,f.job);return acik(j)?j:null};
 /* herkes yalnızca kendi dalındaki işe girer; kurucu her işe. Yalnız-sen işlerini yalnız kurucu yapar */
 const carp=(p,j)=>j.dal==='kur'?(p.kurucu?1:0):(p.dal==='hepsi'||p.dal===j.dal)?1:0;
+/* çalışanların enerjisi: çalışırken haftada ⚡ −7, boştayken +10. ⚡ 25'in altında yorgun: verim %60. Tatil 1 hafta, dönünce ⚡ 100 */
+const YORGUN=25,YVERIM=.6;
+const enr=p=>p.kurucu?100:(p.en==null?100:p.en);
+const tatilde=p=>p.tatil!=null&&p.tatil>S.w;
+const verim=p=>p.kurucu?1:tatilde(p)?0:enr(p)<YORGUN?YVERIM:1;
 const uret=(S,p,j)=>{if(!acik(j))return 0;const c=carp(p,j);if(!c)return 0;
- if(p.kurucu)return j.dal==='kur'?fSaat(S):p.is*fSaat(S)/40*c;return p.is*c*S.takim};
+ if(p.kurucu)return j.dal==='kur'?fSaat(S):p.is*fSaat(S)/40*c;return p.is*c*S.takim*verim(p)};
 const haftalik=(S,j)=>S.kisiler.filter(p=>p.job===j.id).reduce((a,p)=>a+uret(S,p,j),0);
 const puan=j=>Math.round(j.tavan*(.3+.7*Math.min(1,j.r/j.hedef)));
 const maaslar=S=>S.kisiler.reduce((a,p)=>a+p.maas,0);
@@ -189,6 +202,7 @@ function chips(S,e){
  if(e.para)c(`💰 ${e.para>0?'+':'−'}${para(Math.abs(e.para))}`,e.para);
  if(e.pay)c(`📊 payın %${S.pay} → %${S.pay+e.pay}`,-1);
  if(e.r){const j=aktifProje(S);if(j)c(`🔬 ${j.ad} +${e.r}`,1)}
+ if(e.enerji)c(`⚡ ekip +${e.enerji}`,1);
  if(e.takim){const t=S.kisiler.filter(p=>!p.kurucu).reduce((a,p)=>{const j=isBul(S,p.job);return a+(j?uret(S,p,j):0)},0);c(`👥 ekip bu hafta ${sg(-t*(1-e.takim))}`,-1)}
  if(e.maas)for(const id in e.maas)c(`💸 ${kisi(S,id).ad} +${para(e.maas[id])}/hf`,-1);
  if(e.git){const p=kisi(S,e.git),j=isBul(S,p.job);c(`👋 ${p.ad} gider${j&&acik(j)?` → ${j.ad} −${Math.round(uret(S,p,j))}/hf`:''}`,-1)}
@@ -204,6 +218,7 @@ function uygula(S,e,L){
  if(e.pay)S.pay+=e.pay;
  if(e.r){const j=aktifProje(S);if(j)j.r=Math.min(j.hedef,j.r+e.r)}
  if(e.takim)S.takim=e.takim;
+ if(e.enerji)for(const p of S.kisiler)if(!p.kurucu)p.en=Math.min(100,enr(p)+e.enerji);
  if(e.maas)for(const id in e.maas)kisi(S,id).maas+=e.maas[id];
  if(e.git){S.kisiler=S.kisiler.filter(p=>p.id!==e.git)}
  if(e.ekle){const x=e.ekle;S.isler.push({id:'is'+(S.sira++),ad:x.ad,tip:'siparis',dal:x.dal,boy:x.boy,il:0,son:S.w+x.sure,odul:{para:x.para},durum:'acik'})}
@@ -235,8 +250,13 @@ function haftaBitir(){
  S.bars.aile=clamp(S.bars.aile+(S.mesai?-8:1),0,100);
  for(const k of ['aile','itb','inc'])if(S.bars[k]<=0)L.push(`${({aile:'🏠',itb:'🗣️',inc:'🔥'})[k]} 0: kriz (tahtada yalnızca not)`);
  if(S.para<0)L.push('💸 Kasa eksiye düştü.');
+ /* 5b. enerji: çalışan yorulur, boşta olan dinlenir, tatilden dönen tam döner */
+ for(const p of S.kisiler){if(p.kurucu)continue;if(p.en==null)p.en=100;
+  if(p.tatil!=null){if(p.tatil<=S.w+1){p.en=100;delete p.tatil;L.push(`🏖️ ${p.ad} tatilden döndü: ⚡ 100`)}continue}
+  const j=isBul(S,p.job),o=p.en;p.en=acik(j)?Math.max(0,p.en-7):Math.min(100,p.en+10);
+  if(o>=YORGUN&&p.en<YORGUN)L.push(`😮‍💨 ${p.ad} yoruldu: ${p.is} → ${Math.round(p.is*YVERIM)}/hf. Tatile göndermek gerek.`)}
  /* 6. ustalaşma: kendi dalında çalışan her 3 haftada %5 büyür */
- for(const p of S.kisiler){if(p.kurucu)continue;const j=isBul(S,p.job);if(acik(j)&&carp(p,j)===1){p.xp++;if(p.xp%3===0){const o=p.is;p.is=Math.round(p.is*1.05);if(p.is>o)L.push(`📈 ${p.ad} ustalaştı: ${o} → ${p.is}/hf`)}}}
+ for(const p of S.kisiler){if(p.kurucu||p.tatil!=null)continue;const j=isBul(S,p.job);if(acik(j)&&carp(p,j)===1){p.xp++;if(p.xp%3===0){const o=p.is;p.is=Math.round(p.is*1.05);if(p.is>o)L.push(`📈 ${p.ad} ustalaştı: ${o} → ${p.is}/hf`)}}}
  /* 7. dünya */
  if(S.sc==='sirket'&&S.w%3===0){S.rakip++;L.push(`🏁 Rakip yeni sürüm çıkardı: ${S.rakip}`)}
  if(S.sc==='garaj'&&S.w===20)L.push('📺 SohbetGPT günü. Dünya değişti.');
@@ -271,7 +291,9 @@ function yukle(sc){S=SC[sc]();GECMIS=[];kaydet();ciz()}
 
 /* ---------- çizim ---------- */
 const bar=(v,t,c,lg)=>`<div class="bar ${c||''} ${lg?'lg':''}"><i style="width:${clamp(100*v/(t||1),0,100).toFixed(1)}%"></i></div>`;
-const av=(p,j,big)=>`<span class="av"><i class="c-${p.dal} ${big?'big':''}">${p.ad[0]}</i>${p.ad}${j&&acik(j)?` <b>${Math.round(uret(S,p,j))}</b>`:''}</span>`;
+const enBar=p=>{if(p.kurucu)return '';const e=enr(p),c=tatilde(p)?'tt':e<YORGUN?'lo':e<50?'md':'hi';return `<span class="enb ${c}" title="⚡ ${Math.round(e)}"><i style="width:${tatilde(p)?100:e}%"></i></span>`};
+const av=(p,j,big)=>{const t=tatilde(p),y=!p.kurucu&&!t&&enr(p)<YORGUN;
+ return `<span class="av ${y?'yorgun':''} ${t?'tatil':''}"><span class="avi"><i class="c-${p.dal} ${big?'big':''}">${t?'🏖️':p.ad[0]}</i>${enBar(p)}</span>${p.ad}${y?' 😮‍💨':''}${j&&acik(j)?(t?' <b class="neg">tatilde</b>':` <b class="${y?'neg':''}">${Math.round(uret(S,p,j))}</b>`):''}</span>`};
 function isKart(j){
  const h=haftalik(S,j),kim=S.kisiler.filter(p=>p.job===j.id);
  const son=j.son&&j.durum==='acik'?(()=>{const k=j.son-S.w,hf=h?Math.ceil((j.boy-j.il)/h):Infinity;return ` <span class="${hf>k?'warn':'tag'}">son: ${k} hf</span>`})():'';
@@ -319,10 +341,11 @@ function ciz(){
   <div class="fsaat">🕐 ${parca.join(' · ')} = <b>${fs}</b> saat → ${fj?`${fj.ad} <b>+${Math.round(uret(S,f,fj))}</b>`:'<span class="warn">boşta</span>'}</div>
   <button id="mesai" aria-pressed="${S.mesai}">${S.mesai?'✓ Mesai açık: 🕐 +10 · 🏠 −8/hf':'Mesai: 🕐 +10 · 🏠 −8/hf'}</button></div>`;
  const digerleri=S.kisiler.filter(p=>!p.kurucu).map(p=>{const j=isBul(S,p.job);
-  return `<div class="card"><div class="pp">${av(p,null,1)}<div><div class="nm">${DAL[p.dal]} ${p.dal==='muh'?'mühendis':'araştırmacı'} · ${p.is}/hf</div><div class="mut">💸 ${para(p.maas)}/hf</div></div>
-  <div class="rw"><span class="mut">${j&&acik(j)?`${DAL[j.dal]} ${j.ad}`:''}</span><button data-cik="${p.id}">İşten çıkar</button></div></div>
-  ${j&&!acik(j)?'<div class="warn">İşi bitti, boşta duruyor</div>':!j||!acik(j)?'<div class="warn">Boşta</div>':''}</div>`}).join('');
- const ad=S.adaylar.map((a,i)=>`<div class="card"><div class="pp"><span class="av"><i class="c-${a.dal}">${a.ad[0]}</i>${a.ad}</span><div>${DAL[a.dal]} ${a.is}/hf · 💸 ${para(a.maas)}/hf</div></div><button data-al="${i}">İşe al</button></div>`).join('');
+  const e=Math.round(enr(p)),t=tatilde(p),y=!t&&e<YORGUN;
+  return `<div class="card"><div class="pp">${av(p,null,1)}<div><div class="nm">${DAL[p.dal]} ${p.dal==='muh'?'mühendis':'araştırmacı'} · ${y?`<s>${p.is}</s> <span class="neg">${Math.round(p.is*YVERIM)}</span>`:p.is}/hf</div><div class="mut">💸 ${para(p.maas)}/hf · ${t?'🏖️ tatilde, haftaya ⚡ 100':`⚡ ${e}${y?' · <span class="neg">yorgun, verim %60</span>':''}`}</div></div>
+  <div class="rw"><span class="mut">${j&&acik(j)?`${DAL[j.dal]} ${j.ad}`:''}</span>${t?'':`<button data-tatil="${p.id}" class="${y?'tatilb':''}">🏖️ Tatil · 1 hf</button>`}<button data-cik="${p.id}">İşten çıkar</button></div></div>
+  ${t?'':j&&!acik(j)?'<div class="warn">İşi bitti, boşta duruyor</div>':!j||!acik(j)?'<div class="warn">Boşta</div>':''}</div>`}).join('');
+ const ad=S.adaylar.map((a,i)=>`<div class="card"><div class="pp"><span class="av"><span class="avi"><i class="c-${a.dal}">${a.ad[0]}</i></span>${a.ad}</span><div>${DAL[a.dal]} ${a.is}/hf · 💸 ${para(a.maas)}/hf</div></div><button data-al="${i}">İşe al</button></div>`).join('');
  $('#insanlar').innerHTML=senK+digerleri+(ad?`<h2>Adaylar</h2>${ad}`:'');
  $('#log').innerHTML=S.log.slice(0,14).map(l=>`<div><em>${l.w}. hf</em>${l.t}</div>`).join('');
 }
@@ -338,6 +361,7 @@ document.addEventListener('click',ev=>{
  else if(b.dataset.ekle){ACIK=ACIK===b.dataset.ekle?null:b.dataset.ekle;ciz()}
  else if(b.dataset.ata){const [pid,jid]=b.dataset.ata.split('|');ACIK=null;ata(pid,jid)}
  else if(b.dataset.cikar){ata(b.dataset.cikar,null)}
+ else if(b.dataset.tatil){const p=kisi(S,b.dataset.tatil);GECMIS.push(JSON.stringify(S));p.tatil=S.w+1;S.log.unshift({w:S.w,t:`🏖️ ${p.ad} bir haftalık tatile çıktı.`});kaydet();ciz()}
  else if(b.dataset.rel)yayinla(b.dataset.rel);
  else if(b.dataset.tek!=null){const t=S.teklifler.splice(+b.dataset.tek,1)[0];GECMIS.push(JSON.stringify(S));
   S.isler.push({id:'is'+(S.sira++),ad:t.ad,tip:'siparis',dal:t.dal,boy:t.boy,il:0,son:S.w+Math.ceil(t.boy/40*1.5)+1,odul:{para:t.para,itb:t.itb,inc:t.inc},durum:'acik'});kaydet();ciz()}

@@ -11,10 +11,10 @@ Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` k�
 
 - Oyun kendini cümleyle değil, **sembol ve sayıyla** anlatır: `💰 1,3 bin $ · 🕐 −8 · 🗣️ +4`. Yazı yalnızca gerekirse.
 - **İş modeli (Deney 7, ayrıntı `design/is-modeli.md`):** haftada 🕐 40 saatin var. Her işin bir büyüklüğü var: insan işi 🕐 saatle (veri seti 🕐 80), makine işi ⚙️ ile. Bir kişi aynı anda tek işte çalışır; bir işte istediğin kadar kişi çalışabilir, haftalık işleri toplanır. Kişileri **işin kartından** işe atarsın.
-- **İki iş tipi:** sipariş (veri seti, yan iş, ürün) barı dolunca biter; proje (model) süresini makine belirler, o sürede biriken araştırma saati puanı belirler. Puan = tavan × (0,25 + 0,1 × (⭐ − 1) + 0,5 × araştırma/hedef), zar yok. Yayın oyuncunun kararı.
-- **Olaylar saat alır ya da verir:** `🕐 −8 · 🗣️ +10`. Mesai `🕐 +10`, bedeli `🏠 −8`. Saatin hangi işe gideceği olayda yazılmaz. "İş biraz ilerledi" gibi formülsüz sonuç yasak; her sonuç birim ve sayıyla.
+- **İki iş tipi:** sipariş (veri seti, yan iş, ürün) barı dolunca biter; proje (model) süresini makine belirler, o sürede biriken araştırma saati puanı belirler. Puan = tavan × (0,2 + 0,1 × (⭐ − 1) + 0,35 × araştırma/hedef), zar yok. Yayın oyuncunun kararı.
+- **Olaylar saat alır ya da verir:** `🕐 −8 · 🗣️ +10`. Tempo ve "Bir gece daha" gibi olaylar saat ekler, bedeli 🏠. Saatin hangi işe gideceği olayda yazılmaz. "İş biraz ilerledi" gibi formülsüz sonuç yasak; her sonuç birim ve sayıyla.
 - Yavaşlama işe giden saatten görünür; işe özel gecikme etiketi yok ("🧠 +2 hf" yasak).
-- Üç çubuk: 🏠 Aile, 🗣️ İtibar, 🔥 İnanç. Enerji yok (Deney 7'de kaldırıldı; kıt olan zaman). Para bir çubuk değildir. Çubuk bitince oyun bitmez, bedeli olan bir kriz gelir.
+- Üç çubuk: 🏠 Aile, 🗣️ İtibar, 🔥 İnanç. Kurucunun enerjisi yok (kıt olan zaman); saatiyle evi arasındaki takas **tempo**dur: Rahat 🕐 32 · 🏠 +3, Normal 🕐 40 · 🏠 −1, Mesai 🕐 50 · 🏠 −8. **Çalışanların** enerjisi var: avatarın altında küçük çubuk, ⚡ 25'in altında verim %60, tatille dolar. Para bir çubuk değildir. Çubuk bitince oyun bitmez, bedeli olan bir kriz gelir.
 - Perde oyuncuya görünmez; oyuncu yalnızca kırılım anlarını hisseder.
 - Olaylarda her seçenek sonucunu sembolle gösterir (`🕐 −4 · 🏠 +14`, şansa bağlıysa 🎲). Seçince çubuklar görünür biçimde oynar; karar verirken üst şerit açık kalır.
 - Bir şeyin ne zaman açıldığı mantıklı olmalı: oyunun başında garajdaki birinin yapamayacağı şey kilitlidir (ör. lisanslı veri 🔒 🗣️ 40).

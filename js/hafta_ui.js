@@ -33,13 +33,13 @@ function nextSize(s){const L=MSIZE.filter(z=>canModel(s,z));return (L.length?L[L
 function ellerCard(s){
  hInit(s);const J=curJob(s),O=openJobs(s),m=s.mp,tr=m&&m.phase==='egitim';
  const er=(ic,n,v,right,cls)=>`<div class="er${cls?' '+cls:''}"><i>${ic}</i><b>${n}</b><span>${v}</span>${right||''}</div>`;
- const par=['40'];if(s.hh)par.push(`olaylar ${s.hh>0?'+':'−'}${Math.abs(s.hh)}`);if(s.mesai)par.push(`mesai +${MESAI}`);
+ const T=tempo(s),par=[`${T.n.toLowerCase()} ${T.h}`];if(s.hh)par.push(`olaylar ${s.hh>0?'+':'−'}${Math.abs(s.hh)}`);
  let h=`<div class="ecap"><b>Sen</b><span>🕐 ${fSaat(s)}/hf</span></div>`;
  h+=`<p class="fsa">🕐 ${par.join(' · ')} = <b>${fSaat(s)}</b> → ${J?`${J.ic} ${esc(J.n)}`:'<span class="neg">boşta</span>'}</p>`;
  if(!J)h+=er('🙌','Boş','🏠 +1','','bos');
  else h+=er(J.ic,esc(J.n),J.boy!=null?`🕐 ${num(Math.round(J.il))}/${num(J.boy)}`:'','','on');
  for(const x of O)if(!J||x.k!==J.k)h+=er(x.ic,esc(x.n),'<span class="mut">bekliyor</span>',btn('isSec',x.k,'Çalış','sm ghost'),'bos');
- h+=`<div class="er">${btn('mesai',null,s.mesai?`✓ Mesai: 🕐 +${MESAI} · 🏠 −8/hf`:`Mesai: 🕐 +${MESAI} · 🏠 −8/hf`,'sm '+(s.mesai?'':'ghost'))}</div>`;
+ h+=`<div class="tmp" role="group" aria-label="Tempo">${Object.keys(TEMPO).map(k=>{const x=TEMPO[k];return `<button class="${s.tempo===k?'on':''}" data-a="tempo" data-v="${k}" aria-pressed="${s.tempo===k}"><b>${x.n}</b><small>🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}</small></button>`}).join('')}</div>`;
  h+=`<div class="ecap"><b>Makinen</b><span>⚙️ ${num(Math.round(totalTF(s)*s.share*MK))}/hf</span></div>`;
  const mk=num(mkRate(s)),ko=kiraOn(s);
  if(ko){const k=s.kira;h+=er('⚙️','Makine',`🔑 ${Math.ceil((k.until-s.w)/WPM)} ay · +${money(k.tf*k.rate)}/ay`,'','kir')}
@@ -66,7 +66,7 @@ relModal=G.relModal=function(keep){
 };
 ACT.relBack=()=>{const s=S,p=readyP(s);if(p&&p.kind==='model')p.phase='cila';RP=null;closeModal();render()};
 ACT.isSec=v=>{const s=S;if(setJob(s,v)){sfx('tap');const j=curJob(s);toast(`👤 Sen → ${j.ic} ${j.n}`);render()}};
-ACT.mesai=()=>{const s=S;s.mesai=!s.mesai;sfx('tap');toast(s.mesai?`🕐 +${MESAI} · 🏠 −8/hf`:'Mesai kapandı');render()};
+ACT.tempo=v=>{const s=S;if(!TEMPO[v])return;s.tempo=v;delete s.mesai;sfx('tap');const x=TEMPO[v];toast(`${x.n}: 🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}/hf`);render()};
 ACT.mRel=()=>{const s=S;if(mRelease(s)){sfx('tap');ACT.relOpen('m')}};
 
 /* makineni kiraya ver: fiyat imzada sabitlenir */
@@ -123,7 +123,7 @@ function dsModal(keep){
 }
 G.dsModal=dsModal;
 /* ne kadar sürer: senin saatinle kaç hafta, şu an yaptığın iş beklerse onu da söyle */
-function enLine(s,cost){const h=Math.max(1,SAAT+(s.mesai?MESAI:0)),w=Math.ceil(cost/h),J=curJob(s);
+function enLine(s,cost){const h=Math.max(1,tempo(s).h),w=Math.ceil(cost/h),J=curJob(s);
  return `<p class="enl"><b>🕐 ${cost}</b> → <b>~${w} hf</b>${J?` <small>${J.ic} ${esc(J.n)} bekler</small>`:''}</p>`}
 G.enLine=enLine;
 ACT.dsNew=()=>{if(S.vjob)return;NDS=null;dsModal()};
@@ -337,6 +337,7 @@ st.textContent=`
 .er span{font-weight:800;font-size:13.5px;white-space:nowrap}.er span em{font-style:normal;background:var(--rd);color:#fff;border-radius:8px;padding:0 5px;font-size:11px}
 .er.enr b{color:var(--ink)}.er.enr span.neg{color:var(--neg)}.er.enr span.pos{color:var(--pos)}
 .mrr{display:flex;align-items:center;gap:8px;margin:6px 0}.mrr i{font-style:normal;font-size:18px;width:24px;text-align:center}.mrr .bar,.mrr>div{flex:1}.mrr span{font-weight:800;font-size:13px;white-space:nowrap}.mq{font-size:15px;margin:6px 0}.mq b{font-size:20px}
+.tmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.tmp button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--sf2);border:2px solid transparent;min-height:52px}.tmp button.on{border-color:var(--co);background:var(--sf)}.tmp small{font-size:12px;color:var(--mut);white-space:nowrap}
 .fsa{font-size:14px;margin:4px 0 6px;padding:6px 10px;background:var(--sf2);border-radius:10px}.fsa b{font-size:17px}
 .jwho{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed var(--ln);font-size:14px}.jme{font-weight:700}
 .jfl{display:inline-block;font-size:12px;font-weight:800;color:var(--pos);background:color-mix(in srgb,var(--gr) 14%,transparent);border-radius:8px;padding:0 6px;margin-left:4px}.jfl.off{color:var(--mut);background:var(--sf2)}
