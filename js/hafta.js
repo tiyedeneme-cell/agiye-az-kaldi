@@ -1,8 +1,7 @@
 /* AGI'ye Az Kaldı — Deney 3: dört çubuk, asıl iş ve kenar, ikilemler. Perde 1 (Garaj).
    Kurucunun hayatı dört çubukla ölçülür: enerji, aile, itibar, inanç. Para bir kaynaktır, çubuk değil.
-   Zaman haftalarla akar. Deney 5: kurucunun emeği enerjisidir. Veriyi, testi, yan işi o yapar ve
-   haftada en çok ⚡ 10 harcar; iki iş üst üste gelirse bu pay bölünür. Eğitimi makine yapar.
-   Boş hafta ⚡ +20 doldurur. Enerji biterse tükenirsin.
+   Zaman haftalarla akar. Deney 7: kurucunun haftada 🕐 40 saati var ve aynı anda tek işte çalışır.
+   Veriyi, model araştırmasını, yan işi o yapar; eğitimi makine. Olaylar saat ister. Enerji yok.
    Adrese ?eski=1 eklenirse deney kapanır ve oyun eski haliyle oynanır. */
 'use strict';
 G.HFT=(typeof location==='undefined')||!/[?&]eski=1/.test(location.search||'');
@@ -10,15 +9,16 @@ G.SG_W=20;/* SohbetGPT günü: RELS'teki çıkışla aynı hafta */
 
 /* ---------- dört çubuk ---------- */
 G.MET=[
- {id:'en',n:'Enerji',ic:'⚡',z:'Her iş ⚡ harcar, haftada en çok 10. Boş hafta +20. Biterse tükenirsin.',d:'Her iş ⚡ harcar, haftada en çok 10. Boş hafta +20.'},
- {id:'aile',n:'Aile',ic:'🏠',z:'Biterse baban seni garajdan atar.',d:'Aynı anda iki işe koşarsan ya da haftalarca hiç dinlenmezsen azalır.'},
+ {id:'aile',n:'Aile',ic:'🏠',z:'Mesai haftası −8, normal hafta +1. Biterse baban seni garajdan atar.',d:'Saatini ailene verirsen artar, mesai yaparsan azalır.'},
  {id:'itb',n:'İtibar',ic:'🗣️',z:'Biterse kimse seni ciddiye almaz.',d:'İnsanlar senin hakkında ne düşünüyor. Yan işlerin ödemesine ve fırsatlara yansır. Vaat edip yapamazsan çöker.'},
  {id:'inc',n:'İnanç',ic:'🔥',z:'Biterse pes etmeyi düşünürsün.',d:'İşe hâlâ inanıyor musun? Dinlenmek doldurmaz, ancak başarı doldurur. Garajda geçen her hafta biraz azalır.'}
 ];
-const MI={en:'⚡',aile:'🏠',itb:'🗣️',inc:'🔥',kasa:'💸',model:'🧠'};
+const MI={saat:'🕐',aile:'🏠',itb:'🗣️',inc:'🔥',kasa:'💸',model:'🧠'};
 G.MI=MI;
 function hInit(s){
- if(!s.m4)s.m4={en:80,aile:60,itb:20,inc:70};
+ if(!s.m4)s.m4={aile:60,itb:20,inc:70};
+ /* Deney 7'ye geçiş: eski kayıtlarda iş puanları ⚡ idi (haftada 10), artık saat (haftada 40) */
+ if(!s.u7){s.u7=1;if(s.vjob){s.vjob.prog*=4;s.vjob.need*=4}if(s.mp&&s.mp.fk)s.mp.fk*=4;delete s.restW}
  if(!s.aileMsg)s.aileMsg=[];if(!s.flags)s.flags={};
  if(s.kgig===undefined)s.kgig=null;
  if(s.vsets==null){s.vsets=s.vdepo>=20?[{src:'wiki',n:Math.floor(s.vdepo)}]:[];delete s.vdepo;delete s.vprep}
@@ -38,70 +38,53 @@ function laneOf(id){return 'a'}
 function gigDef(id){return byId(GIGS,id)||{id:'evrak',n:'Teşvik evrakı',wk:3,pay:0,d:'14 sayfa form. Islak imza.'}}
 G.laneOf=laneOf;G.gigDef=gigDef;
 
-/* ---------- kurucunun haftası ---------- */
-function resting(s){return s.restW!=null&&s.w<s.restW}
-function asilItems(s){
+/* ---------- kurucunun haftası (Deney 7: iş modeli, design/is-modeli.md) ----------
+   Haftada 🕐 40 saatin var. Bir kişi aynı anda tek işte çalışır: saatlerin o an seçtiğin işe akar,
+   diğer işler bekler. Olaylar bu haftanın saatini alır ya da verir. Mesai +10 saat, bedeli 🏠 −8.
+   Enerji yok: kıt olan zaman. */
+G.SAAT=40;G.MESAI=10;
+function resting(s){return false}
+/* açık işlerin; her biri saatle ölçülür. Sıra: yan iş (son tarihi var), veri seti, model araştırması */
+function openJobs(s){
  const L=[],m=s.mp,p=s.pp;
- if(!G.HFT&&m&&(m.phase==='veri'||m.phase==='test'))L.push({k:'m',ic:m.phase==='veri'?'🧹':'🧪',n:m.phase==='veri'?'Veri hazırlığı':'Model testi'});
- /* Deney 6: modelin üstünde çalışırsın, her ⚡ modele 💡 olur. 💡 dolunca iş biter */
- if(G.HFT&&m&&(m.phase==='egitim'||m.phase==='cila')&&!m.off&&(m.fk||0)<fNeed(m)&&!resting(s))L.push({k:'m',ic:'💡',n:'Model'});
+ if(s.gig&&!s.gig.staff){const D=gigDef(s.gig.id);L.push({k:'g',ic:'💼',n:D.n,il:(s.gig.prog||0)*SAAT,boy:D.wk*SAAT})}
+ if(s.vjob)L.push({k:'v',ic:'🗂️',n:'Veri seti',il:s.vjob.prog,boy:s.vjob.need});
+ if(m&&(m.phase==='egitim'||m.phase==='cila')&&(m.fk||0)<fNeed(m))L.push({k:'m',ic:'🔬',n:'Model araştırması',il:m.fk||0,boy:fNeed(m)});
  if(p&&(p.phase==='gelistir'||p.phase==='test'))L.push({k:'p',ic:'📦',n:'Ürün'});
- if(s.gig&&!s.gig.staff)L.push({k:'g',ic:'💼',n:gigDef(s.gig.id).n});
- /* veri seti hazırlamak da bir iştir: ⚡ puanı var, enerjin eritir */
- if(s.vjob&&!s.vjob.off&&!resting(s))L.push({k:'v',ic:DSRC[s.vjob.src].ic,n:'Veri seti'});
  return L;
 }
-/* umutsuzluk her işi yavaşlatır */
-function hMul(s){hInit(s);return s.m4.inc<25?.85:1}
-/* Deney 5: emek enerjidir. Haftada en çok ⚡ 10 harcanır; elde daha azı varsa o kadarı */
-G.EN_MAX=10;G.EN_REG=20;
-function enRate(s,en){hInit(s);if(en==null)en=s.m4.en;return Math.max(0,Math.min(EN_MAX*hMul(s),en))}
-function asilSp(s,n){if(resting(s))return 0;if(n==null)n=asilItems(s).length;return (n<=1?1:1/n)*enRate(s)/EN_MAX}
-/* bu haftanın hızı: hafta başında bir kez hesaplanır, hafta içinde değişmez */
+/* şu an çalıştığın iş. Seçtiğin iş bittiyse sıradakine geçersin */
+function curJob(s){const L=openJobs(s);let j=L.find(x=>x.k===s.isim);if(!j&&L.length){j=L[0];s.isim=j.k}if(!j)s.isim=null;return j||null}
+function setJob(s,k){if(!openJobs(s).some(x=>x.k===k))return false;s.isim=k;return true}
+function asilItems(s){const j=curJob(s);return j?[j]:[]}
+/* bu haftanın saati: 40 + mesai + olaylar */
+function fSaat(s){return Math.max(0,SAAT+(s.mesai?MESAI:0)+(s.hh||0))}
+function hMul(s){return 1}
+function asilSp(s){return curJob(s)?fSaat(s)/SAAT:0}
 function curSp(s){return s.wkSp!=null?s.wkSp:asilSp(s)}
-/* kurucunun projeye verdiği dikkat (araştırma puanı ve ürün için) */
-function fProj(s){if(resting(s))return 0;const L=asilItems(s);if(L.some(x=>x.k==='m'||x.k==='p'))return asilSp(s,L.length);return (L.length?.3:1)*hMul(s)}
+/* kurucunun ürüne verdiği dikkat (eski ürün sistemi için) */
+function fProj(s){const j=curJob(s);return j&&(j.k==='m'||j.k==='p')?fSaat(s)/SAAT:j?.3:1}
 function trainEff(s){return 1}
 function hwCount(s){return gpuCount(s)+(s.hw.rig||0)}
 function a1ok(s){return !G.HFT||!!(s&&s.flags&&s.flags.sgDone)}
 function halaAmt(s){return G.HFT?Math.round((2500+(s.m4?s.m4.aile:60)*50)/500)*500:8000}
-/* kendin dinlenmeye karar verirsin: bir hafta hiçbir el işi ilerlemez, ⚡ +20 */
-function dinlen(s){if(resting(s))return false;s.restW=s.w+1;s.flags.dinW=s.w;return true}
-Object.assign(G,{resting,dinlen,asilItems,hMul,enRate,asilSp,curSp,fProj,trainEff,hwCount,a1ok,halaAmt});
+Object.assign(G,{resting,openJobs,curJob,setJob,asilItems,fSaat,hMul,asilSp,curSp,fProj,trainEff,hwCount,a1ok,halaAmt});
 
-/* ---------- takvim: önümüzdeki haftaların tahmini. Teklif kartı da bunu kullanır ---------- */
+/* ---------- takvim: işler sırayla, her hafta saatlerin tek işe ---------- */
 function plan(s,H,extra){
- H=H||8;const T=60;
- const mp=s.mp,m=mp?{ph:mp.phase,vp:mp.vp||0,work:mp.work,tw:mp.tw||0,Z:byId(MSIZE,mp.size)}:null;
- const tf=Math.max(.01,totalTF(s)*s.share),W=m?workOf(s,m.Z):0,TW=mp&&!G.HFT?testWk(s,mp):0;
- if(m){m.fk=mp.fk||0;m.F=fNeed(mp);m.off=!!mp.off}
- let pw=s.pp&&(s.pp.phase==='gelistir'||s.pp.phase==='test')?Math.max(1,weeksLeft(s,s.pp)):0;
- const mk=(g,id)=>{const D=gigDef(id);return {id,n:D.n,left:D.wk-((g&&g.prog)||0)}};
- let ga=s.gig&&!s.gig.staff?mk(s.gig,s.gig.id):null,gk=s.kgig?mk(s.kgig,s.kgig.id):null;
- if(extra){if(laneOf(extra)==='a'){if(!ga)ga=mk(null,extra)}else if(!gk)gk=mk(null,extra)}
- const mul=hMul(s);let rest=resting(s)?s.restW-s.w:0,en=s.m4.en,enOut=null;
- let vj=s.vjob&&!s.vjob.off?{left:(s.vjob.need-s.vjob.prog)/EL}:null,vDone=null;
- const wk=[];let mReady=m&&m.ph==='hazir'?0:null,gaDone=null,gkDone=null,egW=m&&m.ph==='egitim'?0:null,cf=0;
+ const T=80,mp=s.mp,m=mp?{ph:mp.phase,work:mp.work,Z:byId(MSIZE,mp.size)}:null;
+ const tf=Math.max(.01,totalTF(s)*s.share),W=m?workOf(s,m.Z):0;
+ const J={};for(const j of openJobs(s))if(j.boy!=null)J[j.k]={left:j.boy-j.il};
+ if(extra&&!J.g){const D=gigDef(extra);J.g={left:D.wk*SAAT}}
+ const ord=['g','v','m'];let cur=s.isim&&J[s.isim]?s.isim:null;const done={};
+ let mReady=m&&(m.ph==='cila'||m.ph==='hazir')?0:null;
  for(let t=0;t<T;t++){
-  const A=[];if(m&&m.ph==='veri')A.push('veri');if(m&&m.ph==='test')A.push('test');if(G.HFT&&m&&(m.ph==='egitim'||m.ph==='cila')&&!m.off&&m.fk<m.F&&t>=rest)A.push('fikir');if(pw>0)A.push('urun');if(ga&&ga.left>1e-9)A.push('gig');if(vj&&vj.left>1e-9&&t>=rest)A.push('veri');
-  const M=!!(m&&m.ph==='egitim'),K=!!(gk&&gk.left>1e-9);
-  if(t<H)wk.push({A,M,K});
-  if(A.length>=2)cf++;
-  /* enerji biterse bir hafta yatarsın (tükenme), sonra kaldığın yerden */
-  const r=t<rest?0:Math.min(EN_MAX*mul,en),sp=A.length?(A.length<=1?1:1/A.length)*r/EN_MAX:0;
-  if(t<rest||!A.length)en=Math.min(100,en+EN_REG);else{en-=r;if(en<=.5){if(enOut==null)enOut=t+1;rest=t+3;en=5}}
-  if(m){
-   if(A.includes('fikir'))m.fk=Math.min(m.F,m.fk+sp*EL);
-   if(m.ph==='veri'){m.vp+=sp;if(m.vp>=m.Z.dw-1e-9){m.ph='egitim';if(egW==null)egW=t+1}}
-   else if(m.ph==='egitim'){m.work+=tf;if(m.work>=W){if(G.HFT){m.ph='cila';mReady=t+1}else{m.ph='test';m.tw=0}}}
-   else if(m.ph==='test'){m.tw+=sp;if(m.tw>=TW-1e-9){m.ph='hazir';mReady=t+1}}
-  }
-  if(pw>0&&sp>0)pw-=sp;
-  if(ga&&ga.left>1e-9){ga.left-=sp;if(ga.left<=1e-9)gaDone=t+1}
-  if(vj&&vj.left>1e-9&&sp>0){vj.left-=sp;if(vj.left<=1e-9)vDone=t+1}
-  if(gk&&gk.left>1e-9&&t>=rest){gk.left-=1;if(gk.left<=1e-9)gkDone=t+1}
+  const h=SAAT+(s.mesai?MESAI:0)+(t===0?(s.hh||0):0);
+  if(!cur||J[cur].left<=1e-9)cur=ord.find(k=>J[k]&&J[k].left>1e-9)||null;
+  if(cur){J[cur].left-=Math.max(0,h);if(J[cur].left<=1e-9&&done[cur]==null)done[cur]=t+1}
+  if(m&&m.ph==='egitim'){m.work+=tf;if(m.work>=W){m.ph='cila';mReady=t+1}}
  }
- return {wk,mReady,gaDone,gkDone,egW,cf,ga,gk,vDone,enOut};
+ return {mReady,gaDone:done.g!=null?done.g:null,vDone:done.v!=null?done.v:null,fDone:done.m!=null?done.m:null};
 }
 G.plan=plan;
 const _weeksLeft=weeksLeft;
@@ -122,9 +105,9 @@ function gigDone(s,R,g,lane){
  aileOn(s,'gig',g.id);
 }
 function gigWeekH(s,R){
- const sp=curSp(s);
- if(s.gig&&!s.gig.staff){const g=s.gig,D=gigDef(g.id);g.prog=(g.prog||0)+sp;g.left=sp>0?Math.max(1,Math.ceil((D.wk-g.prog)/sp-1e-9)):99;if(g.prog>=D.wk-1e-9){s.gig=null;gigDone(s,R,g,'a')}}
- if(s.kgig&&!resting(s)){const g=s.kgig,D=gigDef(g.id);g.prog=(g.prog||0)+1;g.left=Math.max(0,D.wk-g.prog);if(g.prog>=D.wk){s.kgig=null;gigDone(s,R,g,'k')}}
+ if(s.gig&&!s.gig.staff){const g=s.gig,D=gigDef(g.id);if(s.wkJ==='g')g.prog=(g.prog||0)+(s.wkH||0)/SAAT;
+  if(g.prog>=D.wk-1e-9){s.gig=null;gigDone(s,R,g,'a')}else{const P=plan(s,1);g.left=P.gaDone!=null?P.gaDone:99}}
+ if(s.kgig){const g=s.kgig,D=gigDef(g.id);g.prog=(g.prog||0)+1;g.left=Math.max(0,D.wk-g.prog);if(g.prog>=D.wk){s.kgig=null;gigDone(s,R,g,'k')}}
 }
 function gigInit(s){}
 G.gigWeekH=gigWeekH;G.gigInit=gigInit;
@@ -133,7 +116,7 @@ G.startGig=startGig=function(s,id){
  if(!G.HFT)return _startGig(s,id);
  const D=byId(GIGS,id);if(!D)return false;if(D.minStaff)return _startGig(s,id);
  if(s.gig||s.kBan>s.w)return false;
- const g={id,prog:0,left:D.wk,w0:s.w,staff:false};s.gig=g;
+ const g={id,prog:0,left:D.wk,w0:s.w,staff:false};s.gig=g;s.isim='g';
  s.gigs=s.gigs.filter(x=>x!==id);const P=plan(s,1);if(P.gaDone!=null)g.left=P.gaDone;return true;
 };
 /* itibar yan işin ödemesine yansır */
@@ -160,20 +143,18 @@ G.A1NEWS=[
 function qEv(s,R,id){if(!s.evQ.includes(id)&&!R.ev.includes(id))R.ev.push(id)}
 function hWeek(s,R){
  hInit(s);s.mD={};
- const rest=resting(s),IT=asilItems(s),n=IT.length;
- s.wkSp=asilSp(s,n);
- if(!rest){
-  if(n===0){s.busyW=0;mAdd(s,'en',EN_REG);mAdd(s,'aile',4)}
-  else{s.busyW=(s.busyW||0)+1;mAdd(s,'en',-EL*s.wkSp*n);mAdd(s,'aile',(n>=2?-2:0)+(s.busyW>8?-1.5:0))}
- }else{s.busyW=0;mAdd(s,'en',EN_REG)}
- if(IT.some(x=>x.k==='m')){const m=s.mp;m.fk=Math.min(fNeed(m),(m.fk||0)+EL*s.wkSp)}
- if(IT.some(x=>x.k==='v')){const j=s.vjob;j.prog+=EL*s.wkSp;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2)}}
+ /* bu haftanın saatleri tek işe akar; olayların saati bu haftayla biter */
+ const J=curJob(s),H=J?fSaat(s):0;
+ s.wkJ=J?J.k:null;s.wkH=H;s.wkSp=H/SAAT;s.hh=0;
+ /* ev: mesai haftası 🏠 −8, değilse +1 */
+ mAdd(s,'aile',s.mesai?-8:1);
+ if(J&&J.k==='m'){const m=s.mp;m.fk=Math.min(fNeed(m),(m.fk||0)+H);if(m.fk>=fNeed(m)-1e-6){R.notes.push('🔬 Model araştırması tamam: puan bu veriyle en yüksek yerde.');R.stop.push('gig')}}
+ if(J&&J.k==='v'){const j=s.vjob;j.prog+=H;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2)}}
  if(s.kira&&s.w>=s.kira.until){R.notes.push('⚙️ Kira sözleşmen bitti. Makinen yine senin.');s.kira=null}
  mAdd(s,'inc',-1-(runway(s)<2&&s.cash<4000?2:0));
  /* itibar zamanla bilinirliğe dönüşür: iyi konuşulan şirketi daha çok kişi duyar */
  s.aware=clamp(s.aware+.006*s.m4.itb*(1-s.aware/100),0,100);
  const cd=(k,w)=>s.flags[k]==null||s.w-s.flags[k]>=w;
- if(s.m4.en<=.5&&!rest)qEv(s,R,'tukenme');
  if(s.m4.aile<=10&&cd('babaW',12)){s.flags.babaW=s.w;qEv(s,R,'baba')}
  if(s.m4.itb<=5&&cd('itbW',10)){s.flags.itbW=s.w;qEv(s,R,'itbDip')}
  if(s.m4.inc<=0&&cd('dipW',8)){s.flags.dipW=s.w;qEv(s,R,'dip')}
@@ -206,10 +187,10 @@ function relMet(s,rep){
  mAdd(s,'itb',d.itb);mAdd(s,'inc',d.inc);rep.met=d;
 }
 const _modelPuan=modelPuan;
-/* Deney 6: modelin puanı 💡'den çıkar. Tek formül, zar yok:
-   puan = tavan × (0,25 + 0,1 × (⭐ − 1) + 0,5 × 💡/💡hedef)   (💡 hedefi geçemez, puan tavanı geçemez) */
-/* 💡 hedefi veri setinin yarısı: Minik 10, Küçük 30, Orta 80 */
-function fNeed(m){return Math.round(dNeed(m.size)/2)}
+/* Deney 6-7: modelin puanı araştırmadan çıkar. Tek formül, zar yok:
+   puan = tavan × (0,25 + 0,1 × (⭐ − 1) + 0,5 × araştırma/hedef). Araştırma 🕐 saatle ölçülür. */
+/* araştırma hedefi (saat): Minik 40, Küçük 120, Orta 320 */
+function fNeed(m){return dNeed(m.size)*2}
 function qPred(s,p,fk){
  const Z=byId(MSIZE,p.size),D=DSRC[p.dsrc]||DSRC.wiki,F=fNeed(p);
  const f=Math.min(1,(fk==null?p.fk||0:fk)/F);
@@ -227,36 +208,17 @@ function eff(s,o){
  for(const k in o){const v=o[k];if(!v)continue;
   if(s.m4&&k in s.m4){const a=s.m4[k];mAdd(s,k,v);const r=Math.round(s.m4[k]-a);if(r)out.push(`${MI[k]} ${r>0?'+':'−'}${Math.abs(r)}`)}
   else if(k==='kasa'){s.cash+=v;out.push(`💸 ${v>0?'+':'−'}${money(Math.abs(v))}`)}
-  else if(k==='mesai'){/* fazla mesai: o hafta ⚡ havuzuna fazladan ⚡ girer ve normal hafta gibi
-     elindeki bütün ⚡ işlerine eşit bölünür. Emek denklemi: 1 ⚡ = 1 puan */
-   const J=mesaiJobs(s);if(!J.length)continue;const a=s.m4.en;mAdd(s,'en',-v);const r=Math.round(a-s.m4.en);if(!r)continue;
-   const P=J.map((j,i)=>Math.floor(r/J.length)+(i<r%J.length?1:0));
-   J.forEach((j,i)=>{if(P[i])addWork(s,j,P[i])});
-   out.push(`⚡ −${r}`+J.map((j,i)=>P[i]?` · ${j.ic} +${P[i]}`:'').join(''))}
-  else if(k==='fikir'){/* hediye 💡: ⚡ harcamadan modele eklenir */
-   const m=s.mp;if(m&&(m.phase==='egitim'||m.phase==='cila')){const a=m.fk||0;m.fk=Math.min(fNeed(m),a+v);const r=Math.round(m.fk-a);if(r)out.push(`💡 +${r}`)}}
+  else if(k==='saat'){/* bu haftanın saati: seçtiğin işe gider ya da ondan düşer */
+   s.hh=(s.hh||0)+v;out.push(`🕐 ${v>0?'+':'−'}${Math.abs(v)}`)}
+  else if(k==='fikir'){/* hediye araştırma: saatini harcamadan modele eklenir */
+   const m=s.mp;if(m&&(m.phase==='egitim'||m.phase==='cila')){const a=m.fk||0;m.fk=Math.min(fNeed(m),a+v);const r=Math.round(m.fk-a);if(r)out.push(`🔬 +${r}`)}}
  }
  return out.length?' → '+out.join(' · '):'';
 }
 G.eff=eff;
-/* ⚡ ile beslenen işler: test, veri seti, yan iş. Hepsi aynı havuzdan, eşit payla beslenir */
-function mesaiJobs(s){
- const L=[];
- for(const x of asilItems(s)){
-  if(x.k==='m')L.push({k:'m',ic:'💡'});
-  else if(x.k==='v')L.push({k:'v',ic:'🗂️'});
-  else if(x.k==='g')L.push({k:'g',ic:'💼'});
- }
- return resting(s)?[]:L;
-}
-function mesaiJob(s){return mesaiJobs(s)[0]||null}
-function addWork(s,j,pts){
- if(j.k==='m'){const m=s.mp;m.fk=Math.min(fNeed(m),(m.fk||0)+pts)}
- else if(j.k==='v'){const v=s.vjob;v.prog=Math.min(v.need,v.prog+pts)}
- else if(j.k==='g'){const g=s.gig,D=gigDef(g.id);g.prog=Math.min(D.wk-1e-3,(g.prog||0)+pts/EL)}
-}
-G.mesaiJob=mesaiJob;G.mesaiJobs=mesaiJobs;G.addWork=addWork;
-const noJob=s=>mesaiJob(s)?null:'Elinde iş yok.';
+function mesaiJob(s){return curJob(s)}
+G.mesaiJob=mesaiJob;
+const noJob=s=>curJob(s)?null:'Elinde iş yok.';
 
 /* ---------- aile WhatsApp grubu: yazılmış sahne değil, duruma tepki ---------- */
 G.AILE={
@@ -293,8 +255,8 @@ function aileRel(s,rep){
 function aileTick(s){
  if(s.w-(s.flags.amW==null?-9:s.flags.amW)<3||Math.random()>=.45)return;
  const M=s.m4;let k;
- if(asilItems(s).length>=2&&Math.random()<.7)k='hs';
- else if(M.en<35)k='stres';
+ if(openJobs(s).length>=3&&Math.random()<.7)k='hs';
+ else if(s.mesai&&Math.random()<.6)k='stres';
  else if(M.aile<35)k='aileLo';
  else if(runway(s)<2&&s.cash<6000)k='para';
  else if(M.itb>=40&&Math.random()<.4)k='tan';
@@ -362,7 +324,7 @@ Object.assign(EV,{
  tukenme:{t:'Tükendin',scene:'garage',who:'kaan',lines:s=>[
   ['nar','Pazartesi sabahı alarm çaldı. Kalkamadın. Salı da kalkamadın.'],
   ['kaan','Ben de doktoramın son yılında böyle olmuştum. İki hafta tamamen ara ver. Model bekler, ekran kartı bekler. Sen beklemezsin.']],
-  ch:[{t:'İki hafta dinlen',d:'😴 2 hf  ·  '+dots('en+','inc'),fx:s=>{s.restW=s.w+2;aPost(s,'anne','Çorba getirdim, kapının önüne bıraktım. Kapıyı çalmadım, uyuyorsundur.');return 'İki hafta uyudun. Annen her gün çorba getirdi. Model bu arada hiçbir şey öğrenmedi, sen öğrendin.'+eff(s,{en:5,inc:-5})}}]},
+  ch:[{t:'İki hafta dinlen',d:'😴 2 hf  ·  '+dots('inc'),fx:s=>{s.restW=s.w+2;aPost(s,'anne','Çorba getirdim, kapının önüne bıraktım. Kapıyı çalmadım, uyuyorsundur.');return 'İki hafta uyudun. Annen her gün çorba getirdi. Model bu arada hiçbir şey öğrenmedi, sen öğrendin.'+eff(s,{en:5,inc:-5})}}]},
  itbDip:{t:'Gece bir, balkon',scene:'balkon',who:'cem',lines:s=>[
   ['nar','Cem iki çay koydu. Şehrin bütün ışıkları yanık, hiçbiri sana bakmıyor.'],
   ['cem','Kanka, Y\'deki son paylaşımın 3 kez görüntülenmiş. Üçü de senmişsin.'],
@@ -372,7 +334,7 @@ Object.assign(EV,{
   ['nar','Alt kattan biri camı açıp "yeter!" diye bağırdı. Sonra camı kapattı. Sonra yine açtı: "Devam edin, güzeldi."'],
   ['cem','Kalk kanka. Mahalle seni tanımıyorsa mahalleye git. Kahvehaneye bir masa kuralım.']],
   txt:'Ne yapacaksın?',
-  ch:[{t:'Kahvehanede ücretsiz demo günü yap',d:'⚡ 10  ·  '+dots('itb+','en'),lock:s=>s.gig?'Elin dolu.':null,fx:s=>{startGig(s,'demo');return 'Kahvehaneye bir masa kurdun. Afiş hazır: "Yapay zekâya ne sorarsan sor". Takvimine bir hafta yazıldı.'}},
+  ch:[{t:'Kahvehanede ücretsiz demo günü yap',d:'🕐 40  ·  '+dots('itb+'),lock:s=>s.gig?'Elin dolu.':null,fx:s=>{startGig(s,'demo');return 'Kahvehaneye bir masa kurdun. Afiş hazır: "Yapay zekâya ne sorarsan sor". Takvimine bir hafta yazıldı.'}},
       {t:'Bekle, model konuşsun',d:dots('inc','itb'),fx:s=>'Bekledin. İnternetin hafızası balık kadar, ama balıklar da bir gün seni hatırlar.'+eff(s,{inc:-8,itb:6})}]},
  dip:{t:'Dip',scene:'garage',lines:s=>[
   ['nar','Gece yarısı. Garajın ışığı yanıyor, sen yanmıyorsun. Telefon titriyor: eski müdürün.'],
@@ -381,11 +343,11 @@ Object.assign(EV,{
   txt:'Ne diyeceksin?',
   ch:[{t:'Kabul et',d:'Oyun biter.',fx:s=>{s.ended='pes';return ''}},
       {t:'Reddet',d:dots('inc+','aile'),fx:s=>'Telefonu kapattın. "Hayır" demek iyi geldi. Garajın ışığı biraz daha parlak.'+eff(s,{inc:35,aile:-5})},
-      {t:'Reddet ama danışmanlık al',d:'⚡ 40  ·  '+dots('inc+','kasa'),lock:s=>s.gig?'Elin dolu.':null,fx:s=>{startGig(s,'danis');return 'Eski şirketine akşamları danışmanlık yapacaksın. Masan değil, sadece Zoom\'un.'+eff(s,{inc:25})}}]},
+      {t:'Reddet ama danışmanlık al',d:'🕐 160  ·  '+dots('inc+','kasa'),lock:s=>s.gig?'Elin dolu.':null,fx:s=>{startGig(s,'danis');return 'Eski şirketine akşamları danışmanlık yapacaksın. Masan değil, sadece Zoom\'un.'+eff(s,{inc:25})}}]},
  cokme:{t:'Gece 3: eğitim çöktü',scene:'garage',lines:s=>[
   ['nar','Saat 03.12. Telefonun titriyor: "Eğitim durdu. Bellek doldu." Garajdan bir fan sesi geliyor, sonra gelmiyor.']],
   txt:'Kalkacak mısın?',
-  ch:[{t:'Kalk, düzelt',d:dots('en'),fx:s=>'Terlik, garaj, iki saat. Sabaha karşı eğitim kaldığı yerden devam etti. Sen kaldığın yerden devam edemedin.'+eff(s,{en:-12})},
+  ch:[{t:'Kalk, düzelt',d:dots('model'),fx:s=>'Terlik, garaj, iki saat. Sabaha karşı eğitim kaldığı yerden devam etti. Sen kaldığın yerden devam edemedin.'+eff(s,{saat:-4})},
       {t:'Sabah bakarım',d:dots('model+'),fx:s=>{const m=s.mp;let l=0;if(m&&m.phase==='egitim'){l=Math.round(m.work*.25*MK);m.work*=.75}aileOn(s,'cokme');return 'Uyudun. Sabah baktığında eğitimin dörtte biri gitmişti. Ama uykun gitmemişti.'+(l?` → ⚙️ −${num(l)}`:'')}}]},
 
  sohbetgun:{t:'SohbetGPT günü',major:1,scene:'tv',who:'ann',lines:s=>{
@@ -420,29 +382,29 @@ Object.assign(EV,{
 
 /* ---------- ikilemler: haftanın emeği buradan gelir. Seçeneklerin altında hangi çubuğun oynayacağı görünür, yönü görünmez ---------- */
 Object.assign(EV,{
- d_kahvalti:{t:'Pazar sabahı',scene:'garage',who:'anne',cond:s=>!!mesaiJob(s)&&s.w>=2,lines:s=>[
+ d_kahvalti:{t:'Pazar sabahı',scene:'garage',who:'anne',cond:s=>!!curJob(s)&&s.w>=2,lines:s=>[
   ['anne','Kahvaltı dokuzda. Börek var. Baban da soruyor, ben sormuyorum.'],
-  ['nar',{m:'Modelde bir fikir yarım kaldı. Bir saat daha otursan oturacak.',v:'Veri temizliği yarıda. Bir saat daha otursan bu bölüm biter.',g:'Müşterinin işi yarıda. Pazartesi teslim.'}[mesaiJob(s).k]]],
+  ['nar',{m:'Modelde bir fikir yarım kaldı. Bir saat daha otursan oturacak.',v:'Veri temizliği yarıda. Bir saat daha otursan bu bölüm biter.',g:'Müşterinin işi yarıda. Pazartesi teslim.'}[(curJob(s)||{k:'v'}).k]]],
   txt:'Ne yapacaksın?',
-  ch:[{t:'Kahvaltıya git',d:dots('aile+','en','model'),fx:s=>'Börek iyiydi. Baban modelini sordu ve ilk kez sonuna kadar dinledi.'+eff(s,{aile:12,en:4})},
-      {t:'Garajda kal',d:dots('model','aile+'),lock:noJob,fx:s=>'Annen börek fotoğrafı attı. Altına "afiyet olsun bize" yazdı.'+eff(s,{mesai:8,aile:-10})}]},
+  ch:[{t:'Kahvaltıya git',d:dots('aile+','model'),fx:s=>'Börek iyiydi. Baban modelini sordu ve ilk kez sonuna kadar dinledi.'+eff(s,{aile:12,saat:-4})},
+      {t:'Garajda kal',d:dots('model','aile+'),lock:noJob,fx:s=>'Annen börek fotoğrafı attı. Altına "afiyet olsun bize" yazdı.'+eff(s,{saat:4,aile:-10})}]},
  d_podcast:{t:'Bir podcast seni çağırıyor',scene:'stage',who:'gen1',cond:s=>s.w>=5,lines:s=>[
   ['gen1','Selam! "Garajdan Unicorn\'a" podcast\'i. 1.200 dinleyicimiz var, 900\'ü yatırımcı olduğunu söylüyor. Bu akşam gelir misin?']],
   txt:'Ne yapacaksın?',
-  ch:[{t:'Git ve büyük konuş',d:dots('itb+','en'),lock:s=>s.m4.inc<40?'🔥 İnancın düşük. Büyük konuşacak hâlin yok.':null,fx:s=>{s.flags.vaat=1;return '"Türkiye\'nin yapay zekâsını biz yapacağız" dedin. Bölümün adı bu oldu. Şimdi bunu yapman lazım: bir sonraki yayın kötü olursa herkes bu cümleyi hatırlayacak.'+eff(s,{itb:12,en:-5})}},
-      {t:'Git ve dürüst ol',d:dots('itb','inc','en'),fx:s=>'"Küçük bir model yapıyoruz, öğreniyoruz" dedin. İki kişi "samimiydin" diye yazdı. Biri de galiba iş teklif etti.'+eff(s,{itb:5,inc:4,en:-5})},
-      {t:'Gitme, işine bak',d:dots('model'),lock:noJob,fx:s=>'Akşamı garajda geçirdin. Podcast başka bir kurucuyu çağırdı. O da büyük konuştu.'+eff(s,{mesai:6})}]},
+  ch:[{t:'Git ve büyük konuş',d:dots('itb+'),lock:s=>s.m4.inc<40?'🔥 İnancın düşük. Büyük konuşacak hâlin yok.':null,fx:s=>{s.flags.vaat=1;return '"Türkiye\'nin yapay zekâsını biz yapacağız" dedin. Bölümün adı bu oldu. Şimdi bunu yapman lazım: bir sonraki yayın kötü olursa herkes bu cümleyi hatırlayacak.'+eff(s,{itb:12,saat:-6})}},
+      {t:'Git ve dürüst ol',d:dots('itb','inc'),fx:s=>'"Küçük bir model yapıyoruz, öğreniyoruz" dedin. İki kişi "samimiydin" diye yazdı. Biri de galiba iş teklif etti.'+eff(s,{itb:5,inc:4,saat:-6})},
+      {t:'Gitme, işine bak',d:dots('model'),fx:s=>'Akşamı garajda geçirdin. Podcast başka bir kurucuyu çağırdı. O da büyük konuştu.'+eff(s,{inc:-1})}]},
  d_dogum:{t:'Aynı akşam iki davet',scene:'garage',who:'anne',cond:s=>s.w>=3,lines:s=>[
   ['nar','Cuma akşamı Kadıköy\'de bir yapay zekâ meetup\'ı var. Konuşmacı listesinde bir boşluk kalmış, organizatör sana yazdı.'],
   ['anne','Unutmadın değil mi? Cuma babanın doğum günü. 60 yaşına giriyor. Bir şey demiyorum.']],
   txt:'Cuma akşamı nerdesin?',
-  ch:[{t:'Meetup\'ta konuş',d:dots('itb+','aile+','en'),fx:s=>'Kırk kişi dinledi, üçü kartvizitini aldı. Eve geldiğinde pasta bitmişti.'+eff(s,{itb:9,aile:-12,en:-4})},
-      {t:'Doğum gününe git',d:dots('aile+','inc'),fx:s=>'Baban mumları üfledi, "dileğim garajın boşalması" dedi. Herkes güldü, o gülmedi. Sonra o da güldü.'+eff(s,{aile:14,inc:3})}]},
- d_gece:{t:'Üçüncü gece',scene:'garage',cond:s=>asilItems(s).length>=2||(s.m4.en<45&&asilItems(s).length>=1),lines:s=>[
+  ch:[{t:'Meetup\'ta konuş',d:dots('itb+','aile+'),fx:s=>'Kırk kişi dinledi, üçü kartvizitini aldı. Eve geldiğinde pasta bitmişti.'+eff(s,{itb:9,aile:-12,saat:-4})},
+      {t:'Doğum gününe git',d:dots('aile+','inc'),fx:s=>'Baban mumları üfledi, "dileğim garajın boşalması" dedi. Herkes güldü, o gülmedi. Sonra o da güldü.'+eff(s,{aile:14,inc:3,saat:-4})}]},
+ d_gece:{t:'Üçüncü gece',scene:'garage',cond:s=>!!curJob(s)&&(openJobs(s).length>=2||s.mesai),lines:s=>[
   ['nar','Saat 03.40. Ekranda iki pencere açık. Gözlerin kendi kendine kapanıyor. Kahve artık işe yaramıyor, sadece sıcak.']],
   txt:'Bir gece daha mı?',
-  ch:[{t:'Bir gece daha',d:dots('model','en+'),lock:noJob,fx:s=>'Sabah ezanında bitirdin. Kod çalışıyor. Sen çalışmıyorsun.'+eff(s,{mesai:12})},
-      {t:'Yat, uyu',d:dots('en'),fx:s=>'On iki saat uyudun. Rüyanda Ultman sana "iki hafta" dedi.'+eff(s,{en:12})}]},
+  ch:[{t:'Bir gece daha',d:dots('model','aile'),lock:noJob,fx:s=>'Sabah ezanında bitirdin. Kod çalışıyor. Sen çalışmıyorsun.'+eff(s,{saat:10,aile:-8})},
+      {t:'Yat, uyu',d:dots('inc'),fx:s=>'On iki saat uyudun. Rüyanda Ultman sana "iki hafta" dedi.'+eff(s,{inc:2})}]},
  d_ozan:{t:'Ozan bir şey istiyor',scene:'garage',who:'ozan',cond:s=>s.models.length>=1,lines:s=>[
   ['ozan','abi senin robotu okul grubuna atıyım mı. 400 kişi var. hoca da var ama sessize almış']],
   txt:'Ozan modelini okulda paylaşsın mı?',
@@ -451,17 +413,17 @@ Object.assign(EV,{
  d_eniste:{t:'Enişte arıyor',scene:'garage',who:'eniste',cond:s=>s.w>=7&&runway(s)<5,lines:s=>[
   ['eniste','Bizim şubede yarı zamanlı bir yer açıldı. Altı hafta. Kredi dosyası taşıyacaksın, yapay zekâ falan yok. Sabit para.']],
   txt:'Ne diyeceksin?',
-  ch:[{t:'Kabul et',d:'⚡ 60  ·  '+dots('kasa+','aile','inc'),lock:s=>s.gig?'Elin dolu.':s.kBan>s.w?'Babana söz verdin.':null,fx:s=>{startGig(s,'sube');return 'Şubede herkes sana "bizim yapay zekâcı" diyor. Kredi dosyalarına bakarken model düşünüyorsun.'+eff(s,{aile:8,inc:-6})}},
+  ch:[{t:'Kabul et',d:'🕐 240  ·  '+dots('kasa+','aile','inc'),lock:s=>s.gig?'Elin dolu.':s.kBan>s.w?'Babana söz verdin.':null,fx:s=>{startGig(s,'sube');return 'Şubede herkes sana "bizim yapay zekâcı" diyor. Kredi dosyalarına bakarken model düşünüyorsun.'+eff(s,{aile:8,inc:-6})}},
       {t:'Teşekkür et, geri çevir',d:dots('inc','aile'),fx:s=>'Enişte "kapı açık" dedi. Annen de sonra "kapı açıkmış" dedi. İki kez.'+eff(s,{inc:6,aile:-5})}]},
  d_kaan:{t:'Kaan Hoca\'nın makalesi',scene:'garage',who:'kaan',cond:s=>s.w>=4&&!!s.mp&&(s.mp.phase==='egitim'||s.mp.phase==='cila')&&(s.mp.fk||0)<fNeed(s.mp),lines:s=>[
   ['kaan','Bu akşam sana bir makale göndereceğim. Kırk sayfa. Okursan modelin neden aptal olduğunu anlarsın. Okumazsan da anlarsın, ama daha geç.']],
   txt:'Okuyacak mısın?',
-  ch:[{t:'Oku',d:dots('model','en'),fx:s=>'Sabaha karşı bitirdin. Modelin neden aptal olduğunu anladın. Biraz da kendinin.'+eff(s,{fikir:10,en:-6})},
-      {t:'Yorgunum hocam',d:dots('inc','en'),fx:s=>'Kaan Hoca "anladım" yazdı. Sonra "yine de oku" yazdı.'+eff(s,{inc:-3,en:5})}]},
+  ch:[{t:'Oku',d:dots('model'),fx:s=>'Sabaha karşı bitirdin. Modelin neden aptal olduğunu anladın. Biraz da kendinin.'+eff(s,{saat:-6,fikir:24})},
+      {t:'Yorgunum hocam',d:dots('inc'),fx:s=>'Kaan Hoca "anladım" yazdı. Sonra "yine de oku" yazdı.'+eff(s,{inc:-3})}]},
  d_mehmet:{t:'Mehmet abi geri döndü',scene:'garage',cond:s=>s.flags.webDone!=null&&s.w-s.flags.webDone>=2,lines:s=>[
   ['nar','Kuaför Mehmet arıyor: "Siteye bir düğme koyalım. Müşteri basınca saçı yapay zekâyla boyansın. Ufak iş."']],
   txt:'Ne diyeceksin?',
-  ch:[{t:'Bedava yap',d:dots('itb','en'),fx:s=>'Düğme çalıştı. Herkesin saçı mor çıktı. Mehmet abi çok memnun, müşteriler değil.'+eff(s,{itb:6,en:-6})},
+  ch:[{t:'Bedava yap',d:dots('itb'),fx:s=>'Düğme çalıştı. Herkesin saçı mor çıktı. Mehmet abi çok memnun, müşteriler değil.'+eff(s,{itb:6,saat:-6})},
       {t:'Parasını iste',d:dots('kasa','itb'),fx:s=>'Mehmet abi parayı verdi, ama "bizim zamanımızda" diye başlayan bir cümle kurdu.'+eff(s,{kasa:400,itb:-2})}]},
  d_y:{t:'Y\'de biri seninle dalga geçiyor',scene:'tv',who:'gen1',cond:s=>s.seen.flop!=null&&s.w-s.seen.flop>=1,lines:s=>[
   ['gen1',`@${s.f.name} senin model "Türkiye'nin başkenti neresi" sorusuna hâlâ "emin değilim" diyo mu 💀 4 bin beğeni`]],
@@ -471,12 +433,12 @@ Object.assign(EV,{
  d_garaj:{t:'Cumartesi',scene:'garage',who:'baba',cond:s=>s.w>=6,lines:s=>[
   ['baba','Garajı bir toparlayalım dedim. Kablolar, kasalar, yerdeki o şey... Bir saatlik iş. Yardım eder misin?']],
   txt:'Ne yapacaksın?',
-  ch:[{t:'Babana yardım et',d:dots('aile+','en'),fx:s=>'Bir saat dedi, üç saat sürdü. Baban madenci kasasını gösterip "bu ne" dedi. Anlattın. Dinledi.'+eff(s,{aile:12,en:-3})},
-      {t:'"Baba, şu an olmaz"',d:dots('model','aile+'),lock:noJob,fx:s=>'Baban kabloların üstünden atlayarak çıktı. Bir şey demedi. Demediği şeyi duydun.'+eff(s,{mesai:5,aile:-9})}]},
+  ch:[{t:'Babana yardım et',d:dots('aile+'),fx:s=>'Bir saat dedi, üç saat sürdü. Baban madenci kasasını gösterip "bu ne" dedi. Anlattın. Dinledi.'+eff(s,{aile:12,saat:-3})},
+      {t:'"Baba, şu an olmaz"',d:dots('model','aile+'),lock:noJob,fx:s=>'Baban kabloların üstünden atlayarak çıktı. Bir şey demedi. Demediği şeyi duydun.'+eff(s,{aile:-9})}]},
  d_hala:{t:'Hala arıyor',scene:'garage',who:'hala',cond:s=>s.hala&&s.w>=8,lines:s=>[
   ['hala','Her ay arayacaktın. Bu ay da aramadın. Ben aradım. Bak, ben arıyorum.']],
   txt:'Ne yapacaksın?',
-  ch:[{t:'Uzun uzun konuş',d:dots('aile','inc','en'),fx:s=>'Halan bir saat dolmanın inceliklerini anlattı. Sonunda "senin makine bunu bilmez" dedi. Haklıydı.'+eff(s,{aile:8,inc:5,en:-3})},
+  ch:[{t:'Uzun uzun konuş',d:dots('aile','inc'),fx:s=>'Halan bir saat dolmanın inceliklerini anlattı. Sonunda "senin makine bunu bilmez" dedi. Haklıydı.'+eff(s,{aile:8,inc:5,saat:-3})},
       {t:'"Halacım, sonra arasam?"',d:dots('aile'),fx:s=>'Halan annene "sonra ararım dedi" dedi. Annen sana söyledi. Artık herkes biliyor.'+eff(s,{aile:-6})}]}
 });
 G.DLM=['d_kahvalti','d_podcast','d_dogum','d_gece','d_ozan','d_eniste','d_kaan','d_mehmet','d_y','d_garaj','d_hala'];
@@ -487,8 +449,8 @@ if(G.HFT){
  {const c=ch0('flop');if(c){const f=c.fx;c.d=dots('inc');c.fx=s=>{f(s);return 'Kaan Hoca haklı. Herkesin ilk modeli böyledir.'+eff(s,{inc:6})}}}
  {const c=ch0('k_kod');if(c){const f=c.fx;c.fx=s=>f(s)+eff(s,{itb:6,inc:5})}}
  {const c=ch0('hala');if(c){const f=c.fx;c.fx=s=>f(s)+eff(s,{inc:8,aile:4})}const e=EV.hala;if(e){const cd=e.cond;e.cond=s=>cd(s)&&(!s.m4||s.m4.aile>=25)}}
- {const c=ch0('tesvik');if(c){const f=c.fx;c.d=s=>`6 hafta sonra ${money(YZH)}. Şart: 6 ayda 1 kişi işe al. ⚡ 30 evrak.`;
-  c.fx=s=>{const g=s.gig;s.gig=null;const r=f(s);const e=s.gig;s.gig=g;if(e&&e.id==='evrak'){if(!s.gig){s.gig={id:'evrak',prog:0,left:3,w0:s.w,staff:false};const P=plan(s,1);if(P.gaDone!=null)s.gig.left=P.gaDone}else return r+' Elin doluydu, evrakı geceleri doldurdun.'+eff(s,{en:-15})}return r}}}
+ {const c=ch0('tesvik');if(c){const f=c.fx;c.d=s=>`6 hafta sonra ${money(YZH)}. Şart: 6 ayda 1 kişi işe al. 🕐 120 evrak.`;
+  c.fx=s=>{const g=s.gig;s.gig=null;const r=f(s);const e=s.gig;s.gig=g;if(e&&e.id==='evrak'){if(!s.gig){s.gig={id:'evrak',prog:0,left:3,w0:s.w,staff:false};const P=plan(s,1);if(P.gaDone!=null)s.gig.left=P.gaDone}else return r+' Elin doluydu, evrakı geceleri doldurdun.'+eff(s,{aile:-8})}return r}}}
  if(typeof ENDS!=='undefined')ENDS.pes={t:'Pes ettin',st:1,mood:'sad',x:s=>`${dateStr(s.w)}. Pazartesi sabahı eski masana oturdun. Kimse bir şey sormadı, sözleşmede de öyle yazıyordu. ${s.co.name} adı LinkedIn'de "Kurucu (2022)" olarak kaldı. Garajın ışığı söndü. Baban arabayı içeri koydu.`};
 }
 
@@ -498,12 +460,12 @@ if(G.HFT){
    Her iş bir tariftir: veri seti ⚡, model 🗂️ + ⚙️ eğitim + ⚡ test, yan iş ⚡. */
 G.EL=10;G.MK=10;
 function recipe(s,p){const Z=byId(MSIZE,p.size);return {v:dNeed(p.size),w:Math.round(workOf(s,Z)*MK),f:fNeed(p),t:G.HFT?0:testWk(s,p)*EL}}
-function handRate(s){const L=asilItems(s);return Math.round(EL*asilSp(s,Math.max(1,L.length)))}
+function handRate(s){return curJob(s)?fSaat(s):0}
 function mkRate(s){return Math.round(totalTF(s)*s.share*MK)}
 Object.assign(G,{recipe,handRate,mkRate});
 
 /* ---------- veri seti: kaynağını seçtiğin bir iş ----------
-   el = 🗂️ başına ⚡, max = kaynağın büyüklüğü, $ = 🗂️ başına para, itb = satıcının seni ciddiye alması için gereken itibar.
+   el = 🗂️ başına saat (×4), max = kaynağın büyüklüğü, $ = 🗂️ başına para, itb = satıcının seni ciddiye alması için gereken itibar.
    Model bir veri setini tüketir. */
 G.DSRC={
  wiki:{ic:'📖',n:'Vikipedi',el:1,max:60,usd:0,st:1},
@@ -512,19 +474,19 @@ G.DSRC={
 };
 G.DNEED={m1:20,m2:60,m3:160,m4:400,m5:1000,m6:2500};
 function dNeed(sz){return DNEED[sz]||20}
-function dsCost(s,src,n){const D=DSRC[src];return {el:Math.round(n*D.el),usd:Math.round(n*D.usd*(s.flags&&s.flags.sgDone?3:1))}}
+function dsCost(s,src,n){const D=DSRC[src];return {el:Math.round(n*D.el*4),usd:Math.round(n*D.usd*(s.flags&&s.flags.sgDone?3:1))}}
 function dsStart(s,src,n){
  hInit(s);const D=DSRC[src];if(!D||s.vjob||n>D.max||!dsOpen(s,src)||!dsSizes(s).some(z=>dNeed(z.id)===n))return false;
  const c=dsCost(s,src,n);if(s.cash<c.usd)return false;s.cash-=c.usd;
- s.vjob={src,n,need:c.el,prog:0,w0:s.w};return true}
+ s.vjob={src,n,need:c.el,prog:0,w0:s.w};s.isim='v';return true}
 function dsOpen(s,src){const D=DSRC[src];return !D.itb||(s.m4&&s.m4.itb>=D.itb)}
 /* veri seti ancak eğitebileceğin modeller için hazırlanır: bugünkü güç + yoldaki kartlar */
 function dsSizes(s){const f=totalTF(s)+(s.deliv||[]).reduce((a,d)=>a+byId(HW,d.id).tf*d.n,0),L=MSIZE.filter(z=>z.minTF<=f);return L.length?L:[MSIZE[0]]}
 /* model işini durdur ya da sürdür; eğitim bitince yayın senin kararın */
-function mPause(s){if(s.mp)s.mp.off=!s.mp.off}
+function mPause(s){}
 function mRelease(s){const m=s.mp;if(!m||m.phase!=='cila')return false;m.phase='hazir';return true}
 G.mPause=mPause;G.mRelease=mRelease;
-function dsPause(s){if(s.vjob)s.vjob.off=!s.vjob.off}
+function dsPause(s){}
 /* bu boyuta yeten en küçük veri seti, eşitse en kalitelisi */
 function dsFit(s,sz){hInit(s);const nd=dNeed(sz);let b=-1;s.vsets.forEach((x,i)=>{if(x.n<nd)return;const B=s.vsets[b];if(b<0||x.n<B.n||(x.n===B.n&&DSRC[x.src].st>DSRC[B.src].st))b=i});return b}
 function canData(s,sz){return dsFit(s,sz)>=0}

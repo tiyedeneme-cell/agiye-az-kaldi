@@ -9,17 +9,16 @@ Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` k�
 
 ## Tasarım kuralları (kullanıcının sözlerinden)
 
-- Oyun kendini cümleyle değil, **sembol ve sayıyla** anlatır: `💰 1,3 bin $ · ⚡ 20 · 🗣️ +4`. Yazı yalnızca gerekirse.
-- **Her iş bir iştir:** veri seti, yan iş, test, ürün, güncelleme. Her işin bir ⚡ (senin emeğin) ya da ⚙️ (makine) puanı vardır ve puan çalıştıkça erir.
-- **Emek enerjidir (Deney 5):** ayrı bir ✋ birimi yok. Sen haftada en çok ⚡ 10 harcarsın, harcanan ⚡ çubuktan düşer; boş ya da dinlenme haftası ⚡ +20. İş seçerken "yetiyor mu" görünür: `⚡ 80 → ⚡ 20`.
-- **Emek denklemi:** 1 ⚡ = 1 iş puanı. İnsan işleri tek bir ⚡ havuzundan beslenir, makine işleri ⚙️ havuzundan. Olaylar da bu denkleme uyar: fazla mesainin ⚡'si havuza girer ve haftalık pay gibi bütün ⚡ işlerine eşit bölünür (`⚡ −12 · 🧪 +4 · 🗂️ +4 · 💼 +4`). Bir işi besleyen havuzu belli olmayan iş eklenmez. "İş biraz ilerledi", "model biraz geride" gibi formülsüz sonuç yasak; her sonuç bir birimle ve sayıyla yazılır.
-- **Model puanı 💡'den çıkar (Deney 6):** modelin üstünde çalıştığın her ⚡ modele 💡 +1 olur. Puan = tavan × (0,25 + 0,1 × (⭐ − 1) + 0,5 × 💡/hedef), zar yok. Test aşaması yok; eğitim bitince yayın oyuncunun kararı.
-- **Ortak kapasite:** sen haftada ⚡ 10, makine TF başına ⚙️ 10. Aynı anda yapılan işler payı bölüşür. Yavaşlama paydan görünür; işe özel gecikme etiketi yok ("🧠 +2 hf" yasak).
-- Dört çubuk: ⚡ Enerji, 🏠 Aile, 🗣️ İtibar, 🔥 İnanç. Para bir çubuk değildir. Çubuk bitince oyun bitmez, bedeli olan bir kriz gelir.
+- Oyun kendini cümleyle değil, **sembol ve sayıyla** anlatır: `💰 1,3 bin $ · 🕐 −8 · 🗣️ +4`. Yazı yalnızca gerekirse.
+- **İş modeli (Deney 7, ayrıntı `design/is-modeli.md`):** haftada 🕐 40 saatin var. Her işin bir büyüklüğü var: insan işi 🕐 saatle (veri seti 🕐 80), makine işi ⚙️ ile. Bir kişi aynı anda tek işte çalışır; bir işte istediğin kadar kişi çalışabilir, haftalık işleri toplanır. Kişileri **işin kartından** işe atarsın.
+- **İki iş tipi:** sipariş (veri seti, yan iş, ürün) barı dolunca biter; proje (model) süresini makine belirler, o sürede biriken araştırma saati puanı belirler. Puan = tavan × (0,25 + 0,1 × (⭐ − 1) + 0,5 × araştırma/hedef), zar yok. Yayın oyuncunun kararı.
+- **Olaylar saat alır ya da verir:** `🕐 −8 · 🗣️ +10`. Mesai `🕐 +10`, bedeli `🏠 −8`. Saatin hangi işe gideceği olayda yazılmaz. "İş biraz ilerledi" gibi formülsüz sonuç yasak; her sonuç birim ve sayıyla.
+- Yavaşlama işe giden saatten görünür; işe özel gecikme etiketi yok ("🧠 +2 hf" yasak).
+- Üç çubuk: 🏠 Aile, 🗣️ İtibar, 🔥 İnanç. Enerji yok (Deney 7'de kaldırıldı; kıt olan zaman). Para bir çubuk değildir. Çubuk bitince oyun bitmez, bedeli olan bir kriz gelir.
 - Perde oyuncuya görünmez; oyuncu yalnızca kırılım anlarını hisseder.
-- Olaylarda her seçenek sonucunu sembolle gösterir (`⚡ −12 · 🏠 +14`, şansa bağlıysa 🎲). Seçince çubuklar görünür biçimde oynar; karar verirken üst şerit açık kalır.
+- Olaylarda her seçenek sonucunu sembolle gösterir (`🕐 −4 · 🏠 +14`, şansa bağlıysa 🎲). Seçince çubuklar görünür biçimde oynar; karar verirken üst şerit açık kalır.
 - Bir şeyin ne zaman açıldığı mantıklı olmalı: oyunun başında garajdaki birinin yapamayacağı şey kilitlidir (ör. lisanslı veri 🔒 🗣️ 40).
-- Yeni bir mekanik eklemeden önce mevcut birimle (⚡/⚙️/🗂️) ifade edilebiliyor mu diye bak.
+- Yeni bir mekanik eklemeden önce mevcut birimle (🕐/⚙️/🗂️) ifade edilebiliyor mu diye bak.
 
 ## Çalışma şekli
 

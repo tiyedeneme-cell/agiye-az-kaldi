@@ -1,5 +1,5 @@
 // Kullanım: node tools/sim_perde1.js  (oyunun çekirdeğini tarayıcısız çalıştırır, botlarla Perde 1'i oynatır)
-// Deney 6: model puanı 💡'den çıkar. Deney 5: emek enerjidir (⚡, haftada en çok 10, boş hafta +20), eğitim makinede (⚙️). Botlar farklı stratejilerle oynar: SohbetGPT gününde elde ne var?
+// Deney 7: kurucunun haftada 🕐 40 saati var, aynı anda tek işte çalışır. Eğitim makinede (⚙️), model puanı araştırma saatinden. Botlar farklı stratejilerle oynar: SohbetGPT gününde elde ne var?
 const fs=require('fs'),vm=require('vm');const ROOT=require('path').join(__dirname,'..','js')+'/';
 function run(seed,strat){
  const ctx={console,Math:Object.create(Math)};ctx.globalThis=ctx;
@@ -12,7 +12,7 @@ function run(seed,strat){
 function bot(){
  const st=STRAT,s=newGame({fname:'Deniz',cname:'Kivilcim',look:0,logo:0});
  let r=SEED*7+3;const rnd=()=>{r=(r*48271)%2147483647;return r/2147483647};
- const log={crash:0,tuk:0,baba:0,itbDip:0,dip:0,dl:0,locked:0,ds:[],gigA:0,gigK:0,min:{en:100,aile:100,itb:100,inc:100},ev:[]};
+ const log={crash:0,tuk:0,baba:0,itbDip:0,dip:0,dl:0,locked:0,ds:[],gigA:0,gigK:0,min:{aile:100,itb:100,inc:100},ev:[]};
  const ev=id=>{log.ev.push(id);if(id==='cokme')log.crash++;if(id==='tukenme')log.tuk++;if(id==='baba')log.baba++;if(id==='itbDip')log.itbDip++;if(id==='dip')log.dip++;if(id.startsWith('d_'))log.dl++;
   const E=EV[id];if(!E)return;s.seen[id]=s.w;try{if(typeof E.lines==='function')E.lines(s)}catch(e){}
   const ch=(E.ch||[]).filter(c=>{let lk=null;try{lk=c.lock?c.lock(s):null}catch(e){}if(lk)log.locked++;return !lk});
@@ -24,7 +24,7 @@ function bot(){
  if(st.hala){s.hala=1;s.cash+=halaAmt(s)}
  const act=()=>{
   /* Deney 6: eğitim bitince 💡 dolunca (ya da SohbetGPT günü yaklaşınca) yayınla */
-  if(s.mp&&s.mp.phase==='cila'&&(st.erken||(s.mp.fk||0)>=fNeed(s.mp)||s.w>=SG_W-1||s.mp.off))mRelease(s);
+  if(s.mp&&s.mp.phase==='cila'&&(st.erken||(s.mp.fk||0)>=fNeed(s.mp)||s.w>=SG_W-1))mRelease(s);
   let p;while((p=readyP(s))){const first=p.kind==='model'&&s.models.length===0;release(s,p,'frem');if(first)ev('flop')}
   if(!s.mp&&!(st.wait&&(s.deliv.length||(s.hw.rig||0)<st.gpu))){for(let i=MSIZE.length-1;i>=0;i--){const z=MSIZE[i];if(canModel(s,z)&&canData(s,z.id)&&(!st.hedef||z.id===st.hedef||!canModel(s,byId(MSIZE,st.hedef))||(st.minikOnce&&!s.models.length&&!canData(s,st.hedef)))){startModel(s,z.id,'wiki',-1);break}}}
   if(st.kira&&!s.kiraDone&&kiraTF(s)>0&&!s.deliv.length&&(s.hw.rig||0)>=st.gpu){if(kiraStart(s,st.kira))s.kiraDone=1}
@@ -35,30 +35,26 @@ function bot(){
    const nw=N[N.length-1];if(!s.mp&&!canData(s,nw.id)&&!canData(s,w.id)&&st.minikOnce)w=nw;
    if(!canData(s,w.id)){const n=dNeed(w.id),src=st.kaynak&&dNeed(w.id)<=DSRC[st.kaynak].max&&dsOpen(s,st.kaynak)?st.kaynak:n<=60?'wiki':'forum';if(dsStart(s,src,n))log.ds.push(src[0]+n)}}
   /* makul oyuncu: test sırasında ve yan işteyken veri setini durdurur, eller bölünmesin */
-  /* Deney 5: enerji biterse tükenirsin. Makul oyuncu ⚡ 15'in altında dinlenir, ⚡ 60'a dolunca döner */
-  if(!st.yorul){if(s.m4.en<15)s.dinB=1;else if(s.m4.en>=60)s.dinB=0}
-  /* para azken önce yan iş: yan iş sürerken modelin 💡 işi bekler */
-  if(s.mp&&!st.paralel)s.mp.off=!!(s.gig&&!s.gig.staff);
-  if(s.dinB&&s.m4.en<15&&asilItems(s).length&&!resting(s))dinlen(s);
-  if(s.vjob)s.vjob.off=!!(s.dinB||(!st.paralel&&asilItems(s).some(x=>x.k==='m'))||(s.gig&&st.a!=='hep')||(st.dinlen&&s.mp&&s.mp.phase==='egitim'&&s.m4.en<st.dinlen));
+  /* Deney 7: tek iş. Sıra stratejiye göre: yan iş (para), model araştırması (puan), veri seti */
+  {const O=openJobs(s).map(x=>x.k),ord=st.sira||['g','m','v'];const k=ord.find(x=>O.includes(x));if(k)setJob(s,k)}
+  s.mesai=!!(st.mesai&&s.m4.aile>(st.mesai||40));
   const offs=s.gigs.map(id=>byId(GIGS,id)).filter(g=>g&&!g.minStaff).sort((a,b)=>b.pay-a.pay);
   const train=s.mp&&s.mp.phase==='egitim';
   const trW=train?(workOf(s,byId(MSIZE,s.mp.size))-s.mp.work)/Math.max(.01,totalTF(s)*s.share):0;
-  if(st.a&&!s.gig&&!s.dinB){const g=offs.find(g=>laneOf(g.id)==='a'&&(st.a==='hep'||g.wk<=trW+.5));if(g&&(st.a==='hep'||train)&&startGig(s,g.id))log.gigA++}
+  if(st.a&&!s.gig){const g=offs.find(g=>laneOf(g.id)==='a'&&(st.a==='hep'||g.wk<=trW+.5));if(g&&(st.a==='hep'||train)&&startGig(s,g.id))log.gigA++}
   if(st.k&&!s.kgig&&!(s.kBan>s.w)&&(st.k==='hep'||s.m4.aile>=st.k)){const g=offs.find(g=>laneOf(g.id)==='k');if(g&&startGig(s,g.id))log.gigK++}
  };
  act();let a1=null;
  while(s.w<24&&!s.ended){const R=weekTick(s);
   for(const k in log.min)log.min[k]=Math.min(log.min[k],Math.round(s.m4[k]));
   while(s.evQ.length&&!s.ended)ev(s.evQ.shift());act();if(s.a1&&!a1)a1=s.a1
-  if(st.iz){const m=s.mp;console.log('w'+s.w,'🗂️'+s.vsets.map(x=>x.n).join('+')+(s.vjob?'['+Math.round(s.vjob.prog)+'/'+s.vjob.need+(s.vjob.off?'⏸':'')+']':''),(m?m.size+'/'+m.phase+(m.phase==='egitim'?' '+Math.round(m.work)+'/'+Math.round(workOf(s,byId(MSIZE,m.size))):''):'-').padEnd(18),'$'+Math.round(s.cash),'⚡'+Math.round(s.m4.en),'🏠'+Math.round(s.m4.aile),'🔥'+Math.round(s.m4.inc),'el:'+asilItems(s).map(x=>x.k).join(''),s.gig?s.gig.id:'',kiraOn(s)?'KİRA':'',R.stop.join(','),log.ev.slice(-2).join(' '))}}
+  if(st.iz){const m=s.mp;console.log('w'+s.w,'🗂️'+s.vsets.map(x=>x.n).join('+')+(s.vjob?'['+Math.round(s.vjob.prog)+'/'+s.vjob.need+(s.vjob.off?'⏸':'')+']':''),(m?m.size+'/'+m.phase+(m.phase==='egitim'?' '+Math.round(m.work)+'/'+Math.round(workOf(s,byId(MSIZE,m.size))):''):'-').padEnd(18),'$'+Math.round(s.cash),'🕐'+(s.isim||'-'),'🏠'+Math.round(s.m4.aile),'🔥'+Math.round(s.m4.inc),'el:'+asilItems(s).map(x=>x.k).join(''),s.gig?s.gig.id:'',kiraOn(s)?'KİRA':'',R.stop.join(','),log.ev.slice(-2).join(' '))}}
  return {a1,depo:s.vsets.length,ended:s.ended,cash:Math.round(s.cash),q:s.model?s.model.q:0,models:s.models.length,m4:s.m4,gpu:hwCount(s),...log};
 }
 const S={
  'Vikipedi, iş yok':{gpu:0,dl:'rnd'},
  'Vikipedi + eğitimde iş':{gpu:0,a:'egitim',dl:'rnd'},
  'Vikipedi + her iş':{gpu:0,a:'hep',dl:'rnd'},
- 'Eğitimde dinlen (⚡<50)':{gpu:0,a:'egitim',dinlen:50,dl:'rnd'},
  '1 kasa, eğitimde iş':{gpu:1,gpuBuf:1500,a:'egitim',dl:'rnd'},
  'Hala + 2 kasa → Küçük':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',dl:'rnd'},
  'Hala + 2 kasa → önce Minik, sonra Küçük':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',minikOnce:1,dl:'rnd'},
@@ -67,15 +63,15 @@ const S={
  'Hala + 2 kasa, beklerken 1 ay kira':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',kira:1,dl:'rnd'},
  'Hala + 2 kasa, 6 ay kira':{gpu:2,gpuBuf:0,hala:1,a:'egitim',kira:6,dl:'rnd'},
  'Hala + 2 kasa, iş yok':{gpu:2,gpuBuf:0,hala:1,hedef:'m2',dl:'rnd'},
- 'Hiç dinlenmeden, eğitimde iş':{gpu:0,a:'egitim',yorul:1,dl:'rnd'},
+ 'Vikipedi + mesai (🏠>40)':{gpu:0,a:'egitim',mesai:40,dl:'rnd'},
+ 'Hala + 2 kasa → Küçük, önce araştırma':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',sira:['m','g','v'],dl:'rnd'},
  'Hala + 2 kasa → Küçük, hemen yayınla':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',erken:1,dl:'rnd'},
- 'Hala + 2 kasa → Küçük, veri paralel':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',paralel:1,dl:'rnd'},
  'Hep ilk seçenek':{gpu:1,gpuBuf:1500,a:'egitim',dl:'ilk'},
 };
 const SEEDS=[1,7,42,99,2024,5,13,77,3,11,21,31];
 if(!process.argv[2])for(const [k,st] of Object.entries(S)){const rs=SEEDS.map(sd=>run(sd,st));
  const avg=f=>(rs.reduce((a,r)=>a+f(r),0)/rs.length),A=f=>avg(r=>r.a1?f(r.a1):0);
  const sg=rs.filter(r=>r.a1);
- console.log(k.padEnd(30),`SG: q ${A(a=>a.q).toFixed(1)} model# ${avg(r=>r.models).toFixed(1)} set ${avg(r=>r.depo).toFixed(1)} kasa# ${A(a=>a.gpu).toFixed(1)} kasa ${Math.round(A(a=>a.cash))} ⚡${Math.round(A(a=>a.m4.en))} 🏠${Math.round(A(a=>a.m4.aile))} 🗣️${Math.round(A(a=>a.m4.itb))} 🔥${Math.round(A(a=>a.m4.inc))} | min ⚡${Math.round(avg(r=>r.min.en))} 🏠${Math.round(avg(r=>r.min.aile))} 🔥${Math.round(avg(r=>r.min.inc))} | iş ${avg(r=>r.gigA).toFixed(1)} ikilem ${avg(r=>r.dl).toFixed(1)} kilit ${avg(r=>r.locked).toFixed(1)} | çökme ${avg(r=>r.crash).toFixed(1)} tük ${avg(r=>r.tuk).toFixed(1)} baba ${avg(r=>r.baba).toFixed(1)} itbDip ${avg(r=>r.itbDip).toFixed(1)} dip ${avg(r=>r.dip).toFixed(1)} | son ${rs.filter(r=>r.ended).map(r=>r.ended).join(',')||'-'} SG ${sg.length}/${rs.length}`)}
+ console.log(k.padEnd(30),`SG: q ${A(a=>a.q).toFixed(1)} model# ${avg(r=>r.models).toFixed(1)} set ${avg(r=>r.depo).toFixed(1)} kasa# ${A(a=>a.gpu).toFixed(1)} kasa ${Math.round(A(a=>a.cash))} 🏠${Math.round(A(a=>a.m4.aile))} 🗣️${Math.round(A(a=>a.m4.itb))} 🔥${Math.round(A(a=>a.m4.inc))} | min 🏠${Math.round(avg(r=>r.min.aile))} 🔥${Math.round(avg(r=>r.min.inc))} | iş ${avg(r=>r.gigA).toFixed(1)} ikilem ${avg(r=>r.dl).toFixed(1)} kilit ${avg(r=>r.locked).toFixed(1)} | çökme ${avg(r=>r.crash).toFixed(1)} tük ${avg(r=>r.tuk).toFixed(1)} baba ${avg(r=>r.baba).toFixed(1)} itbDip ${avg(r=>r.itbDip).toFixed(1)} dip ${avg(r=>r.dip).toFixed(1)} | son ${rs.filter(r=>r.ended).map(r=>r.ended).join(',')||'-'} SG ${sg.length}/${rs.length}`)}
 if(process.argv[2]==='iz'){const st=Object.assign({},S[process.argv[4]],{iz:1});run(+process.argv[3]||1,st)}
 if(process.argv[2]==='ev'){const r=run(+process.argv[3]||1,S[process.argv[4]||'Akıllı: eğitimde + aile≥40']);console.log(r.ev.join(' '),r.m4)}

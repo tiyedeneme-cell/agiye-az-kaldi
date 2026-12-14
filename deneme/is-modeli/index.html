@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>İş modeli deneme tahtası</title>
-<meta name="claude:search" content="Bir yapay zekâ şirketi oyununun iş modelini denemek için oynanabilir bir tahta. Kişileri işlere atarsın, haftayı bitirirsin, olaylarda saatini harcarsın; işler ortak üretimle dolar. Garaj ve şirket olmak üzere iki senaryosu var. Lavanta zeminde yuvarlak kartlar, sembol ve sayılarla çalışan bir tycoon prototipi.">
+<meta name="claude:search" content="Bir yapay zekâ şirketi oyununun iş modelini denemek için oynanabilir bir tahta. İşlere kartlarından kişi eklersin, haftayı bitirirsin, olaylarda saatini harcarsın; işler ortak üretimle dolar. Garaj ve şirket olmak üzere iki senaryosu var. Lavanta zeminde yuvarlak kartlar, sembol ve sayılarla çalışan bir tycoon prototipi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -68,6 +68,12 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 40px}
 .olay button b{display:block;margin-bottom:4px}
 .olay .ch{background:var(--soft)}
 .done{opacity:.6}
+.kc{display:inline-flex;align-items:center;gap:2px}
+.kc .x{min-height:32px;min-width:32px;padding:0;border-radius:50%;background:transparent;color:var(--mut);font-size:18px}
+.ek{min-height:36px;padding:4px 12px;border:2px dashed var(--ln);background:transparent;font-size:14px}
+.pick{display:grid;gap:6px;margin-top:10px;padding:10px;background:var(--soft);border-radius:14px}
+.pk{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;text-align:left;background:var(--card);padding:6px 10px}
+.pk span{font-weight:700}.pk small{grid-column:2;color:var(--mut);font-weight:400;font-size:13px}
 .warn{color:var(--neg);font-weight:700;font-size:14px}
 .log{font-size:15px}
 .log div{padding:6px 0;border-top:1px solid var(--ln)}
@@ -177,7 +183,7 @@ const birim=j=>j.dal==='kur'?'🕐':DAL[j.dal];
 /* ---------- olay etkisini önceden göster ---------- */
 function chips(S,e){
  const o=[],c=(t,v)=>o.push(`<span class="ch ${v>0?'pos':v<0?'neg':''}">${t}</span>`);
- if(e.h){c(`🕐 ${sg(e.h)}`,e.h);const j=fJob(S);if(j){const f=kurucu(S),v=j.dal==='kur'?e.h:e.h*f.is/40*carp(f,j);c(`→ ${j.ad} ${sg(v)}`,v)}}
+ if(e.h)c(`🕐 ${sg(e.h)}`,e.h);
  if(e.aile)c(`🏠 ${sg(e.aile)}`,e.aile);
  if(e.itb)c(`🗣️ ${sg(e.itb)}`,e.itb);
  if(e.inc)c(`🔥 ${sg(e.inc)}`,e.inc);
@@ -282,7 +288,16 @@ function isKart(j){
   <div>${o.para?`<span class="ch pos">💰 ${para(o.para)}</span>`:''}${o.gelir?`<span class="ch pos">📈 +${para(o.gelir)}/hf</span>`:''}${o.itb?`<span class="ch pos">🗣️ +${o.itb}</span>`:''}${o.inc?`<span class="ch pos">🔥 +${o.inc}</span>`:''}${j.kacarsa?`<span class="ch neg">kaçarsa: ${chipsKisa(j.kacarsa)}</span>`:''}</div>`;
  }
  return `<div class="card ${acik(j)||j.durum==='hazir'||j.durum==='egitim'||j.durum==='bekliyor'?'':'done'}"><h3>${DAL[j.dal]} ${j.ad} <span class="tag">${TIP[j.tip]}</span>${son}</h3>${body}
- <div class="who">${kim.map(p=>av(p,j)).join('')||''}</div></div>`;
+ <div class="who">${kim.map(p=>`<span class="kc">${av(p,j)}<button class="x" data-cikar="${p.id}" aria-label="${p.ad} işten çıksın">×</button></span>`).join('')}${acik(j)?`<button class="ek" data-ekle="${j.id}">+ Kişi</button>`:''}</div>
+ ${ACIK===j.id?`<div class="pick">${adaylarFor(j)}</div>`:''}</div>`;
+}
+let ACIK=null;
+/* bu işe eklenebilecek kişiler: kendi dalında tam, değilse yarı; başka işteyse oradan alınır */
+function adaylarFor(j){
+ const L=S.kisiler.filter(p=>p.job!==j.id&&(j.dal!=='kur'||p.kurucu)&&(j.dal==='kur'||true));
+ if(!L.length)return '<p class="mut">Eklenecek kimse yok.</p>';
+ return L.map(p=>{const c=carp(p,j),v=Math.round(p.kurucu?(j.dal==='kur'?fSaat(S):p.is*fSaat(S)/40*c):p.is*c*S.takim),o=isBul(S,p.job);
+  return `<button class="pk" data-ata="${p.id}|${j.id}">${av(p,null)}<span>+${v}/hf${c===.5?' · yarı':''}</span><small>${o&&acik(o)?`şu an: ${o.ad}`:'boşta'}</small></button>`}).join('');
 }
 const chipsKisa=o=>Object.entries(o).map(([k,v])=>k==='gelir'?`📈 ${sg(v/1e3)} bin $/hf`:`${({itb:'🗣️',inc:'🔥',aile:'🏠'})[k]} ${sg(v)}`).join(' · ');
 function secenekler(p){
@@ -306,13 +321,13 @@ function ciz(){
  const fj=fJob(S),fs=fSaat(S);
  const parca=[`40`];if(S.hh)parca.push(`olaylar ${sg(S.hh)}`);if(S.mesai)parca.push('mesai +10');
  const senK=`<div class="card"><div class="pp">${av(f,null,1)}<div><div class="nm">Kurucu · her dalda tam</div></div>
-  <div class="rw"><select id="ata-sen" aria-label="Senin işin">${secenekler(f)}</select></div></div>
+  </div>
   <div class="fsaat">🕐 ${parca.join(' · ')} = <b>${fs}</b> saat → ${fj?`${fj.ad} <b>+${Math.round(uret(S,f,fj))}</b>`:'<span class="warn">boşta</span>'}</div>
   <button id="mesai" aria-pressed="${S.mesai}">${S.mesai?'✓ Mesai açık: 🕐 +10 · 🏠 −8/hf':'Mesai: 🕐 +10 · 🏠 −8/hf'}</button></div>`;
  const digerleri=S.kisiler.filter(p=>!p.kurucu).map(p=>{const j=isBul(S,p.job);
   return `<div class="card"><div class="pp">${av(p,null,1)}<div><div class="nm">${DAL[p.dal]} ${p.dal==='muh'?'mühendis':'araştırmacı'} · ${p.is}/hf</div><div class="mut">💸 ${para(p.maas)}/hf</div></div>
-  <div class="rw"><select id="ata-${p.id}" data-ata="${p.id}" aria-label="${p.ad} için iş">${secenekler(p)}</select><button data-cik="${p.id}">Çıkar</button></div></div>
-  ${j&&!acik(j)?'<div class="warn">İşi bitti, boşta duruyor</div>':!j?'<div class="warn">Boşta</div>':carp(p,j)===.5?'<div class="warn">Kendi dalı değil: yarı sayılıyor</div>':''}</div>`}).join('');
+  <div class="rw"><span class="mut">${j&&acik(j)?`${DAL[j.dal]} ${j.ad}`:''}</span><button data-cik="${p.id}">İşten çıkar</button></div></div>
+  ${j&&!acik(j)?'<div class="warn">İşi bitti, boşta duruyor</div>':!j||!acik(j)?'<div class="warn">Boşta</div>':carp(p,j)===.5?'<div class="warn">Kendi dalı değil: yarı sayılıyor</div>':''}</div>`}).join('');
  const ad=S.adaylar.map((a,i)=>`<div class="card"><div class="pp"><span class="av"><i class="c-${a.dal}">${a.ad[0]}</i>${a.ad}</span><div>${DAL[a.dal]} ${a.is}/hf · 💸 ${para(a.maas)}/hf</div></div><button data-al="${i}">İşe al</button></div>`).join('');
  $('#insanlar').innerHTML=senK+digerleri+(ad?`<h2>Adaylar</h2>${ad}`:'');
  $('#log').innerHTML=S.log.slice(0,14).map(l=>`<div><em>${l.w}. hf</em>${l.t}</div>`).join('');
@@ -326,13 +341,15 @@ document.addEventListener('click',ev=>{
  else if(b.id==='geri')geriAl();
  else if(b.id==='mesai'){S.mesai=!S.mesai;kaydet();ciz()}
  else if(b.dataset.sec!=null)sec(+b.dataset.sec);
+ else if(b.dataset.ekle){ACIK=ACIK===b.dataset.ekle?null:b.dataset.ekle;ciz()}
+ else if(b.dataset.ata){const [pid,jid]=b.dataset.ata.split('|');ACIK=null;ata(pid,jid)}
+ else if(b.dataset.cikar){ata(b.dataset.cikar,null)}
  else if(b.dataset.rel)yayinla(b.dataset.rel);
  else if(b.dataset.tek!=null){const t=S.teklifler.splice(+b.dataset.tek,1)[0];GECMIS.push(JSON.stringify(S));
   S.isler.push({id:'is'+(S.sira++),ad:t.ad,tip:'siparis',dal:t.dal,boy:t.boy,il:0,son:S.w+Math.ceil(t.boy/40*1.5)+1,odul:{para:t.para,itb:t.itb,inc:t.inc},durum:'acik'});kaydet();ciz()}
  else if(b.dataset.al!=null){const a=S.adaylar.splice(+b.dataset.al,1)[0];S.kisiler.push(Object.assign({job:null,xp:0},a));S.log.unshift({w:S.w,t:`🙋 ${a.ad} katıldı: ${DAL[a.dal]} ${a.is}/hf · 💸 ${para(a.maas)}/hf`});kaydet();ciz()}
  else if(b.dataset.cik){const p=kisi(S,b.dataset.cik);S.kisiler=S.kisiler.filter(x=>x!==p);S.log.unshift({w:S.w,t:`👋 ${p.ad} ayrıldı.`});kaydet();ciz()}
 });
-document.addEventListener('change',ev=>{const s=ev.target;if(s.id==='ata-sen')ata('sen',s.value);else if(s.dataset.ata)ata(s.dataset.ata,s.value)});
 
 /* ---------- kayıt: tarayıcıda ve sayfa yenilenince ---------- */
 function kaydet(){try{localStorage.setItem('isModeliDeneme',JSON.stringify(S))}catch(e){}}

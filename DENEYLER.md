@@ -270,3 +270,27 @@ Soru: "işleri ilerletmeyi sağlayan bir mekanik yok". Eksik olan, çalıştık�
 | Küçük, hemen yayınla | – | 19,0 |
 
 Bütün parayı kasaya yatıran yol 12 oyunun 3'ünde iflas ediyor (Deney 5b'de 2). Enerji veriye ve 💡'ye gidince yan işe az kalıyor. Kira yolu iflassız.
+
+## Deney 7: iş modeli oyunda (saat, tek iş, enerji yok)
+
+Kararlar `design/is-modeli.md` dosyasında; önce `deneme/is-modeli/` tahtasında denendi.
+
+- **Saat:** haftada 🕐 40. Veri seti 🗂️ 20 = 🕐 80, Küçük model verisi 🕐 240, model araştırması hedefi Minik 🕐 40, Küçük 🕐 120. Yan iş 🕐 = hafta × 40.
+- **Tek iş:** saatlerin o an çalıştığın işe akar, diğerleri bekler. İşin kartında "👤 Sen çalış" düğmesi var; Ofis'teki Sen kartı da bekleyenleri gösterir. Yeni başlattığın iş (veri seti, yan iş) seni üstüne alır. Çalıştığın iş biterse sıradakine geçersin.
+- **Mesai:** Sen kartında açılıp kapanır: 🕐 +10, 🏠 −8/hf. Normal hafta 🏠 +1.
+- **Olaylar:** enerji yerine saat. `Bir gece daha: 🕐 +10 · 🏠 −8`, `Podcast: 🕐 −6 · 🗣️ +12`, `Kaan'ın makalesi: 🕐 −6 · 🔬 +24`. Saatin hangi işe gideceği yazılmaz.
+- **Kalkanlar:** ⚡ Enerji çubuğu, tükenme, dinlen düğmesi, pay bölme, ⏸ düğmeleri, umutsuzken gizli %15 yavaşlama.
+
+### Simülasyon (12 tohum, SohbetGPT günü)
+
+| Strateji | q | 🏠 |
+|---|---|---|
+| Vikipedi, iş yok (Minik) | 15,0 | 92 |
+| Vikipedi + her iş | 0 | 80 |
+| Hala + 2 kasa → Küçük | 26,5 | 92 |
+| → Küçük, forum | 30,5 | 92 |
+| Vikipedi + mesai | 15,0 | 35 |
+
+- Tek iş kuralı yan işle modeli birbirine rakip yapıyor: her yan işi alan bot hiç model çıkaramıyor.
+- Enerji gidince 🏠 yalnız mesai ve olaylarla düşüyor; mesaisiz oyunda 🏠 90'ın üstünde kalıyor. Aile baskısı zayıf, denge geçişi gerekecek.
+- Model puanları yükseldi (Küçük 26–30). Rakiplerle karşılaştırma yapılınca ayarlanmalı.
