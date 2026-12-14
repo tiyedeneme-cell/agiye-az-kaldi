@@ -29,6 +29,16 @@ function aileCard(s){
  return card('👨‍👩‍👧 Aile grubu',body,'aileg');
 }
 G.ellerCard=ellerCard;G.aileCard=aileCard;
+/* makineni kiraya ver: fiyat imzada sabitlenir */
+function kiraCard(s){
+ if(kiraOn(s)){const k=s.kira,ay=Math.ceil((k.until-s.w)/WPM);
+  return card('⚙️ Makinen kirada',row(ICON('cash'),`${num(k.tf)} TF · ${money(k.tf*k.rate)}/ay`,`${ay} ay kaldı`,btn('kiraBoz',null,`Boz (−${money(2*k.tf*k.rate)})`,'sm ghost')))}
+ const tf=kiraTF(s);
+ return card('⚙️ Makineni kirala',tf>0?[1,6].map(ay=>row(ICON('cash'),`${ay} ay`,`<b>${money(tf*kiraRate(s,ay))}/ay</b> · ${num(tf)} TF`,btn('kira',ay,'Kirala','sm'))).join(''):'<p class="mut">Kiralanacak kart yok.</p>');
+}
+G.kiraCard=kiraCard;
+ACT.kira=v=>{if(kiraStart(S,+v)){sfx('cash');toast('⚙️ Makinen kirada');render()}else sfx('no')};
+ACT.kiraBoz=()=>{const c=kiraBoz(S);if(c){sfx('no');toast('Sözleşme bozuldu −'+money(c));render()}};
 
 /* Ofis: ellerin ikinci sütunun başına, aile grubu en sona */
 const _tOfis=tOfis;

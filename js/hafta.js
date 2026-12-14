@@ -21,6 +21,7 @@ function hInit(s){
  if(!s.m4)s.m4={en:80,aile:60,itb:20,inc:70};
  if(!s.aileMsg)s.aileMsg=[];if(!s.flags)s.flags={};
  if(s.kgig===undefined)s.kgig=null;
+ if(s.vdepo==null)s.vdepo=0;
 }
 function mAdd(s,k,v){hInit(s);const o=s.m4[k];s.m4[k]=clamp(o+v,0,100);if(!s.mD)s.mD={};s.mD[k]=(s.mD[k]||0)+(s.m4[k]-o)}
 /* ikilem seçeneklerinin altındaki noktalar: hangi çubuk oynar, yönü söylenmez. ⬤ = büyük etki */
@@ -43,6 +44,8 @@ function asilItems(s){
  if(m&&(m.phase==='veri'||m.phase==='test'))L.push({k:'m',ic:m.phase==='veri'?'🧹':'🧪',n:m.phase==='veri'?'Veri hazırlığı':'Model testi'});
  if(p&&(p.phase==='gelistir'||p.phase==='test'))L.push({k:'p',ic:'📦',n:'Ürün'});
  if(s.gig&&!s.gig.staff)L.push({k:'g',ic:'💼',n:gigDef(s.gig.id).n});
+ /* boş elinle bir sonraki modelin verisini hazırlayabilirsin */
+ if(!L.length&&s.vprep&&!resting(s))L.push({k:'v',ic:'🗂️',n:'Veri seti'});
  return L;
 }
 /* yorgunluk ve umutsuzluk her işi yavaşlatır */
@@ -51,7 +54,7 @@ function asilSp(s,n){if(resting(s))return 0;if(n==null)n=asilItems(s).length;ret
 /* bu haftanın hızı: hafta başında bir kez hesaplanır, hafta içinde değişmez */
 function curSp(s){return s.wkSp!=null?s.wkSp:asilSp(s)}
 /* kurucunun projeye verdiği dikkat (araştırma puanı ve ürün için) */
-function fProj(s){if(resting(s))return 0;const L=asilItems(s);if(L.some(x=>x.k!=='g'))return asilSp(s,L.length);return (L.length?.3:1)*hMul(s)}
+function fProj(s){if(resting(s))return 0;const L=asilItems(s);if(L.some(x=>x.k==='m'||x.k==='p'))return asilSp(s,L.length);return (L.length?.3:1)*hMul(s)}
 function trainEff(s){return 1}
 function hwCount(s){return gpuCount(s)+(s.hw.rig||0)}
 function a1ok(s){return !G.HFT||!!(s&&s.flags&&s.flags.sgDone)}
@@ -149,6 +152,8 @@ function hWeek(s,R){
   if(n===0){s.busyW=0;mAdd(s,'en',8);mAdd(s,'aile',4)}
   else{s.busyW=(s.busyW||0)+1;mAdd(s,'en',n===1?-1:-6);mAdd(s,'aile',s.busyW>6?-3:-1)}
  }else s.busyW=0;
+ if(n===1&&asilItems(s)[0].k==='v')s.vdepo+=EL*s.wkSp;
+ if(s.kira&&s.w>=s.kira.until){R.notes.push('⚙️ Kira sözleşmen bitti. Makinen yine senin.');s.kira=null}
  mAdd(s,'inc',-1-(runway(s)<2&&s.cash<4000?2:0));
  /* itibar zamanla bilinirliğe dönüşür: iyi konuşulan şirketi daha çok kişi duyar */
  s.aware=clamp(s.aware+.006*s.m4.itb*(1-s.aware/100),0,100);
@@ -253,7 +258,7 @@ G.aileOn=aileOn;G.aileRel=aileRel;G.aileTick=aileTick;G.aPost=aPost;
 
 /* yayın ve GPU alımı ailenin ve çubukların gözünden kaçmaz */
 const _release=release;
-G.release=release=function(s,p,price,nameIn){const rep=_release(s,p,price,nameIn);if(rep&&G.HFT){aileRel(s,rep);relMet(s,rep)}return rep};
+G.release=release=function(s,p,price,nameIn){const rep=_release(s,p,price,nameIn);if(rep&&G.HFT){aileRel(s,rep);relMet(s,rep);if(p&&p.kind==='model'){hInit(s);s.vdepo+=Math.round(byId(MSIZE,p.size).dw*EL*.3)}}return rep};
 const _buyHW=buyHW;
 G.buyHW=buyHW=function(s,id,n){const ok=_buyHW(s,id,n);if(ok&&G.HFT&&!s.flags.gpuMsg){s.flags.gpuMsg=1;aileOn(s,'gpu')}return ok};
 
@@ -348,6 +353,7 @@ Object.assign(EV,{
    else rep.push('Yayında modelin yoktu: ilk dalgayı kaçırdın.'+eff(s,{inc:-15}));
    if(M.itb>=35){s.aware=clamp(s.aware+3,0,100);rep.push('Gazete dosyasına girdin: bilinirlik +3.'+eff(s,{itb:5}))}
    s.gpuDisc*=1.35;s.dlvMul*=1.5;
+   if(kiraOn(s))rep.push(`Makinen hâlâ eski fiyattan kirada. Kira piyasası üç katına çıktı.`);
    rep.push(g?'Donanımını önceden almıştın. Bundan sonrakiler %35 daha pahalı ve kargo yavaş.':'Ekran kartın yoktu. Artık %35 daha pahalılar ve kargo yavaş.');
    if(m&&M.aile>=55)rep.push('Baban gururlu.'+eff(s,{aile:15}));
    else if(M.aile<55&&!m)rep.push('Baban ikna olmadı.'+eff(s,{aile:-10}));
@@ -430,3 +436,36 @@ if(G.HFT){
   c.fx=s=>{const g=s.gig;s.gig=null;const r=f(s);const e=s.gig;s.gig=g;if(e&&e.id==='evrak'){if(!s.gig){s.gig={id:'evrak',prog:0,left:3,w0:s.w,staff:false};const P=plan(s,1);if(P.gaDone!=null)s.gig.left=P.gaDone}else return r+' Elin doluydu, evrakı geceleri doldurdun.'+eff(s,{en:-15})}return r}}}
  if(typeof ENDS!=='undefined')ENDS.pes={t:'Pes ettin',st:1,mood:'sad',x:s=>`${dateStr(s.w)}. Pazartesi sabahı eski masana oturdun. Kimse bir şey sormadı, sözleşmede de öyle yazıyordu. ${s.co.name} adı LinkedIn'de "Kurucu (2022)" olarak kaldı. Garajın ışığı söndü. Baban arabayı içeri koydu.`};
 }
+
+/* ---------- Deney 4: ortak birim ----------
+   ✋ emek: kurucunun eli haftada 10 ✋ üretir (yorgunken daha az, iki işe bölününce her birine yarısı).
+   ⚙️ işlem: makine her TF için haftada 10 ⚙️ üretir. İşlem depolanmaz: eğitim yoksa buharlaşır.
+   Her iş bir tariftir: model ✋ veri → ⚙️ eğitim → ✋ test, yan iş ✋. Veri seti kalıcıdır. */
+G.EL=10;G.MK=10;
+function recipe(s,p){const Z=byId(MSIZE,p.size);return {v:Z.dw*EL,w:Math.round(workOf(s,Z)*MK),t:testWk(s,p)*EL}}
+function handRate(s){const L=asilItems(s);return Math.round(EL*asilSp(s,Math.max(1,L.length)))}
+function mkRate(s){return Math.round(totalTF(s)*s.share*MK)}
+Object.assign(G,{recipe,handRate,mkRate});
+
+/* veri setinden yeni modele: tarifi doldurur, taşan kısım kaliteye gider */
+const _startModel=startModel;
+G.startModel=startModel=function(s,sz,data){
+ const ok=_startModel(s,sz,data);
+ if(ok&&G.HFT&&s.mp){hInit(s);const Z=byId(MSIZE,sz),need=Z.dw*EL;
+  if(s.vdepo>0){const use=Math.min(s.vdepo,need-EL*.05);s.mp.vp=use/EL;s.vdepo-=use;s.mp.dep=Math.round(use);
+   const ex=Math.min(s.vdepo,need);if(ex>0){s.flags.vBonus=(s.flags.vBonus||0)+.15*ex/need;s.vdepo-=ex;s.mp.ex=Math.round(ex)}
+   s.mp.left=Math.max(1,Math.ceil(Z.dw-s.mp.vp))}}
+ return ok};
+
+/* ---------- makineni kiraya ver: fiyat imzada sabitlenir, dünya değişir ---------- */
+function kiraOn(s){return !!(s.kira&&s.w<s.kira.until)}
+const _ownTF=ownTF;
+G.ownTF=ownTF=function(s){const t=_ownTF(s);return G.HFT&&kiraOn(s)?Math.max(0,t-s.kira.tf):t};
+function kiraTF(s){return Math.max(0,_ownTF(s)-(s.hw.pc||0)*byId(HW,'pc').tf)}
+/* 2022: kripto çöktü, piyasada kart bol, kira ucuz. SohbetGPT gününden sonra herkes kart arıyor. */
+function kiraRate(s,ay){const m=s.flags&&s.flags.sgDone?3:1;return Math.round((ay>=6?65:50)*m)}
+function kiraStart(s,ay){if(kiraOn(s))return false;const tf=kiraTF(s);if(tf<=0)return false;s.kira={tf,rate:kiraRate(s,ay),until:s.w+ay*WPM,ay};return true}
+function kiraBoz(s){if(!kiraOn(s))return 0;const c=2*s.kira.tf*s.kira.rate;s.cash-=c;mAdd(s,'itb',-8);s.kira=null;return c}
+const _monthRev=monthRev;
+G.monthRev=monthRev=function(s){let r=_monthRev(s);if(G.HFT&&kiraOn(s))r+=s.kira.tf*s.kira.rate;return r};
+Object.assign(G,{kiraOn,kiraTF,kiraRate,kiraStart,kiraBoz});
