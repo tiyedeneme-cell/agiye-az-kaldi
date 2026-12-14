@@ -49,6 +49,7 @@ function newGame(o){
   log:[],ended:null,tokens:20
  };
  refreshCands(s);refreshGigs(s);
+ if(G.HFT)hInit(s);
  return s;
 }
 G.newGame=newGame;
@@ -112,7 +113,9 @@ G.segSize=segSize;G.haters=haters;G.segUsers=segUsers;
 function out(s){
  let T=0,D=0,R=0,M=0;const fg=s.gig&&!s.gig.staff?.5:1;
  const sg=s.gig&&s.gig.staff?.7:1,mo=.7+.5*s.morale/100;
- T+=2*fg*mo;D+=2*fg*mo;R+=1*fg*mo;
+ /* deney: kurucunun katkısı Geliştirme bloklarından gelir */
+ const fT=G.HFT?1.1*bv(s,'gel'):2*fg,fR=G.HFT?.8*bv(s,'gel'):fg;
+ T+=fT*mo;D+=fT*mo;R+=fR*mo;
  for(const p of s.staff){const k=p.sk*.8*mo*sg;
   if(p.role==='muh'){T+=k;}else if(p.role==='tas'){D+=k}else if(p.role==='ars'){R+=k*.6;T+=k*.25}else if(p.role==='paz'){M+=k;D+=k*.2}}
  const pk=(PACE[s.pace]||PACE[1]).k;T*=pk;D*=pk;R*=pk;M*=pk;
@@ -174,7 +177,7 @@ function prodRev(s,p){
 function veriIncome(s){return s.shady.veri?Math.max(500,users(s)*.03):0}
 function monthRev(s){let r=0;for(const p of s.prods)r+=prodRev(s,p);if(s.rentOut)r+=idleTF(s)*RENT_TF;if(s.grants.tf&&s.grants.tf.left>0&&s.grants.tf.on)r+=4000;r+=veriIncome(s);return r}
 function monthCost(s){
- const o={sal:salaries(s),live:1200,rent:OFFICES[s.office].rent,host:hostCost(s),cloud:s.cloud*CLOUD.p,loan:s.loan*.03};
+ const o={sal:salaries(s),live:1200,rent:OFFICES[s.office].rent+(G.HFT&&s.office===0&&s.flags.garajKira?s.flags.garajKira:0),host:hostCost(s),cloud:s.cloud*CLOUD.p,loan:s.loan*.03};
  o.total=o.sal+o.live+o.rent+o.host+o.cloud+o.loan;return o;
 }
 function runway(s){const net=monthRev(s)-monthCost(s).total;if(net>=0)return 99;return Math.max(0,s.cash/(-net))}
@@ -227,25 +230,25 @@ function testWk(s,p){return (p&&p.kind==='model'?2+MSIZE.findIndex(z=>z.id===p.s
 G.testWk=testWk;
 /* aşama ilerlemesi 0..1 */
 function projProg(s,p){if(!p)return 0;
- if(p.kind==='model'){const Z=byId(MSIZE,p.size);if(p.phase==='veri')return (Z.dw-p.left)/Z.dw;if(p.phase==='egitim')return clamp(p.work/workOf(s,Z),0,1);if(p.phase==='test')return clamp(p.tw/testWk(s,p),0,1);return 1}
+ if(p.kind==='model'){const Z=byId(MSIZE,p.size);if(p.phase==='veri')return G.HFT?clamp((p.vp||0)/(Z.dw*blkF(2)),0,1):(Z.dw-p.left)/Z.dw;if(p.phase==='egitim')return clamp(p.work/workOf(s,Z),0,1);if(p.phase==='test')return clamp(p.tw/testWk(s,p),0,1);return 1}
  if(p.phase==='gelistir')return clamp((p.T+p.D)/p.need,0,1);
  if(p.phase==='test')return clamp(p.tw/testWk(s,p),0,1);return 1}
 G.projProg=projProg;
 function prodRate(s,extraT){const l=load(s);return Math.max(.5,l.T+l.D+(extraT||0))}
 function weeksLeft(s,p,extraT){if(!p)return 0;
- if(p.kind==='model'){const Z=byId(MSIZE,p.size),tt=Math.max(.01,totalTF(s)*s.share),W=workOf(s,Z);
+ if(p.kind==='model'){const Z=byId(MSIZE,p.size),tt=Math.max(.01,totalTF(s)*s.share*trainEff(s)),W=workOf(s,Z);
   if(p.phase==='veri')return p.left+Math.ceil(W/tt)+testWk(s,p);if(p.phase==='egitim')return Math.ceil((W-p.work)/tt)+testWk(s,p);if(p.phase==='test')return Math.max(0,testWk(s,p)-p.tw);return 0}
  if(p.phase==='gelistir')return Math.ceil(Math.max(0,p.need-p.T-p.D)/prodRate(s,extraT))+testWk(s,p);if(p.phase==='test')return Math.max(0,testWk(s,p)-p.tw);return 0}
 G.weeksLeft=weeksLeft;G.prodRate=prodRate;
 function testStep(s,p){const eng=s.staff.filter(x=>x.role==='muh').reduce((a,x)=>a+x.sk,0);
- p.bugs=Math.max(.002,p.bugs*(1-.17*(1+eng/15)*(path(s,'fast')?.85:1)))}
+ p.bugs=Math.max(.002,p.bugs*(1-.17*(1+eng/15+(G.HFT?.25*bv(s,'gel'):0))*(path(s,'fast')?.85:1)))}
 function projWeek(s,R){
  const o=out(s);
  const m=s.mp;
  if(m&&m.phase!=='hazir'){
   if(m.phase!=='test')m.rp+=o.R;
-  if(m.phase==='veri'){m.left--;if(m.left<=0){m.phase='egitim';R.phase=1;if(!s.seen.tutShare)R.ev.push('tutShare')}}
-  else if(m.phase==='egitim'){m.work+=trainTF(s);if(m.work>=workOf(s,byId(MSIZE,m.size))){m.phase='test';m.tw=0;R.phase=1}}
+  if(m.phase==='veri'){if(G.HFT){/* veriyi kurucu hazırlar */const Z=byId(MSIZE,m.size),v=Math.max(.1,bv(s,'gel')),need=Z.dw*blkF(2);m.vp=(m.vp||0)+v;m.left=m.vp>=need?0:Math.ceil((need-m.vp)/v)}else m.left--;if(m.left<=0){m.phase='egitim';R.phase=1;if(!s.seen.tutShare)R.ev.push('tutShare')}}
+  else if(m.phase==='egitim'){m.work+=trainTF(s)*trainEff(s);if(G.HFT)trainCrash(s,m,R);if(m.work>=workOf(s,byId(MSIZE,m.size))){m.phase='test';m.tw=0;R.phase=1}}
   else if(m.phase==='test'){m.tw++;testStep(s,m);if(m.tw>=testWk(s,m)){m.phase='hazir';R.stop.push('hazir')}}
  }
  const p=s.pp;
@@ -435,6 +438,7 @@ function weekTick(s){
  /* teslimatlar */
  for(const d of s.deliv){d.left--;if(d.left<=0){s.hw[d.id]=(s.hw[d.id]||0)+d.n;R.notes.push(`🚚 Teslimat geldi: ${d.n} × ${byId(HW,d.id).n} kuruldu.`);R.stop.push('teslimat')}}
  s.deliv=s.deliv.filter(d=>d.left>0);
+ if(G.HFT)hWeek(s,R);
  projWeek(s,R);
  resWeek(s,R);
  /* ekip temposu: mesai hızlandırır ama moral düşer, moral bitince insanlar gider */
@@ -443,9 +447,10 @@ function weekTick(s){
   s.morale=clamp(s.morale+dm,0,100);
   if(s.staff.length&&s.morale<25&&Math.random()<(s.pace===2?.07:.025)){const q=pick(s.staff);s.staff=s.staff.filter(x=>x!==q);R.notes.push(`😫 ${q.n} tükendi ve istifa etti.`);R.stop.push('istifa');s.morale=clamp(s.morale+6,0,100)}}
  /* yan iş */
- if(s.gig){s.gig.left--;if(s.gig.left<=0){const g=byId(GIGS,s.gig.id)||{n:'Teşvik evrakı',pay:0};const py=g.pay?gigPay(s,g):0;s.cash+=py;R.notes.push(`💼 Yan iş bitti: ${g.n}.${py?' +'+money(py):''}`);s.gig=null;R.stop.push('gig');s.flags.gigs=(s.flags.gigs||0)+1}}
+ if(s.gig&&G.HFT&&!s.gig.staff)gigWeekH(s,R);
+ else if(s.gig){s.gig.left--;if(s.gig.left<=0){const g=byId(GIGS,s.gig.id)||{n:'Teşvik evrakı',pay:0};const py=g.pay?gigPay(s,g):0;s.cash+=py;R.notes.push(`💼 Yan iş bitti: ${g.n}.${py?' +'+money(py):''}`);s.gig=null;R.stop.push('gig');s.flags.gigs=(s.flags.gigs||0)+1}}
  /* teşvik evrakı */
- for(const k in s.grants){const g=s.grants[k];if(g.wait>0){g.wait--;if(g.wait===0){if(k==='yzh'){s.cash+=40000;R.notes.push('🏛️ Yerli YZ Hamlesi teşviki hesaba geçti: +40 bin $');R.stop.push('tesvik');g.due=s.w+26}else if(k==='tf'){g.on=1;g.left=12;R.notes.push('🏛️ TEKNOFON desteği onaylandı: 12 ay boyunca ayda 4 bin $.');R.stop.push('tesvik')}}}}
+ for(const k in s.grants){const g=s.grants[k];if(g.wait>0){g.wait--;if(g.wait===0){if(k==='yzh'){s.cash+=YZH;R.notes.push('🏛️ Yerli YZ Hamlesi teşviki hesaba geçti: +'+money(YZH));R.stop.push('tesvik');g.due=s.w+26}else if(k==='tf'){g.on=1;g.left=12;R.notes.push('🏛️ TEKNOFON desteği onaylandı: 12 ay boyunca ayda 4 bin $.');R.stop.push('tesvik')}}}}
  /* kullanıcılar */
  const sv=svc(s),ld=load(s);
  for(const p of s.prods)prodWeek(s,p,sv,ld.short);
@@ -486,7 +491,7 @@ function monthEnd(s,R){
  if(s.cash<0){s.negM++;s.morale=clamp(s.morale-10,0,100);if(s.negM===1)R.ev.push('kasa');else if(s.negM>=3){s.ended='iflas'}}
  else s.negM=0;
  /* teşvik şartı */
- const y=s.grants.yzh;if(y&&y.due&&s.w>=y.due&&!y.done){y.done=1;if(s.staff.length<1){s.cash-=20000;R.notes.push('🏛️ Teşvik şartı (1 kişi istihdam) tutmadı: 20 bin $ geri ödendi.')}}
+ const y=s.grants.yzh;if(y&&y.due&&s.w>=y.due&&!y.done){y.done=1;if(s.staff.length<1){s.cash-=YZH/2;R.notes.push('🏛️ Teşvik şartı (1 kişi istihdam) tutmadı: '+money(YZH/2)+' geri ödendi.')}}
  shadyMonth(s,R);
  /* haber */
  const tier=s.impact<22?0:s.impact<55?1:2;

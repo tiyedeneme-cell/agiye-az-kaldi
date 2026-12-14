@@ -125,7 +125,7 @@ function modelModal(keep){
  const s=S;if(!NM)NM={size:MSIZE.filter(z=>canModel(s,z)).slice(-1)[0].id,data:'wiki'};
  const tot=totalTF(s);
  const Z=byId(MSIZE,NM.size);
- const wk=Z.dw+Math.ceil(workOf(s,Z)/Math.max(.01,tot*s.share))+testWk(s,{kind:'model',size:Z.id});
+ const wk=Z.dw+Math.ceil(workOf(s,Z)/Math.max(.01,tot*s.share*trainEff(s)))+testWk(s,{kind:'model',size:Z.id});
  const cost=NM.data==='lic'?Z.lic:0;
  const nOk=MSIZE.filter(z=>canModel(s,z)).length,nxt=MSIZE[nOk];
  modal(`<h2>🧠 Model eğit</h2>
@@ -248,7 +248,7 @@ const ACT={
  cloud:v=>{const s=S;if(+v>0){if(s.cash<CLOUD.p){sfx('no');return}s.cloud++;}else s.cloud=Math.max(0,s.cloud-1);sfx('tap');render()},
  rentOut:()=>{S.rentOut=!S.rentOut;sfx('tap');render()},
  gig:v=>{if(startGig(S,v)){sfx('buy');toast('Yan iş başladı.');render();if(!S.run&&S.tut)pointAdvice()}},
- halaAsk:()=>{if(S.hala)return;S.hala=1;S.cash+=8000;sfx('cash');toast('Hala 8 bin $ gönderdi. Bir de dolma.');render()},
+ halaAsk:()=>{if(S.hala)return;S.hala=1;const z=halaAmt(S);S.cash+=z;sfx('cash');toast(`Hala ${money(z)} gönderdi. Bir de dolma.`);render()},
  tfApply:()=>{S.grants.tf={wait:8};sfx('sign');toast('TEKNOFON başvurusu yapıldı. 8 hafta sürer.');render()},
  loan:()=>{const c=loanCap(S);if(c<=0)return;S.loan+=c;S.cash+=c;sfx('coin');toast(money(c)+' kredi çekildi. Faiz aylık %3.');render()},
  repay:()=>{if(S.cash<S.loan)return;S.cash-=S.loan;S.loan=0;sfx('cash');render()},
