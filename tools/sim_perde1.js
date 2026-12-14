@@ -26,14 +26,14 @@ function bot(){
   let p;while((p=readyP(s))){const first=p.kind==='model'&&s.models.length===0;release(s,p,'frem');if(first)ev('flop')}
   if(!s.mp&&!(st.wait&&(s.deliv.length||(s.hw.rig||0)<st.gpu))){for(let i=MSIZE.length-1;i>=0;i--){const z=MSIZE[i];if(canModel(s,z)&&canData(s,z.id)&&(!st.hedef||z.id===st.hedef||!canModel(s,byId(MSIZE,st.hedef)))){startModel(s,z.id,'wiki',-1);break}}}
   if(st.kira&&!s.kiraDone&&kiraTF(s)>0&&!s.deliv.length&&(s.hw.rig||0)>=st.gpu){if(kiraStart(s,st.kira))s.kiraDone=1}
+  if(st.gpu&&!s.deliv.length&&(s.hw.rig||0)<st.gpu){const pr=hwPrice(s,byId(HW,'rig')),n=Math.min(st.gpu-(s.hw.rig||0),Math.floor((s.cash-st.gpuBuf)/pr));if(n>0)buyHW(s,'rig',n)}
   /* sıradaki model için veri seti: elde uygun set yoksa başlat */
-  if(!s.vjob){const cap=8*Math.max(st.gpu||0,s.hw.rig||0)+1,L=MSIZE.filter(z=>canModel(s,z)||z.minTF<=cap),N=MSIZE.filter(z=>canModel(s,z));let w=L[L.length-1];if(st.hedef&&dNeed(w.id)>dNeed(st.hedef))w=byId(MSIZE,st.hedef);
+  if(!s.vjob){const L=dsSizes(s),N=MSIZE.filter(z=>canModel(s,z));let w=L[L.length-1];if(st.hedef&&dNeed(w.id)>dNeed(st.hedef))w=byId(MSIZE,st.hedef);
    /* makine boştaysa önce bugün eğitilebilecek boyut */
    const nw=N[N.length-1];if(!s.mp&&!canData(s,nw.id)&&!canData(s,w.id)&&st.minikOnce)w=nw;
    if(!canData(s,w.id)){const n=dNeed(w.id),src=st.kaynak&&dNeed(w.id)<=DSRC[st.kaynak].max&&dsOpen(s,st.kaynak)?st.kaynak:n<=60?'wiki':'forum';if(dsStart(s,src,n))log.ds.push(src[0]+n)}}
   /* makul oyuncu: test sırasında ve yan işteyken veri setini durdurur, eller bölünmesin */
   if(s.vjob)s.vjob.off=!!((s.mp&&s.mp.phase==='test')||(s.gig&&st.a!=='hep')||(st.dinlen&&s.mp&&s.mp.phase==='egitim'&&s.m4.en<st.dinlen));
-  if(st.gpu&&!s.deliv.length&&(s.hw.rig||0)<st.gpu&&s.cash>=hwPrice(s,byId(HW,'rig'))+st.gpuBuf)buyHW(s,'rig',1);
   const offs=s.gigs.map(id=>byId(GIGS,id)).filter(g=>g&&!g.minStaff).sort((a,b)=>b.pay-a.pay);
   const train=s.mp&&s.mp.phase==='egitim';
   const trW=train?(workOf(s,byId(MSIZE,s.mp.size))-s.mp.work)/Math.max(.01,totalTF(s)*s.share):0;

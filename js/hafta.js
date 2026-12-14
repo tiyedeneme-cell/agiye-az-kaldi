@@ -463,10 +463,12 @@ G.DNEED={m1:20,m2:60,m3:160,m4:400,m5:1000,m6:2500};
 function dNeed(sz){return DNEED[sz]||20}
 function dsCost(s,src,n){const D=DSRC[src];return {el:Math.round(n*D.el),usd:Math.round(n*D.usd*(s.flags&&s.flags.sgDone?3:1))}}
 function dsStart(s,src,n){
- hInit(s);const D=DSRC[src];if(!D||s.vjob||n>D.max||!dsOpen(s,src))return false;
+ hInit(s);const D=DSRC[src];if(!D||s.vjob||n>D.max||!dsOpen(s,src)||!dsSizes(s).some(z=>dNeed(z.id)===n))return false;
  const c=dsCost(s,src,n);if(s.cash<c.usd)return false;s.cash-=c.usd;
  s.vjob={src,n,need:c.el,prog:0,w0:s.w};return true}
 function dsOpen(s,src){const D=DSRC[src];return !D.itb||(s.m4&&s.m4.itb>=D.itb)}
+/* veri seti ancak eğitebileceğin modeller için hazırlanır: bugünkü güç + yoldaki kartlar */
+function dsSizes(s){const f=totalTF(s)+(s.deliv||[]).reduce((a,d)=>a+byId(HW,d.id).tf*d.n,0),L=MSIZE.filter(z=>z.minTF<=f);return L.length?L:[MSIZE[0]]}
 function dsPause(s){if(s.vjob)s.vjob.off=!s.vjob.off}
 /* bu boyuta yeten en küçük veri seti, eşitse en kalitelisi */
 function dsFit(s,sz){hInit(s);const nd=dNeed(sz);let b=-1;s.vsets.forEach((x,i)=>{if(x.n<nd)return;const B=s.vsets[b];if(b<0||x.n<B.n||(x.n===B.n&&DSRC[x.src].st>DSRC[B.src].st))b=i});return b}
@@ -481,7 +483,7 @@ G.startModel=startModel=function(s,sz,data,si){
  if(DSRC[V.src].risk)s.flags.forum=1;
  if(V.n>=2*dNeed(sz))s.flags.vBonus=(s.flags.vBonus||0)+.1;
  return true};
-Object.assign(G,{dsCost,dsStart,dsPause,dsFit,dsOpen});
+Object.assign(G,{dsCost,dsStart,dsPause,dsFit,dsOpen,dsSizes});
 G.dNeed=dNeed;G.canData=canData;
 
 /* ---------- makineni kiraya ver: fiyat imzada sabitlenir, dünya değişir ---------- */
