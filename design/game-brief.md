@@ -39,6 +39,7 @@
 - "oyunun başında neden yüksek kalitede küçük model için veri üretebiliyoruz onu anlamadım?"
 - "küçük model için veri setini neden hazırlayabiliyoruz onu anlamadım? oyunun ilk başı ya hani"
 - "el ve enerji nerde ayrışıyor ki ben onu tam anlamadım? ve el ile ilgili hiçbir şey göremiyoruz ki doğru dürüst. mesela veri seti hazırla diyorum. kaç tane elim var belli değil. orda 25 el istiyor yetiyor mu yetmiyor mu anlamıyorum"
+- "bak yine iş biraz ilerledi diye bir şey eklemişsin. […] bir modele bağla bir modele. bir formülasyon olsun bir mekanik olsun."
 - "şu an şeyler çok karışık. eventlar çıkıyor ya. orda seçeceğimiz seçeneklerde ne olacağı sembolik olarak belli değil. bir de bir eventi seçince herhangi bir animasyon yok bir şey yok. neyin düştüğünü falan da göremiyoruz. bi de üst kısım bulanık ya orayı gremiyoruz ki karar verirken"
 
 **Pitch:** Garajda tek başına bir yapay zekâ şirketi kurarsın; ellerin ve makinen kıt, ailen sabırsız, SohbetGPT günü yaklaşıyor. Dünya değişirken ayakta kalmaya çalışırsın. *(inferred (strong))*
@@ -107,6 +108,7 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. İki iş birden yapınca ⚡ 
 - Mekaniği cümleyle anlatmak ("şu kadar boşa gidiyor"); birkaç sembol ve sayı yeter *(you said)*
 - Anlamı belli olmayan soyut semboller *(you said: "el ve makine şeysi … ne olduğu belli değil")*
 - Bir işin bedelini, elinde ne kadar olduğunu göstermeden yazmak; "yetiyor mu" seçerken görünmeli *(you said: "25 el istiyor yetiyor mu yetmiyor mu anlamıyorum")*
+- Formülsüz sonuç ("iş biraz ilerledi", "model biraz geride"); her sonuç birim ve sayı: `⚡ −12 · 🗂️ +12` *(you said: "bir formülasyon olsun bir mekanik olsun")*
 - İş başına gecikme etiketi ("🧠 +2 hf"); yavaşlama ortak kapasiteden görünür *(you said)*
 - Sürekli dolan anlamsız sayaçlar ("Veri 8") *(you said)*
 - Haftayı blok blok elle doldurmak *(you said: "hafta eforlandırma kısmı bence hiç güzel değil")*

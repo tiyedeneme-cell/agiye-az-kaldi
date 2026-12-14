@@ -11,6 +11,15 @@ function metPills(s){
   const fl=pv!==v?(v>pv?' fu':' fd'):'';
   return `<button class="pill mt${v<25?' lo':''}${fl}" data-a="mInfo" data-v="${x.id}" aria-label="${esc(x.n)}">${pv!==v?`<i class="mpop ${v>pv?'pos':'neg'}">${v>pv?'+':'−'}${Math.abs(v-pv)}</i>`:''}<span class="mh"><i>${x.ic}</i><b>${v}</b>${d?`<em class="${d>0?'pos':'neg'}">${d>0?'▲':'▼'}${Math.abs(d)}</em>`:''}</span><span class="mn">${x.n}</span>${bar(v,100,mCol(v),'sm')}</button>`}).join('');
 }
+/* iş kartlarında ⚡ akışı: bu hafta işe kaç ⚡ aktı, haftada kaç akıyor */
+const LASTJ={};
+function jFlow(s,key,val,kind){
+ const p=LASTJ[key];LASTJ[key]=val;
+ const pop=p!=null&&val>p+.5?`<i class="jpop">+${Math.round(val-p)}</i>`:'';
+ const L=asilItems(s),on=L.some(x=>x.k===kind)&&!resting(s),r=on?handRate(s):0;
+ return `${pop}<span class="jfl${r?'':' off'}">⚡ ${r?'+'+r:'0'}/hf</span>`;
+}
+G.jFlow=jFlow;
 const _renderTop=renderTop;
 G.renderTop=renderTop=function(){_renderTop();const k=$('#kpis');if(k&&S){k.classList.add('m4k');k.innerHTML=metPills(S)}};
 
@@ -62,7 +71,7 @@ G.projCard=projCard=function(s,p){
  const tw=Math.max(1,R.w/Math.max(1,mkRate(s))),tp=Math.max(1,R.t/EL);
  const sg=(f,cls,d,T)=>`<div class="sg ${cls}" style="flex:${f.toFixed(2)}"><i style="width:${(100*clamp(d/T,0,1)).toFixed(1)}%"></i></div>`;
  const lb=(f,t)=>`<span style="flex:${f.toFixed(2)}">${t}</span>`;
- return card('🧠 Model',`<h3>${esc(projName(s,p))}</h3><div class="trf">${sg(tw,'sw',w,R.w)}${sg(tp,'st',tt,R.t)}</div><div class="trl">${lb(tw,`⚙️ ${num(Math.round(w))}/${num(R.w)}`)}${lb(tp,`⚡ ${Math.round(tt)}/${R.t}`)}</div><p class="eta">⏱️ ~${weeksLeft(s,p)} hafta · 🗂️ ${p.dep||0}</p>`,'hl');
+ return card('🧠 Model',`<h3>${esc(projName(s,p))}</h3><div class="trf">${sg(tw,'sw',w,R.w)}${sg(tp,'st',tt,R.t)}</div><div class="trl">${lb(tw,`⚙️ ${num(Math.round(w))}/${num(R.w)}`)}${lb(tp,`⚡ ${Math.round(tt)}/${R.t}${p.phase==='test'?' '+jFlow(s,'t',tt,'m'):''}`)}</div><p class="eta">⏱️ ~${weeksLeft(s,p)} hafta · 🗂️ ${p.dep||0}</p>`,'hl');
 };
 /* ---------- veri seti: kaynak + boyut = iş ---------- */
 const stars=n=>'⭐'.repeat(n);
@@ -70,7 +79,7 @@ const dsChip=(x,on,act,i)=>`<button class="dsc${on?' on':''}"${act?` data-a="${a
 function dsCard(s,ofis){
  hInit(s);const j=s.vjob;
  if(j){const D=DSRC[j.src],P=plan(s,1);
-  return card('🗂️ Veri seti',`<h3>${D.ic} ${D.n} · 🗂️ ${j.n}</h3>${bar(j.prog,j.need,'var(--co)','lg')}<p class="eta">⚡ ${Math.round(j.prog)}/${j.need}${P.vDone!=null?` · ⏱️ ~${P.vDone} hafta`:j.off?' · ⏸':''}</p>`,'hl job','dsCard')}
+  return card('🗂️ Veri seti',`<h3>${D.ic} ${D.n} · 🗂️ ${j.n}</h3>${bar(j.prog,j.need,'var(--co)','lg')}<p class="eta">⚡ ${Math.round(j.prog)}/${j.need} ${jFlow(s,'v',j.prog,'v')}${P.vDone!=null?` · ⏱️ ~${P.vDone} hafta`:j.off?' · ⏸':''}</p>`,'hl job','dsCard')}
  if(ofis||!s.vsets.length)return '';
  return card('🗂️ Veri setlerin',`<div class="dsl">${s.vsets.map(x=>dsChip(x)).join('')}</div>`,'','dsCard');
 }
@@ -131,7 +140,7 @@ const _gigCard=gigCard;
 G.gigCard=gigCard=function(s){
  if(!s.gig||s.gig.staff)return s.gig?_gigCard(s):'';
  const g=s.gig,D=gigDef(g.id),y=asilItems(s).length>=2;
- return card('💼 Yan iş',`<h3>${esc(D.n)}</h3>${bar(g.prog||0,D.wk,'var(--co)','lg')}<p class="eta">⚡ ${Math.round((g.prog||0)*EL)}/${D.wk*EL} · ⏱️ ~${g.left} hafta${D.pay?` · 💰 ${money(gigPay(s,D))}`:''}</p>`,'hl job');
+ return card('💼 Yan iş',`<h3>${esc(D.n)}</h3>${bar(g.prog||0,D.wk,'var(--co)','lg')}<p class="eta">⚡ ${Math.round((g.prog||0)*EL)}/${D.wk*EL} ${jFlow(s,'g'+g.id,(g.prog||0)*EL,'g')} · ⏱️ ~${g.left} hafta${D.pay?` · 💰 ${money(gigPay(s,D))}`:''}</p>`,'hl job');
 };
 function gigList(s){
  const busy=!!s.gig||s.kBan>s.w;
@@ -194,10 +203,11 @@ function fxDiff(a,b){
  const o={};hInit(b);
  for(const k of ['en','aile','itb','inc'])o[k]=Math.round(b.m4[k]-a.m4[k]);
  o.kasa=Math.round(b.cash-a.cash);
- const pr=x=>(x.mp?(x.mp.tw||0)*EL:0)+(x.vjob?x.vjob.prog:0)+(x.gig&&!x.gig.staff?(x.gig.prog||0)*EL:0);
- o.el=Math.round(pr(b)-pr(a));
+ /* işlerin ⚡ puanı: test, veri seti, yan iş ayrı ayrı */
+ const jt=x=>x.mp&&x.mp.phase==='test'?(x.mp.tw||0)*EL:0,jv=x=>x.vjob?x.vjob.prog:0,jg=x=>x.gig&&!x.gig.staff?(x.gig.prog||0)*EL:0;
+ o.jt=Math.round(jt(b)-jt(a));o.jv=Math.round(jv(b)-jv(a));o.jg=a.gig&&b.gig&&a.gig.id===b.gig.id?Math.round(jg(b)-jg(a)):0;
+ o.q=a.mp&&b.mp?Math.round((b.mp.bq||0)-(a.mp.bq||0)):0;
  o.mk=a.mp&&b.mp&&a.mp.phase==='egitim'?Math.round((b.mp.work-a.mp.work)*MK):0;
- o.rp=a.mp&&b.mp?Math.round((b.mp.rp||0)-(a.mp.rp||0)):0;
  o.gig=!a.gig&&b.gig&&!b.gig.staff?b.gig.id:null;
  o.ban=(b.kBan||0)>Math.max(a.kBan||0,a.w)?b.kBan-a.w:0;
  o.rest=(b.restW||0)>Math.max(a.restW||0,a.w)?b.restW-a.w:0;
@@ -214,7 +224,7 @@ function fxChips(c){
  const g=D.find(d=>d.gig);if(g){const Dg=gigDef(g.gig);const rw=GRW[g.gig]||{};out.push(`<i class="fxc">💼 ⚡ ${Dg.wk*EL}${Dg.pay?' · 💰 '+money(gigPay(S,Dg)):''}${rw.itb?' · 🗣️ +'+rw.itb:''}${rw.inc?' · 🔥 +'+rw.inc:''}</i>`)}
  for(const m of MET)rng(m.id,m.ic,sg);
  rng('kasa','💰',v=>v===0?'0':(v>0?'+':'−')+money(Math.abs(v)));
- rng('el','⏩',sg);rng('mk','⚙️',sg);rng('rp','💡',sg);
+ rng('jt','🧪',sg);rng('jv','🗂️',sg);rng('jg','💼',sg);rng('mk','⚙️',sg);rng('q','🧠',sg);
  const b=D.find(d=>d.ban);if(b)out.push(`<i class="fxc neg">🚫💼 ${b.ban} hf</i>`);
  const r=D.find(d=>d.rest);if(r)out.push(`<i class="fxc">😴 ${r.rest} hf</i>`);
  const k=D.find(d=>d.kira);if(k)out.push(`<i class="fxc neg">💸 ${money(k.kira)}/ay</i>`);
@@ -308,6 +318,8 @@ st.textContent=`
 .er i{font-style:normal;font-size:22px;width:28px;text-align:center;flex:none}.er b{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .er span{font-weight:800;font-size:13.5px;white-space:nowrap}.er span em{font-style:normal;background:var(--rd);color:#fff;border-radius:8px;padding:0 5px;font-size:11px}
 .er.enr b{color:var(--ink)}.er.enr span.neg{color:var(--neg)}.er.enr span.pos{color:var(--pos)}
+.jfl{display:inline-block;font-size:12px;font-weight:800;color:var(--pos);background:color-mix(in srgb,var(--gr) 14%,transparent);border-radius:8px;padding:0 6px;margin-left:4px}.jfl.off{color:var(--mut);background:var(--sf2)}
+.jpop{font-style:normal;font-weight:900;color:var(--pos);display:inline-block;margin-left:4px;animation:jpop 1.6s ease-out forwards}@keyframes jpop{0%{opacity:0;transform:translateY(6px) scale(.8)}20%{opacity:1;transform:scale(1.4)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 .enl{display:flex;align-items:baseline;gap:8px;justify-content:center;font-size:17px;margin:10px 0 2px}.enl .neg{color:var(--neg)}.enl .pos{color:var(--pos)}.enl .mid{color:#c98a00}.enl small{font-size:12.5px;color:var(--mut)}
 .er .b{flex:none}.er.yar b{color:var(--neg)}.er.bos b,.er.bos span{color:var(--mut)}.er.on span{color:var(--bl)}.er.kir span{color:var(--pos)}
 .card.eller .bar{margin:0 0 4px 38px}

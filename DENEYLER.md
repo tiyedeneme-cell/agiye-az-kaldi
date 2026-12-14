@@ -224,3 +224,25 @@ Botlar ⚡ 15'in altında dinleniyor, ⚡ 60'ta dönüyor. Dinlenmeyen bot 24 ha
 - İşe başlamadan "yetiyor mu" belli oldu mu?
 - Makine eğitirken dinlenmek mi, yan iş almak mı? Bu bir karar gibi hissettirdi mi?
 - 😴 Dinlen düğmesini kullandın mı, yoksa tükenene kadar mı çalıştın?
+
+### Deney 5b: emek denklemi, "biraz ilerledi" kalktı
+
+Olaylarda "iş biraz ilerledi / model biraz geride" gibi formülsüz sonuçlar vardı. Hepsi tek bir denkleme bağlandı:
+
+- **1 ⚡ = 1 iş puanı.** Bir işin puanı yalnızca harcanan ⚡ ile erir. Makinenin işi ⚙️ ile erir.
+- **Normal tempo:** haftada en çok ⚡ 10. **Fazla mesai** (olaylar): ⚡ −X harcarsın, elindeki ilk işe +X puan eklenir. Seçenekte görünür: `⚡ −12 · 🗂️ +12` (🧪 test, 🗂️ veri seti, 💼 yan iş).
+- Elinde iş yoksa mesai seçeneği kilitli: "Elinde iş yok."
+- **Dolum:** boş ya da dinlenme haftası ⚡ +20. Sürdürülebilir tempo: 2 hafta çalış, 1 hafta dinlen, yani ortalama ⚡ 6,7/hf.
+- **Bütçe (SohbetGPT gününe kadar, 20 hafta):** 80 + 20 × boş hafta ≥ 10 × dolu hafta, yani en çok 16 dolu hafta, ⚡ ~160 iş. Küçük model yolu ⚡ 90 (🗂️ 60 + 🧪 30), Minik ⚡ 40 (🗂️ 20 + 🧪 20). Kalan ⚡ ~60 yan işe ve olaylara: 2-3 yan iş.
+- Olaylardaki değişiklikler:
+
+  | Olay | Seçenek | Önce | Sonra |
+  |---|---|---|---|
+  | Üçüncü gece | Bir gece daha | ⚡ −12, "biraz ilerledi" | ⚡ −12 · iş +12 |
+  | Pazar sabahı | Garajda kal | "biraz ilerledi" | ⚡ −8 · iş +8 |
+  | Pazar sabahı | Kahvaltıya git | "biraz geride" | iş kaybı yok |
+  | Podcast | Gitme, işine bak | "biraz ilerledi" | ⚡ −6 · iş +6 |
+  | Cumartesi | Baba, şu an olmaz | "biraz ilerledi" | ⚡ −5 · iş +5 |
+  | Kaan'ın makalesi | Oku | "modelin biraz daha akıllı olacak" | ⚡ −6 · 🧠 +2 puan |
+  | Eğitim çöktü | Sabah bakarım | "eğitim geriledi" | ⚙️ −(yapılanın ¼'ü) |
+  | Eğitim çöktü | Kalk, düzelt | yorgunsan ⚡ −25 | ⚡ −12 |

@@ -200,7 +200,7 @@ function relMet(s,rep){
  mAdd(s,'itb',d.itb);mAdd(s,'inc',d.inc);rep.met=d;
 }
 const _modelPuan=modelPuan;
-G.modelPuan=modelPuan=function(s,p){let q=_modelPuan(s,p);if(G.HFT&&s.flags.vBonus){const Z=byId(MSIZE,p.size);q=Math.round(clamp(q+Z.cap*s.flags.vBonus,3,Z.cap));s.flags.vBonus=0}return q};
+G.modelPuan=modelPuan=function(s,p){let q=_modelPuan(s,p);if(G.HFT&&p.bq){const Z=byId(MSIZE,p.size);q=Math.min(Z.cap,q+p.bq)}if(G.HFT&&s.flags.vBonus){const Z=byId(MSIZE,p.size);q=Math.round(clamp(q+Z.cap*s.flags.vBonus,3,Z.cap));s.flags.vBonus=0}return q};
 
 /* ikilemlerin sonucu: ne olduğunu açıkça yaz */
 function eff(s,o){
@@ -208,17 +208,31 @@ function eff(s,o){
  for(const k in o){const v=o[k];if(!v)continue;
   if(s.m4&&k in s.m4){const a=s.m4[k];mAdd(s,k,v);const r=Math.round(s.m4[k]-a);if(r)out.push(`${MI[k]} ${r>0?'+':'−'}${Math.abs(r)}`)}
   else if(k==='kasa'){s.cash+=v;out.push(`💸 ${v>0?'+':'−'}${money(Math.abs(v))}`)}
-  else if(k==='ilerle'){/* asıl işin ilk kalemi ilerler ya da geriler */
-   const m=s.mp;
-   if(m&&m.phase==='veri'){const Z=byId(MSIZE,m.size);m.vp=clamp((m.vp||0)+v,0,Z.dw-.01);m.left=Math.max(1,Math.ceil(Z.dw-m.vp));out.push(v>0?'🧠 model biraz ilerledi':'🧠 model biraz geride')}
-   else if(m&&m.phase==='test'){m.tw=Math.max(0,(m.tw||0)+v);out.push(v>0?'🧠 test biraz ilerledi':'🧠 test biraz geride')}
-   else if(s.vjob){s.vjob.prog=clamp(s.vjob.prog+v*EL,0,s.vjob.need-1);out.push(v>0?'🗂️ veri seti biraz ilerledi':'🗂️ veri seti biraz geride')}
-   else if(s.gig&&!s.gig.staff){s.gig.prog=Math.max(0,(s.gig.prog||0)+v);out.push(v>0?'💼 iş biraz ilerledi':'💼 iş biraz geride')}}
-  else if(k==='rp'){if(s.mp){s.mp.rp+=v;out.push('🧠 modelin biraz daha akıllı olacak')}}
+  else if(k==='mesai'){/* fazla mesai: harcadığın ⚡ kadar puan elindeki işe eklenir. Emek denklemi: 1 ⚡ = 1 puan */
+   const j=mesaiJob(s);if(!j)continue;const a=s.m4.en;mAdd(s,'en',-v);const r=Math.round(a-s.m4.en);if(!r)continue;
+   addWork(s,j,r);out.push(`⚡ −${r} · ${j.ic} +${r}`)}
+  else if(k==='puan'){/* modelin puanı doğrudan artar: tavanı geçemez */
+   if(s.mp){s.mp.bq=(s.mp.bq||0)+v;out.push(`🧠 +${v}`)}}
  }
  return out.length?' → '+out.join(' · '):'';
 }
 G.eff=eff;
+/* fazla mesainin gittiği iş: elindeki ilk iş (test, veri seti, yan iş) */
+function mesaiJob(s){
+ for(const x of asilItems(s)){
+  if(x.k==='m'&&s.mp.phase==='test')return {k:'t',ic:'🧪'};
+  if(x.k==='v')return {k:'v',ic:'🗂️'};
+  if(x.k==='g')return {k:'g',ic:'💼'};
+ }
+ return null;
+}
+function addWork(s,j,pts){
+ if(j.k==='t'){const m=s.mp;m.tw=Math.min(testWk(s,m)-1e-3,(m.tw||0)+pts/EL)}
+ else if(j.k==='v'){const v=s.vjob;v.prog=Math.min(v.need,v.prog+pts)}
+ else if(j.k==='g'){const g=s.gig,D=gigDef(g.id);g.prog=Math.min(D.wk-1e-3,(g.prog||0)+pts/EL)}
+}
+G.mesaiJob=mesaiJob;G.addWork=addWork;
+const noJob=s=>mesaiJob(s)?null:'Elinde iş yok.';
 
 /* ---------- aile WhatsApp grubu: yazılmış sahne değil, duruma tepki ---------- */
 G.AILE={
@@ -347,8 +361,8 @@ Object.assign(EV,{
  cokme:{t:'Gece 3: eğitim çöktü',scene:'garage',lines:s=>[
   ['nar','Saat 03.12. Telefonun titriyor: "Eğitim durdu. Bellek doldu." Garajdan bir fan sesi geliyor, sonra gelmiyor.']],
   txt:'Kalkacak mısın?',
-  ch:[{t:'Kalk, düzelt',d:s=>s.m4&&s.m4.en<30?dots('en+'):dots('en'),fx:s=>'Terlik, garaj, iki saat. Sabaha karşı eğitim kaldığı yerden devam etti. Sen kaldığın yerden devam edemedin.'+eff(s,{en:s.m4.en<30?-25:-12})},
-      {t:'Sabah bakarım',d:dots('model+'),fx:s=>{const m=s.mp;if(m&&m.phase==='egitim')m.work*=.75;aileOn(s,'cokme');return 'Uyudun. Sabah baktığında eğitimin dörtte biri gitmişti. Ama uykun gitmemişti.'+(m?' → 🧠 eğitim geriledi':'')}}]},
+  ch:[{t:'Kalk, düzelt',d:dots('en'),fx:s=>'Terlik, garaj, iki saat. Sabaha karşı eğitim kaldığı yerden devam etti. Sen kaldığın yerden devam edemedin.'+eff(s,{en:-12})},
+      {t:'Sabah bakarım',d:dots('model+'),fx:s=>{const m=s.mp;let l=0;if(m&&m.phase==='egitim'){l=Math.round(m.work*.25*MK);m.work*=.75}aileOn(s,'cokme');return 'Uyudun. Sabah baktığında eğitimin dörtte biri gitmişti. Ama uykun gitmemişti.'+(l?` → ⚙️ −${num(l)}`:'')}}]},
 
  sohbetgun:{t:'SohbetGPT günü',major:1,scene:'tv',who:'ann',lines:s=>{
   const L=[],m=s.model,g=hwCount(s),M=s.m4;
@@ -377,24 +391,23 @@ Object.assign(EV,{
    else if(M.aile<55&&!m)rep.push('Baban ikna olmadı.'+eff(s,{aile:-10}));
    s.a1={w:s.w,q:m?m.q:0,cash:Math.round(s.cash),aware:s.aware,gpu:g,m4:Object.assign({},s.m4)};
    aPost(s,'anne','Televizyonda SohbetGPT diye bir şey söylediler. Senin yaptığın şey bu mu? Komşulara öyle dedim, artık öyle.');
-   return 'O gece: '+rep.join(' ')+' Garajın ışığı geç söndü. Yarından itibaren her şey biraz daha hızlı.'}}]}
+   return 'O gece: '+rep.join(' ')+' Garajın ışığı geç söndü.'}}]}
 });
 
 /* ---------- ikilemler: haftanın emeği buradan gelir. Seçeneklerin altında hangi çubuğun oynayacağı görünür, yönü görünmez ---------- */
-const yogun=s=>s.mp&&(s.mp.phase==='veri'||s.mp.phase==='test');
 Object.assign(EV,{
- d_kahvalti:{t:'Pazar sabahı',scene:'garage',who:'anne',cond:s=>yogun(s)&&s.w>=2,lines:s=>[
+ d_kahvalti:{t:'Pazar sabahı',scene:'garage',who:'anne',cond:s=>!!mesaiJob(s)&&s.w>=2,lines:s=>[
   ['anne','Kahvaltı dokuzda. Börek var. Baban da soruyor, ben sormuyorum.'],
-  ['nar',s.mp.phase==='veri'?'Veri temizliği yarıda. Bir saat daha otursan bu bölüm biter.':'Testte üç hata kaldı. Biri seni bekliyor gibi.']],
+  ['nar',{t:'Testte üç hata kaldı. Biri seni bekliyor gibi.',v:'Veri temizliği yarıda. Bir saat daha otursan bu bölüm biter.',g:'Müşterinin işi yarıda. Pazartesi teslim.'}[mesaiJob(s).k]]],
   txt:'Ne yapacaksın?',
-  ch:[{t:'Kahvaltıya git',d:dots('aile+','en','model'),fx:s=>'Börek iyiydi. Baban modelini sordu ve ilk kez sonuna kadar dinledi.'+eff(s,{aile:12,en:4,ilerle:-.3})},
-      {t:'Garajda kal',d:dots('model','aile+'),fx:s=>'Annen börek fotoğrafı attı. Altına "afiyet olsun bize" yazdı.'+eff(s,{ilerle:.5,aile:-10})}]},
+  ch:[{t:'Kahvaltıya git',d:dots('aile+','en','model'),fx:s=>'Börek iyiydi. Baban modelini sordu ve ilk kez sonuna kadar dinledi.'+eff(s,{aile:12,en:4})},
+      {t:'Garajda kal',d:dots('model','aile+'),lock:noJob,fx:s=>'Annen börek fotoğrafı attı. Altına "afiyet olsun bize" yazdı.'+eff(s,{mesai:8,aile:-10})}]},
  d_podcast:{t:'Bir podcast seni çağırıyor',scene:'stage',who:'gen1',cond:s=>s.w>=5,lines:s=>[
   ['gen1','Selam! "Garajdan Unicorn\'a" podcast\'i. 1.200 dinleyicimiz var, 900\'ü yatırımcı olduğunu söylüyor. Bu akşam gelir misin?']],
   txt:'Ne yapacaksın?',
   ch:[{t:'Git ve büyük konuş',d:dots('itb+','en'),lock:s=>s.m4.inc<40?'🔥 İnancın düşük. Büyük konuşacak hâlin yok.':null,fx:s=>{s.flags.vaat=1;return '"Türkiye\'nin yapay zekâsını biz yapacağız" dedin. Bölümün adı bu oldu. Şimdi bunu yapman lazım: bir sonraki yayın kötü olursa herkes bu cümleyi hatırlayacak.'+eff(s,{itb:12,en:-5})}},
       {t:'Git ve dürüst ol',d:dots('itb','inc','en'),fx:s=>'"Küçük bir model yapıyoruz, öğreniyoruz" dedin. İki kişi "samimiydin" diye yazdı. Biri de galiba iş teklif etti.'+eff(s,{itb:5,inc:4,en:-5})},
-      {t:'Gitme, işine bak',d:dots('model'),fx:s=>'Akşamı garajda geçirdin. Podcast başka bir kurucuyu çağırdı. O da büyük konuştu.'+eff(s,{ilerle:.3})}]},
+      {t:'Gitme, işine bak',d:dots('model'),lock:noJob,fx:s=>'Akşamı garajda geçirdin. Podcast başka bir kurucuyu çağırdı. O da büyük konuştu.'+eff(s,{mesai:6})}]},
  d_dogum:{t:'Aynı akşam iki davet',scene:'garage',who:'anne',cond:s=>s.w>=3,lines:s=>[
   ['nar','Cuma akşamı Kadıköy\'de bir yapay zekâ meetup\'ı var. Konuşmacı listesinde bir boşluk kalmış, organizatör sana yazdı.'],
   ['anne','Unutmadın değil mi? Cuma babanın doğum günü. 60 yaşına giriyor. Bir şey demiyorum.']],
@@ -404,7 +417,7 @@ Object.assign(EV,{
  d_gece:{t:'Üçüncü gece',scene:'garage',cond:s=>asilItems(s).length>=2||(s.m4.en<45&&asilItems(s).length>=1),lines:s=>[
   ['nar','Saat 03.40. Ekranda iki pencere açık. Gözlerin kendi kendine kapanıyor. Kahve artık işe yaramıyor, sadece sıcak.']],
   txt:'Bir gece daha mı?',
-  ch:[{t:'Bir gece daha',d:dots('model','en+'),fx:s=>'Sabah ezanında bitirdin. Kod çalışıyor. Sen çalışmıyorsun.'+eff(s,{ilerle:.6,en:-12})},
+  ch:[{t:'Bir gece daha',d:dots('model','en+'),lock:noJob,fx:s=>'Sabah ezanında bitirdin. Kod çalışıyor. Sen çalışmıyorsun.'+eff(s,{mesai:12})},
       {t:'Yat, uyu',d:dots('en'),fx:s=>'On iki saat uyudun. Rüyanda Ultman sana "iki hafta" dedi.'+eff(s,{en:12})}]},
  d_ozan:{t:'Ozan bir şey istiyor',scene:'garage',who:'ozan',cond:s=>s.models.length>=1,lines:s=>[
   ['ozan','abi senin robotu okul grubuna atıyım mı. 400 kişi var. hoca da var ama sessize almış']],
@@ -419,7 +432,7 @@ Object.assign(EV,{
  d_kaan:{t:'Kaan Hoca\'nın makalesi',scene:'garage',who:'kaan',cond:s=>s.w>=4&&!!s.mp&&s.mp.phase!=='hazir',lines:s=>[
   ['kaan','Bu akşam sana bir makale göndereceğim. Kırk sayfa. Okursan modelin neden aptal olduğunu anlarsın. Okumazsan da anlarsın, ama daha geç.']],
   txt:'Okuyacak mısın?',
-  ch:[{t:'Oku',d:dots('model','en'),fx:s=>'Sabaha karşı bitirdin. Modelin neden aptal olduğunu anladın. Biraz da kendinin.'+eff(s,{rp:10,en:-6})},
+  ch:[{t:'Oku',d:dots('model','en'),fx:s=>'Sabaha karşı bitirdin. Modelin neden aptal olduğunu anladın. Biraz da kendinin.'+eff(s,{puan:2,en:-6})},
       {t:'Yorgunum hocam',d:dots('inc','en'),fx:s=>'Kaan Hoca "anladım" yazdı. Sonra "yine de oku" yazdı.'+eff(s,{inc:-3,en:5})}]},
  d_mehmet:{t:'Mehmet abi geri döndü',scene:'garage',cond:s=>s.flags.webDone!=null&&s.w-s.flags.webDone>=2,lines:s=>[
   ['nar','Kuaför Mehmet arıyor: "Siteye bir düğme koyalım. Müşteri basınca saçı yapay zekâyla boyansın. Ufak iş."']],
@@ -435,7 +448,7 @@ Object.assign(EV,{
   ['baba','Garajı bir toparlayalım dedim. Kablolar, kasalar, yerdeki o şey... Bir saatlik iş. Yardım eder misin?']],
   txt:'Ne yapacaksın?',
   ch:[{t:'Babana yardım et',d:dots('aile+','en'),fx:s=>'Bir saat dedi, üç saat sürdü. Baban madenci kasasını gösterip "bu ne" dedi. Anlattın. Dinledi.'+eff(s,{aile:12,en:-3})},
-      {t:'"Baba, şu an olmaz"',d:dots('model','aile+'),fx:s=>'Baban kabloların üstünden atlayarak çıktı. Bir şey demedi. Demediği şeyi duydun.'+eff(s,{ilerle:.3,aile:-9})}]},
+      {t:'"Baba, şu an olmaz"',d:dots('model','aile+'),lock:noJob,fx:s=>'Baban kabloların üstünden atlayarak çıktı. Bir şey demedi. Demediği şeyi duydun.'+eff(s,{mesai:5,aile:-9})}]},
  d_hala:{t:'Hala arıyor',scene:'garage',who:'hala',cond:s=>s.hala&&s.w>=8,lines:s=>[
   ['hala','Her ay arayacaktın. Bu ay da aramadın. Ben aradım. Bak, ben arıyorum.']],
   txt:'Ne yapacaksın?',
