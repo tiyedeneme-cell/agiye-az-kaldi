@@ -21,8 +21,8 @@ function hInit(s){
  if(!s.m4)s.m4={en:80,aile:60,itb:20,inc:70};
  if(!s.aileMsg)s.aileMsg=[];if(!s.flags)s.flags={};
  if(s.kgig===undefined)s.kgig=null;
- if(s.vdepo==null)s.vdepo=20;/* eski işinden kalma küçük bir veri seti */
- if(s.vprep==null)s.vprep=true;
+ if(s.vsets==null){s.vsets=s.vdepo>=20?[{src:'wiki',n:Math.floor(s.vdepo)}]:[];delete s.vdepo;delete s.vprep}
+ if(s.vjob===undefined)s.vjob=null;
 }
 function mAdd(s,k,v){hInit(s);const o=s.m4[k];s.m4[k]=clamp(o+v,0,100);if(!s.mD)s.mD={};s.mD[k]=(s.mD[k]||0)+(s.m4[k]-o)}
 /* ikilem seçeneklerinin altındaki noktalar: hangi çubuk oynar, yönü söylenmez. ⬤ = büyük etki */
@@ -45,8 +45,8 @@ function asilItems(s){
  if(m&&(m.phase==='veri'||m.phase==='test'))L.push({k:'m',ic:m.phase==='veri'?'🧹':'🧪',n:m.phase==='veri'?'Veri hazırlığı':'Model testi'});
  if(p&&(p.phase==='gelistir'||p.phase==='test'))L.push({k:'p',ic:'📦',n:'Ürün'});
  if(s.gig&&!s.gig.staff)L.push({k:'g',ic:'💼',n:gigDef(s.gig.id).n});
- /* veri hattı: ham veriyi işleyip veri deposuna koyarsın. Bu da bir iştir, elini ister */
- if(s.vprep&&!resting(s))L.push({k:'v',ic:'🗂️',n:'Veri işleme'});
+ /* veri seti hazırlamak da bir iştir: ✋ puanı var, ellerin eritir */
+ if(s.vjob&&!s.vjob.off&&!resting(s))L.push({k:'v',ic:DSRC[s.vjob.src].ic,n:'Veri seti'});
  return L;
 }
 /* yorgunluk ve umutsuzluk her işi yavaşlatır */
@@ -72,9 +72,10 @@ function plan(s,H,extra){
  let ga=s.gig&&!s.gig.staff?mk(s.gig,s.gig.id):null,gk=s.kgig?mk(s.kgig,s.kgig.id):null;
  if(extra){if(laneOf(extra)==='a'){if(!ga)ga=mk(null,extra)}else if(!gk)gk=mk(null,extra)}
  const mul=hMul(s),rest=resting(s)?s.restW-s.w:0;
+ let vj=s.vjob&&!s.vjob.off?{left:(s.vjob.need-s.vjob.prog)/EL}:null,vDone=null;
  const wk=[];let mReady=m&&m.ph==='hazir'?0:null,gaDone=null,gkDone=null,egW=m&&m.ph==='egitim'?0:null,cf=0;
  for(let t=0;t<T;t++){
-  const A=[];if(m&&m.ph==='veri')A.push('veri');if(m&&m.ph==='test')A.push('test');if(pw>0)A.push('urun');if(ga&&ga.left>1e-9)A.push('gig');if(s.vprep&&t>=rest)A.push('veri');
+  const A=[];if(m&&m.ph==='veri')A.push('veri');if(m&&m.ph==='test')A.push('test');if(pw>0)A.push('urun');if(ga&&ga.left>1e-9)A.push('gig');if(vj&&vj.left>1e-9&&t>=rest)A.push('veri');
   const M=!!(m&&m.ph==='egitim'),K=!!(gk&&gk.left>1e-9);
   if(t<H)wk.push({A,M,K});
   if(A.length>=2)cf++;
@@ -86,9 +87,10 @@ function plan(s,H,extra){
   }
   if(pw>0&&sp>0)pw-=sp;
   if(ga&&ga.left>1e-9){ga.left-=sp;if(ga.left<=1e-9)gaDone=t+1}
+  if(vj&&vj.left>1e-9&&sp>0){vj.left-=sp;if(vj.left<=1e-9)vDone=t+1}
   if(gk&&gk.left>1e-9&&t>=rest){gk.left-=1;if(gk.left<=1e-9)gkDone=t+1}
  }
- return {wk,mReady,gaDone,gkDone,egW,cf,ga,gk};
+ return {wk,mReady,gaDone,gkDone,egW,cf,ga,gk,vDone};
 }
 G.plan=plan;
 const _weeksLeft=weeksLeft;
@@ -153,7 +155,7 @@ function hWeek(s,R){
   if(n===0){s.busyW=0;mAdd(s,'en',8);mAdd(s,'aile',4)}
   else{s.busyW=(s.busyW||0)+1;mAdd(s,'en',n===1?-1.5:-6);mAdd(s,'aile',(n>=2?-2:0)+(s.busyW>8?-1.5:0))}
  }else s.busyW=0;
- if(asilItems(s).some(x=>x.k==='v'))s.vdepo+=EL*s.wkSp;
+ if(asilItems(s).some(x=>x.k==='v')){const j=s.vjob;j.prog+=EL*s.wkSp;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2)}}
  if(s.kira&&s.w>=s.kira.until){R.notes.push('⚙️ Kira sözleşmen bitti. Makinen yine senin.');s.kira=null}
  mAdd(s,'inc',-1-(runway(s)<2&&s.cash<4000?2:0));
  /* itibar zamanla bilinirliğe dönüşür: iyi konuşulan şirketi daha çok kişi duyar */
@@ -203,7 +205,7 @@ function eff(s,o){
    const m=s.mp;
    if(m&&m.phase==='veri'){const Z=byId(MSIZE,m.size);m.vp=clamp((m.vp||0)+v,0,Z.dw-.01);m.left=Math.max(1,Math.ceil(Z.dw-m.vp));out.push(v>0?'🧠 model biraz ilerledi':'🧠 model biraz geride')}
    else if(m&&m.phase==='test'){m.tw=Math.max(0,(m.tw||0)+v);out.push(v>0?'🧠 test biraz ilerledi':'🧠 test biraz geride')}
-   else if(s.vprep){s.vdepo=Math.max(0,s.vdepo+v*EL);out.push(v>0?'🗂️ veri biraz arttı':'🗂️ veri biraz azaldı')}
+   else if(s.vjob){s.vjob.prog=clamp(s.vjob.prog+v*EL,0,s.vjob.need-1);out.push(v>0?'🗂️ veri seti biraz ilerledi':'🗂️ veri seti biraz geride')}
    else if(s.gig&&!s.gig.staff){s.gig.prog=Math.max(0,(s.gig.prog||0)+v);out.push(v>0?'💼 iş biraz ilerledi':'💼 iş biraz geride')}}
   else if(k==='rp'){if(s.mp){s.mp.rp+=v;out.push('🧠 modelin biraz daha akıllı olacak')}}
  }
@@ -260,7 +262,7 @@ G.aileOn=aileOn;G.aileRel=aileRel;G.aileTick=aileTick;G.aPost=aPost;
 
 /* yayın ve GPU alımı ailenin ve çubukların gözünden kaçmaz */
 const _release=release;
-G.release=release=function(s,p,price,nameIn){const rep=_release(s,p,price,nameIn);if(rep&&G.HFT){aileRel(s,rep);relMet(s,rep);if(p&&p.kind==='model'){hInit(s);s.vdepo+=Math.round(dNeed(p.size)*.3)}}return rep};
+G.release=release=function(s,p,price,nameIn){const rep=_release(s,p,price,nameIn);if(rep&&G.HFT){aileRel(s,rep);relMet(s,rep);}return rep};
 const _buyHW=buyHW;
 G.buyHW=buyHW=function(s,id,n){const ok=_buyHW(s,id,n);if(ok&&G.HFT&&!s.flags.gpuMsg){s.flags.gpuMsg=1;aileOn(s,'gpu')}return ok};
 
@@ -442,25 +444,42 @@ if(G.HFT){
 /* ---------- Deney 4: ortak birim ----------
    ✋ emek: kurucunun eli haftada 10 ✋ üretir (yorgunken daha az, iki işe bölününce her birine yarısı).
    ⚙️ işlem: makine her TF için haftada 10 ⚙️ üretir. İşlem depolanmaz: eğitim yoksa buharlaşır.
-   Her iş bir tariftir: model ✋ veri → ⚙️ eğitim → ✋ test, yan iş ✋. Veri seti kalıcıdır. */
+   Her iş bir tariftir: veri seti ✋, model 🗂️ + ⚙️ eğitim + ✋ test, yan iş ✋. */
 G.EL=10;G.MK=10;
 function recipe(s,p){const Z=byId(MSIZE,p.size);return {v:dNeed(p.size),w:Math.round(workOf(s,Z)*MK),t:testWk(s,p)*EL}}
 function handRate(s){const L=asilItems(s);return Math.round(EL*asilSp(s,Math.max(1,L.length)))}
 function mkRate(s){return Math.round(totalTF(s)*s.share*MK)}
 Object.assign(G,{recipe,handRate,mkRate});
 
-/* model tarifi: veri depodan çekilir, model doğrudan eğitime girer. Bol veri kaliteyi artırır */
+/* ---------- veri seti: kaynağını seçtiğin bir iş ----------
+   el = 🗂️ başına ✋, max = kaynağın büyüklüğü, $ = 🗂️ başına para. Model bir veri setini tüketir. */
+G.DSRC={
+ wiki:{ic:'📖',n:'Vikipedi',el:1,max:60,usd:0,st:1},
+ forum:{ic:'💬',n:'Forumlar',el:1.25,max:1e9,usd:0,st:2,risk:1},
+ lic:{ic:'📚',n:'Lisanslı',el:.5,max:1e9,usd:50,st:3}
+};
 G.DNEED={m1:20,m2:60,m3:160,m4:400,m5:1000,m6:2500};
 function dNeed(sz){return DNEED[sz]||20}
-function canData(s,sz,bol){hInit(s);return s.vdepo>=dNeed(sz)*(bol?2:1)-1e-9}
+function dsCost(s,src,n){const D=DSRC[src];return {el:Math.round(n*D.el),usd:Math.round(n*D.usd*(s.flags&&s.flags.sgDone?3:1))}}
+function dsStart(s,src,n){
+ hInit(s);const D=DSRC[src];if(!D||s.vjob||n>D.max)return false;
+ const c=dsCost(s,src,n);if(s.cash<c.usd)return false;s.cash-=c.usd;
+ s.vjob={src,n,need:c.el,prog:0,w0:s.w};return true}
+function dsPause(s){if(s.vjob)s.vjob.off=!s.vjob.off}
+/* bu boyuta yeten en küçük veri seti, eşitse en kalitelisi */
+function dsFit(s,sz){hInit(s);const nd=dNeed(sz);let b=-1;s.vsets.forEach((x,i)=>{if(x.n<nd)return;const B=s.vsets[b];if(b<0||x.n<B.n||(x.n===B.n&&DSRC[x.src].st>DSRC[B.src].st))b=i});return b}
+function canData(s,sz){return dsFit(s,sz)>=0}
 const _startModel=startModel;
-G.startModel=startModel=function(s,sz,data,bol){
+G.startModel=startModel=function(s,sz,data,si){
  if(!G.HFT)return _startModel(s,sz,data);
- hInit(s);if(s.mp||!canData(s,sz,bol))return false;
- const ok=_startModel(s,sz,data);if(!ok)return false;
- const need=dNeed(sz)*(bol?2:1);s.vdepo-=need;s.mp.dep=need;s.mp.phase='egitim';s.mp.left=0;
- if(bol)s.flags.vBonus=(s.flags.vBonus||0)+.15;
+ hInit(s);if(s.mp)return false;if(si==null||si<0)si=dsFit(s,sz);
+ const V=s.vsets[si];if(!V||V.n<dNeed(sz))return false;
+ const ok=_startModel(s,sz,'wiki');if(!ok)return false;
+ s.vsets.splice(si,1);s.mp.data=V.src;s.mp.dep=V.n;s.mp.dsrc=V.src;s.mp.phase='egitim';s.mp.left=0;
+ if(DSRC[V.src].risk)s.flags.forum=1;
+ if(V.n>=2*dNeed(sz))s.flags.vBonus=(s.flags.vBonus||0)+.1;
  return true};
+Object.assign(G,{dsCost,dsStart,dsPause,dsFit});
 G.dNeed=dNeed;G.canData=canData;
 
 /* ---------- makineni kiraya ver: fiyat imzada sabitlenir, dünya değişir ---------- */

@@ -164,3 +164,33 @@ oyun yalnızca bir şey bitince ya da gelince durur.
 ### Sonuç
 
 _Oynadıktan sonra buraya yazılacak._
+
+## Deney 4b: veri seti bir iş
+
+Deney 4'teki sürekli dolan veri deposu ("Veri 8") kaldırıldı. Veri seti artık yan iş gibi bir iş.
+
+- **Bir iş:** Kaynak ve boyut seçersin. İşin ✋ puanı vardır, ellerin bu puanı eritir, bitince elinde bir veri seti kalır.
+- **Kaynaklar:**
+
+  | Kaynak | Kalite | ✋ (🗂️ başına) | Bedel |
+  |---|---|---|---|
+  | 📖 Vikipedi | ⭐ | 1 | En çok 🗂️ 60 |
+  | 💬 Forumlar | ⭐⭐ | 1,25 | ⚖️ dava riski |
+  | 📚 Lisanslı | ⭐⭐⭐ | 0,5 | 50 $/🗂️ (SohbetGPT gününden sonra ×3) |
+
+- **Boyut:** Model boyutuna bağlı: Minik 🗂️ 20, Küçük 🗂️ 60, Orta 🗂️ 160.
+- **Model:** Bir veri setini tüketir. Veri seti modelin iki katıysa model biraz daha akıllı olur.
+- **Ortak kapasite:** Veri seti, yan iş ve test aynı ellerin payını paylaşır. Veri seti ⏸ ile durdurulabilir.
+- **Başlangıç:** Hiç veri seti yok. İlk iş bir veri seti hazırlamak.
+
+### Simülasyon
+
+- Hemen 🗂️ 60 hazırlayıp Küçük modele gitmek: q ~17,6.
+- Aynı yol, lisanslı veriyle: q ~19,6, ama daha az kasa alınabiliyor.
+- Forum verisi Perde 1'de yavaş kalıyor: q ~7,8. Model çoğu tohumda SohbetGPT gününe yetişmiyor.
+- Önce Minik, sonra Küçük: q ~8,6. Makine boş kalmasın diye küçük model yapmak büyük modeli geciktiriyor.
+
+### Oynarken dikkat edilecekler
+
+- Kaynak seçerken düşündün mü, yoksa hep Vikipedi mi?
+- Makine eğitirken bir sonraki veri setini hazırlamak aklına geldi mi?
