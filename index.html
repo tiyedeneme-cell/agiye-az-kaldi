@@ -288,15 +288,12 @@ pre#endTxt{white-space:pre-wrap;text-align:left;background:var(--sf2);border-rad
  #app{max-width:1280px;box-shadow:none}
  #top,#kpis{padding-left:20px;padding-right:20px}
  #main{padding:4px 20px 20px}
- .mw{columns:2 400px;column-gap:16px}
- .mw>*{break-inside:avoid;-webkit-column-break-inside:avoid}
  .mw>.hero{margin-top:0}
  #endBtn{width:min(560px,calc(100% - 40px));margin:4px auto 10px;align-self:center}
  #nav{max-width:760px;width:100%;margin:0 auto;border-radius:22px 22px 0 0}
  .db{max-width:680px}
  #dlg .cst{aspect-ratio:2.3/1}
 }
-@media (min-width:1200px){.mw{columns:3 360px}}
 /* alçak yatay ekranlarda alt kısmı sıkıştır */
 @media (min-width:860px) and (max-height:760px){
  #endBtn{min-height:50px}#nav button{min-height:52px}
@@ -417,6 +414,19 @@ button.msum{cursor:pointer}
 .rph{display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;border:0;background:var(--sf2);border-radius:12px;padding:8px 12px;margin:5px 0;font:inherit;color:inherit;cursor:pointer;min-height:44px}
 .hatb{display:flex;gap:10px;align-items:center;margin-bottom:8px}.hatb b{font-family:Unbounded;font-size:22px;color:var(--rd)}.hatb span{font-size:12.5px;color:var(--mut);line-height:1.35}
 .card.hate{border-color:color-mix(in srgb,var(--rd) 40%,var(--ln))}
+/* v0.9.1: yatay tablet ve bilgisayar: 3 sabit sütun. Sütun genişliği sabit, her sütun kendi içinde kayar, kartlar sütun değiştirmez. */
+@media (min-width:900px){
+ #main{overflow:hidden;display:flex;flex-direction:column;padding:4px 14px 0}
+ .mw.cols{flex:1 1 auto;min-height:0;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:14px;max-width:none;width:100%;margin:0}
+ .mw.cols>.col{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:2px 4px 24px;scrollbar-width:thin}
+ .mw.cols>.col>*{max-width:100%;box-sizing:border-box}
+ .mw.cols>.col>.hero:first-child,.mw.cols>.col>.card:first-child,.mw.cols>.col>.adv:first-child{margin-top:4px}
+ .mw.cols .fos{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
+ /* üst ve alt şeritlerin yüksekliği içerikten bağımsız: sütunlar yukarı aşağı oynamaz */
+ #top,#kpis,#endBtn,#nav{flex:none}
+ #kpis .pill{white-space:nowrap;overflow:hidden;min-width:0}#kpis .pill span,#kpis .pill b{overflow:hidden;text-overflow:ellipsis}
+ #endBtn{height:56px;min-height:56px}#endBtn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
 </style>
 </head>
 <body>
