@@ -247,3 +247,26 @@ Olaylarda "iş biraz ilerledi / model biraz geride" gibi formülsüz sonuçlar v
   | Kaan'ın makalesi | Oku | "modelin biraz daha akıllı olacak" | ⚡ −6 · 🧠 +2 puan |
   | Eğitim çöktü | Sabah bakarım | "eğitim geriledi" | ⚙️ −(yapılanın ¼'ü) |
   | Eğitim çöktü | Kalk, düzelt | yorgunsan ⚡ −25 | ⚡ −12 |
+
+## Deney 6: 💡 Fikir, üretilen kaynak
+
+Soru: "işleri ilerletmeyi sağlayan bir mekanik yok". Eksik olan, çalıştıkça biriken ve modelin kalitesini belirleyen bir kaynaktı. Modelin puanına gizli bir araştırma puanı ve zar karar veriyordu.
+
+- **Kural:** Modelin üstünde çalıştığın her ⚡, modele 💡 +1 olarak birikir. Puanı 💡 belirler.
+- **Formül (zar yok):** puan = tavan × (0,25 + 0,1 × (⭐ − 1) + 0,5 × 💡/hedef). 💡 hedefi veri setinin yarısı: Minik 10, Küçük 30, Orta 80. Vikipedi verisiyle 💡 dolu Küçük model 27/36. Daha iyi veri (⭐⭐, ⭐⭐⭐) tavana yaklaştırır.
+- **Model kartı:** `⚙️ 40/110` (makine), `💡 12/30` (sen), `🧠 17/36` (bugün yayınlasan alacağın puan).
+- **Test aşaması kalktı.** Eğitim bitince model hazır. "🚀 Yayınla" senin kararın: hemen ya da biraz daha 💡 biriktirip. Yayın ekranında hata oranı yok, yalnızca `🧠 27/36 · 💡 30/30`.
+- **Kaan'ın makalesi:** ⚡ −6 · 💡 +10. **Bir gece daha:** `⚡ −12 · 💡 +12` (başka iş varsa eşit bölünür).
+- Modelin 💡 işi ⏸ ile durdurulabilir (ör. önce yan işi bitirmek için).
+
+### Simülasyon (12 tohum, SohbetGPT günü, q)
+
+| Strateji | Deney 5b | Deney 6 |
+|---|---|---|
+| Vikipedi, iş yok (Minik) | 12,4 | 15,0 |
+| Vikipedi + eğitimde iş | 11,0 | 13,7 |
+| Hala + 2 kasa → Küçük | 15,8 | 19,8 |
+| Beklerken 1 ay kira | 17,6 | 26,5 |
+| Küçük, hemen yayınla | – | 19,0 |
+
+Bütün parayı kasaya yatıran yol 12 oyunun 3'ünde iflas ediyor (Deney 5b'de 2). Enerji veriye ve 💡'ye gidince yan işe az kalıyor. Kira yolu iflassız.

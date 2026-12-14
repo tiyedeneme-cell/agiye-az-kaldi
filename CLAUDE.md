@@ -13,6 +13,7 @@ Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` k�
 - **Her iş bir iştir:** veri seti, yan iş, test, ürün, güncelleme. Her işin bir ⚡ (senin emeğin) ya da ⚙️ (makine) puanı vardır ve puan çalıştıkça erir.
 - **Emek enerjidir (Deney 5):** ayrı bir ✋ birimi yok. Sen haftada en çok ⚡ 10 harcarsın, harcanan ⚡ çubuktan düşer; boş ya da dinlenme haftası ⚡ +20. İş seçerken "yetiyor mu" görünür: `⚡ 80 → ⚡ 20`.
 - **Emek denklemi:** 1 ⚡ = 1 iş puanı. İnsan işleri tek bir ⚡ havuzundan beslenir, makine işleri ⚙️ havuzundan. Olaylar da bu denkleme uyar: fazla mesainin ⚡'si havuza girer ve haftalık pay gibi bütün ⚡ işlerine eşit bölünür (`⚡ −12 · 🧪 +4 · 🗂️ +4 · 💼 +4`). Bir işi besleyen havuzu belli olmayan iş eklenmez. "İş biraz ilerledi", "model biraz geride" gibi formülsüz sonuç yasak; her sonuç bir birimle ve sayıyla yazılır.
+- **Model puanı 💡'den çıkar (Deney 6):** modelin üstünde çalıştığın her ⚡ modele 💡 +1 olur. Puan = tavan × (0,25 + 0,1 × (⭐ − 1) + 0,5 × 💡/hedef), zar yok. Test aşaması yok; eğitim bitince yayın oyuncunun kararı.
 - **Ortak kapasite:** sen haftada ⚡ 10, makine TF başına ⚙️ 10. Aynı anda yapılan işler payı bölüşür. Yavaşlama paydan görünür; işe özel gecikme etiketi yok ("🧠 +2 hf" yasak).
 - Dört çubuk: ⚡ Enerji, 🏠 Aile, 🗣️ İtibar, 🔥 İnanç. Para bir çubuk değildir. Çubuk bitince oyun bitmez, bedeli olan bir kriz gelir.
 - Perde oyuncuya görünmez; oyuncu yalnızca kırılım anlarını hisseder.

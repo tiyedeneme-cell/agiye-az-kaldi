@@ -42,7 +42,9 @@ G.laneOf=laneOf;G.gigDef=gigDef;
 function resting(s){return s.restW!=null&&s.w<s.restW}
 function asilItems(s){
  const L=[],m=s.mp,p=s.pp;
- if(m&&(m.phase==='veri'||m.phase==='test'))L.push({k:'m',ic:m.phase==='veri'?'🧹':'🧪',n:m.phase==='veri'?'Veri hazırlığı':'Model testi'});
+ if(!G.HFT&&m&&(m.phase==='veri'||m.phase==='test'))L.push({k:'m',ic:m.phase==='veri'?'🧹':'🧪',n:m.phase==='veri'?'Veri hazırlığı':'Model testi'});
+ /* Deney 6: modelin üstünde çalışırsın, her ⚡ modele 💡 olur. 💡 dolunca iş biter */
+ if(G.HFT&&m&&(m.phase==='egitim'||m.phase==='cila')&&!m.off&&(m.fk||0)<fNeed(m)&&!resting(s))L.push({k:'m',ic:'💡',n:'Model'});
  if(p&&(p.phase==='gelistir'||p.phase==='test'))L.push({k:'p',ic:'📦',n:'Ürün'});
  if(s.gig&&!s.gig.staff)L.push({k:'g',ic:'💼',n:gigDef(s.gig.id).n});
  /* veri seti hazırlamak da bir iştir: ⚡ puanı var, enerjin eritir */
@@ -71,7 +73,8 @@ Object.assign(G,{resting,dinlen,asilItems,hMul,enRate,asilSp,curSp,fProj,trainEf
 function plan(s,H,extra){
  H=H||8;const T=60;
  const mp=s.mp,m=mp?{ph:mp.phase,vp:mp.vp||0,work:mp.work,tw:mp.tw||0,Z:byId(MSIZE,mp.size)}:null;
- const tf=Math.max(.01,totalTF(s)*s.share),W=m?workOf(s,m.Z):0,TW=mp?testWk(s,mp):0;
+ const tf=Math.max(.01,totalTF(s)*s.share),W=m?workOf(s,m.Z):0,TW=mp&&!G.HFT?testWk(s,mp):0;
+ if(m){m.fk=mp.fk||0;m.F=fNeed(mp);m.off=!!mp.off}
  let pw=s.pp&&(s.pp.phase==='gelistir'||s.pp.phase==='test')?Math.max(1,weeksLeft(s,s.pp)):0;
  const mk=(g,id)=>{const D=gigDef(id);return {id,n:D.n,left:D.wk-((g&&g.prog)||0)}};
  let ga=s.gig&&!s.gig.staff?mk(s.gig,s.gig.id):null,gk=s.kgig?mk(s.kgig,s.kgig.id):null;
@@ -80,7 +83,7 @@ function plan(s,H,extra){
  let vj=s.vjob&&!s.vjob.off?{left:(s.vjob.need-s.vjob.prog)/EL}:null,vDone=null;
  const wk=[];let mReady=m&&m.ph==='hazir'?0:null,gaDone=null,gkDone=null,egW=m&&m.ph==='egitim'?0:null,cf=0;
  for(let t=0;t<T;t++){
-  const A=[];if(m&&m.ph==='veri')A.push('veri');if(m&&m.ph==='test')A.push('test');if(pw>0)A.push('urun');if(ga&&ga.left>1e-9)A.push('gig');if(vj&&vj.left>1e-9&&t>=rest)A.push('veri');
+  const A=[];if(m&&m.ph==='veri')A.push('veri');if(m&&m.ph==='test')A.push('test');if(G.HFT&&m&&(m.ph==='egitim'||m.ph==='cila')&&!m.off&&m.fk<m.F&&t>=rest)A.push('fikir');if(pw>0)A.push('urun');if(ga&&ga.left>1e-9)A.push('gig');if(vj&&vj.left>1e-9&&t>=rest)A.push('veri');
   const M=!!(m&&m.ph==='egitim'),K=!!(gk&&gk.left>1e-9);
   if(t<H)wk.push({A,M,K});
   if(A.length>=2)cf++;
@@ -88,8 +91,9 @@ function plan(s,H,extra){
   const r=t<rest?0:Math.min(EN_MAX*mul,en),sp=A.length?(A.length<=1?1:1/A.length)*r/EN_MAX:0;
   if(t<rest||!A.length)en=Math.min(100,en+EN_REG);else{en-=r;if(en<=.5){if(enOut==null)enOut=t+1;rest=t+3;en=5}}
   if(m){
+   if(A.includes('fikir'))m.fk=Math.min(m.F,m.fk+sp*EL);
    if(m.ph==='veri'){m.vp+=sp;if(m.vp>=m.Z.dw-1e-9){m.ph='egitim';if(egW==null)egW=t+1}}
-   else if(m.ph==='egitim'){m.work+=tf;if(m.work>=W){m.ph='test';m.tw=0}}
+   else if(m.ph==='egitim'){m.work+=tf;if(m.work>=W){if(G.HFT){m.ph='cila';mReady=t+1}else{m.ph='test';m.tw=0}}}
    else if(m.ph==='test'){m.tw+=sp;if(m.tw>=TW-1e-9){m.ph='hazir';mReady=t+1}}
   }
   if(pw>0&&sp>0)pw-=sp;
@@ -156,13 +160,14 @@ G.A1NEWS=[
 function qEv(s,R,id){if(!s.evQ.includes(id)&&!R.ev.includes(id))R.ev.push(id)}
 function hWeek(s,R){
  hInit(s);s.mD={};
- const rest=resting(s),n=asilItems(s).length;
+ const rest=resting(s),IT=asilItems(s),n=IT.length;
  s.wkSp=asilSp(s,n);
  if(!rest){
   if(n===0){s.busyW=0;mAdd(s,'en',EN_REG);mAdd(s,'aile',4)}
   else{s.busyW=(s.busyW||0)+1;mAdd(s,'en',-EL*s.wkSp*n);mAdd(s,'aile',(n>=2?-2:0)+(s.busyW>8?-1.5:0))}
  }else{s.busyW=0;mAdd(s,'en',EN_REG)}
- if(asilItems(s).some(x=>x.k==='v')){const j=s.vjob;j.prog+=EL*s.wkSp;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2)}}
+ if(IT.some(x=>x.k==='m')){const m=s.mp;m.fk=Math.min(fNeed(m),(m.fk||0)+EL*s.wkSp)}
+ if(IT.some(x=>x.k==='v')){const j=s.vjob;j.prog+=EL*s.wkSp;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2)}}
  if(s.kira&&s.w>=s.kira.until){R.notes.push('⚙️ Kira sözleşmen bitti. Makinen yine senin.');s.kira=null}
  mAdd(s,'inc',-1-(runway(s)<2&&s.cash<4000?2:0));
  /* itibar zamanla bilinirliğe dönüşür: iyi konuşulan şirketi daha çok kişi duyar */
@@ -183,6 +188,7 @@ const _weekTick=weekTick;
 G.weekTick=weekTick=function(s){
  const R=_weekTick(s);delete s.wkSp;
  if(!G.HFT||s.ended)return R;
+ if(s.mp&&s.mp.phase==='test'){s.mp.phase='cila';s.mp.tw=0;R.notes.push('🧠 Eğitim bitti. İstediğin zaman yayınla.');R.stop.push('cila')}
  if(R.stop.includes('tesvik'))mAdd(s,'inc',10);
  const gap=s.w-(s.flags.dlW==null?-9:s.flags.dlW);
  if(s.office===0&&!s.flags.sgDone&&gap>=2&&(R.stop.length||gap>=5)&&!s.evQ.includes('sohbetgun')){
@@ -200,7 +206,20 @@ function relMet(s,rep){
  mAdd(s,'itb',d.itb);mAdd(s,'inc',d.inc);rep.met=d;
 }
 const _modelPuan=modelPuan;
-G.modelPuan=modelPuan=function(s,p){let q=_modelPuan(s,p);if(G.HFT&&p.bq){const Z=byId(MSIZE,p.size);q=Math.min(Z.cap,q+p.bq)}if(G.HFT&&s.flags.vBonus){const Z=byId(MSIZE,p.size);q=Math.round(clamp(q+Z.cap*s.flags.vBonus,3,Z.cap));s.flags.vBonus=0}return q};
+/* Deney 6: modelin puanı 💡'den çıkar. Tek formül, zar yok:
+   puan = tavan × (0,25 + 0,1 × (⭐ − 1) + 0,5 × 💡/💡hedef)   (💡 hedefi geçemez, puan tavanı geçemez) */
+/* 💡 hedefi veri setinin yarısı: Minik 10, Küçük 30, Orta 80 */
+function fNeed(m){return Math.round(dNeed(m.size)/2)}
+function qPred(s,p,fk){
+ const Z=byId(MSIZE,p.size),D=DSRC[p.dsrc]||DSRC.wiki,F=fNeed(p);
+ const f=Math.min(1,(fk==null?p.fk||0:fk)/F);
+ return Math.round(clamp(Z.cap*(.25+.1*(D.st-1)+.5*f+(s.flags.vBonus||0))+(p.bq||0),3,Z.cap));
+}
+G.fNeed=fNeed;G.qPred=qPred;
+if(typeof PHN!=='undefined')PHN.cila='Yayına hazır';
+G.modelPuan=modelPuan=function(s,p){
+ if(G.HFT&&p.kind==='model'){const q=qPred(s,p);s.flags.vBonus=0;return q}
+ return _modelPuan(s,p)};
 
 /* ikilemlerin sonucu: ne olduğunu açıkça yaz */
 function eff(s,o){
@@ -214,8 +233,8 @@ function eff(s,o){
    const P=J.map((j,i)=>Math.floor(r/J.length)+(i<r%J.length?1:0));
    J.forEach((j,i)=>{if(P[i])addWork(s,j,P[i])});
    out.push(`⚡ −${r}`+J.map((j,i)=>P[i]?` · ${j.ic} +${P[i]}`:'').join(''))}
-  else if(k==='puan'){/* modelin puanı doğrudan artar: tavanı geçemez */
-   if(s.mp){s.mp.bq=(s.mp.bq||0)+v;out.push(`🧠 +${v}`)}}
+  else if(k==='fikir'){/* hediye 💡: ⚡ harcamadan modele eklenir */
+   const m=s.mp;if(m&&(m.phase==='egitim'||m.phase==='cila')){const a=m.fk||0;m.fk=Math.min(fNeed(m),a+v);const r=Math.round(m.fk-a);if(r)out.push(`💡 +${r}`)}}
  }
  return out.length?' → '+out.join(' · '):'';
 }
@@ -224,7 +243,7 @@ G.eff=eff;
 function mesaiJobs(s){
  const L=[];
  for(const x of asilItems(s)){
-  if(x.k==='m'&&s.mp.phase==='test')L.push({k:'t',ic:'🧪'});
+  if(x.k==='m')L.push({k:'m',ic:'💡'});
   else if(x.k==='v')L.push({k:'v',ic:'🗂️'});
   else if(x.k==='g')L.push({k:'g',ic:'💼'});
  }
@@ -232,7 +251,7 @@ function mesaiJobs(s){
 }
 function mesaiJob(s){return mesaiJobs(s)[0]||null}
 function addWork(s,j,pts){
- if(j.k==='t'){const m=s.mp;m.tw=Math.min(testWk(s,m)-1e-3,(m.tw||0)+pts/EL)}
+ if(j.k==='m'){const m=s.mp;m.fk=Math.min(fNeed(m),(m.fk||0)+pts)}
  else if(j.k==='v'){const v=s.vjob;v.prog=Math.min(v.need,v.prog+pts)}
  else if(j.k==='g'){const g=s.gig,D=gigDef(g.id);g.prog=Math.min(D.wk-1e-3,(g.prog||0)+pts/EL)}
 }
@@ -403,7 +422,7 @@ Object.assign(EV,{
 Object.assign(EV,{
  d_kahvalti:{t:'Pazar sabahı',scene:'garage',who:'anne',cond:s=>!!mesaiJob(s)&&s.w>=2,lines:s=>[
   ['anne','Kahvaltı dokuzda. Börek var. Baban da soruyor, ben sormuyorum.'],
-  ['nar',{t:'Testte üç hata kaldı. Biri seni bekliyor gibi.',v:'Veri temizliği yarıda. Bir saat daha otursan bu bölüm biter.',g:'Müşterinin işi yarıda. Pazartesi teslim.'}[mesaiJob(s).k]]],
+  ['nar',{m:'Modelde bir fikir yarım kaldı. Bir saat daha otursan oturacak.',v:'Veri temizliği yarıda. Bir saat daha otursan bu bölüm biter.',g:'Müşterinin işi yarıda. Pazartesi teslim.'}[mesaiJob(s).k]]],
   txt:'Ne yapacaksın?',
   ch:[{t:'Kahvaltıya git',d:dots('aile+','en','model'),fx:s=>'Börek iyiydi. Baban modelini sordu ve ilk kez sonuna kadar dinledi.'+eff(s,{aile:12,en:4})},
       {t:'Garajda kal',d:dots('model','aile+'),lock:noJob,fx:s=>'Annen börek fotoğrafı attı. Altına "afiyet olsun bize" yazdı.'+eff(s,{mesai:8,aile:-10})}]},
@@ -434,10 +453,10 @@ Object.assign(EV,{
   txt:'Ne diyeceksin?',
   ch:[{t:'Kabul et',d:'⚡ 60  ·  '+dots('kasa+','aile','inc'),lock:s=>s.gig?'Elin dolu.':s.kBan>s.w?'Babana söz verdin.':null,fx:s=>{startGig(s,'sube');return 'Şubede herkes sana "bizim yapay zekâcı" diyor. Kredi dosyalarına bakarken model düşünüyorsun.'+eff(s,{aile:8,inc:-6})}},
       {t:'Teşekkür et, geri çevir',d:dots('inc','aile'),fx:s=>'Enişte "kapı açık" dedi. Annen de sonra "kapı açıkmış" dedi. İki kez.'+eff(s,{inc:6,aile:-5})}]},
- d_kaan:{t:'Kaan Hoca\'nın makalesi',scene:'garage',who:'kaan',cond:s=>s.w>=4&&!!s.mp&&s.mp.phase!=='hazir',lines:s=>[
+ d_kaan:{t:'Kaan Hoca\'nın makalesi',scene:'garage',who:'kaan',cond:s=>s.w>=4&&!!s.mp&&(s.mp.phase==='egitim'||s.mp.phase==='cila')&&(s.mp.fk||0)<fNeed(s.mp),lines:s=>[
   ['kaan','Bu akşam sana bir makale göndereceğim. Kırk sayfa. Okursan modelin neden aptal olduğunu anlarsın. Okumazsan da anlarsın, ama daha geç.']],
   txt:'Okuyacak mısın?',
-  ch:[{t:'Oku',d:dots('model','en'),fx:s=>'Sabaha karşı bitirdin. Modelin neden aptal olduğunu anladın. Biraz da kendinin.'+eff(s,{puan:2,en:-6})},
+  ch:[{t:'Oku',d:dots('model','en'),fx:s=>'Sabaha karşı bitirdin. Modelin neden aptal olduğunu anladın. Biraz da kendinin.'+eff(s,{fikir:10,en:-6})},
       {t:'Yorgunum hocam',d:dots('inc','en'),fx:s=>'Kaan Hoca "anladım" yazdı. Sonra "yine de oku" yazdı.'+eff(s,{inc:-3,en:5})}]},
  d_mehmet:{t:'Mehmet abi geri döndü',scene:'garage',cond:s=>s.flags.webDone!=null&&s.w-s.flags.webDone>=2,lines:s=>[
   ['nar','Kuaför Mehmet arıyor: "Siteye bir düğme koyalım. Müşteri basınca saçı yapay zekâyla boyansın. Ufak iş."']],
@@ -478,7 +497,7 @@ if(G.HFT){
    ⚙️ işlem: makine her TF için haftada 10 ⚙️ üretir. İşlem depolanmaz: eğitim yoksa buharlaşır.
    Her iş bir tariftir: veri seti ⚡, model 🗂️ + ⚙️ eğitim + ⚡ test, yan iş ⚡. */
 G.EL=10;G.MK=10;
-function recipe(s,p){const Z=byId(MSIZE,p.size);return {v:dNeed(p.size),w:Math.round(workOf(s,Z)*MK),t:testWk(s,p)*EL}}
+function recipe(s,p){const Z=byId(MSIZE,p.size);return {v:dNeed(p.size),w:Math.round(workOf(s,Z)*MK),f:fNeed(p),t:G.HFT?0:testWk(s,p)*EL}}
 function handRate(s){const L=asilItems(s);return Math.round(EL*asilSp(s,Math.max(1,L.length)))}
 function mkRate(s){return Math.round(totalTF(s)*s.share*MK)}
 Object.assign(G,{recipe,handRate,mkRate});
@@ -501,6 +520,10 @@ function dsStart(s,src,n){
 function dsOpen(s,src){const D=DSRC[src];return !D.itb||(s.m4&&s.m4.itb>=D.itb)}
 /* veri seti ancak eğitebileceğin modeller için hazırlanır: bugünkü güç + yoldaki kartlar */
 function dsSizes(s){const f=totalTF(s)+(s.deliv||[]).reduce((a,d)=>a+byId(HW,d.id).tf*d.n,0),L=MSIZE.filter(z=>z.minTF<=f);return L.length?L:[MSIZE[0]]}
+/* model işini durdur ya da sürdür; eğitim bitince yayın senin kararın */
+function mPause(s){if(s.mp)s.mp.off=!s.mp.off}
+function mRelease(s){const m=s.mp;if(!m||m.phase!=='cila')return false;m.phase='hazir';return true}
+G.mPause=mPause;G.mRelease=mRelease;
 function dsPause(s){if(s.vjob)s.vjob.off=!s.vjob.off}
 /* bu boyuta yeten en küçük veri seti, eşitse en kalitelisi */
 function dsFit(s,sz){hInit(s);const nd=dNeed(sz);let b=-1;s.vsets.forEach((x,i)=>{if(x.n<nd)return;const B=s.vsets[b];if(b<0||x.n<B.n||(x.n===B.n&&DSRC[x.src].st>DSRC[B.src].st))b=i});return b}

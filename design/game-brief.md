@@ -79,7 +79,7 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. İki iş birden yapınca ⚡ 
 - [x] Dört çubuk ⚡ Enerji, 🏠 Aile, 🗣️ İtibar, 🔥 İnanç; sıfırda kriz (`js/hafta.js:12`, `js/hafta.js:150`)
 - [x] Ortak birim: sen haftada en çok ⚡ 10 harcarsın (çubuktan düşer, boş hafta +20), makine TF başına ⚙️ 10; işler payı bölüşür. 😴 Dinlen düğmesi; ⚡ biterse 2 hafta tükenme (`js/hafta.js:54`, `js/hafta_ui.js:19`)
 - [x] Veri seti işi: kaynak (📖 Vikipedi, 💬 Forumlar, 📚 Lisanslı 🔒 🗣️ 40) ve makinenin eğitebileceği boyut (`js/hafta.js:457`, `js/hafta_ui.js:81`)
-- [x] Model tarifi 🗂️ veri + ⚙️ eğitim + ⚡ test (`js/hafta.js:449`)
+- [x] Model tarifi 🗂️ veri + ⚙️ eğitim + 💡 fikir; puan 💡'den çıkar, yayın oyuncunun kararı (`js/hafta.js:449`)
 - [x] Yan işler ⚡ puanlı (`js/hafta.js:121`)
 - [x] Makineyi 1 ya da 6 aylığına kiraya verme, fiyat imzada sabit (`js/hafta.js:496`)
 - [x] Aile WhatsApp grubu ve SohbetGPT günü kırılımı (`js/hafta.js:217`, `js/hafta.js:339`)

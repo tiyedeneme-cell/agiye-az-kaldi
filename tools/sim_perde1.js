@@ -1,5 +1,5 @@
 // Kullanım: node tools/sim_perde1.js  (oyunun çekirdeğini tarayıcısız çalıştırır, botlarla Perde 1'i oynatır)
-// Deney 5: emek enerjidir (⚡, haftada en çok 10, boş hafta +20), eğitim makinede (⚙️). Botlar farklı stratejilerle oynar: SohbetGPT gününde elde ne var?
+// Deney 6: model puanı 💡'den çıkar. Deney 5: emek enerjidir (⚡, haftada en çok 10, boş hafta +20), eğitim makinede (⚙️). Botlar farklı stratejilerle oynar: SohbetGPT gününde elde ne var?
 const fs=require('fs'),vm=require('vm');const ROOT=require('path').join(__dirname,'..','js')+'/';
 function run(seed,strat){
  const ctx={console,Math:Object.create(Math)};ctx.globalThis=ctx;
@@ -23,6 +23,8 @@ function bot(){
  ev('intro');
  if(st.hala){s.hala=1;s.cash+=halaAmt(s)}
  const act=()=>{
+  /* Deney 6: eğitim bitince 💡 dolunca (ya da SohbetGPT günü yaklaşınca) yayınla */
+  if(s.mp&&s.mp.phase==='cila'&&(st.erken||(s.mp.fk||0)>=fNeed(s.mp)||s.w>=SG_W-1||s.mp.off))mRelease(s);
   let p;while((p=readyP(s))){const first=p.kind==='model'&&s.models.length===0;release(s,p,'frem');if(first)ev('flop')}
   if(!s.mp&&!(st.wait&&(s.deliv.length||(s.hw.rig||0)<st.gpu))){for(let i=MSIZE.length-1;i>=0;i--){const z=MSIZE[i];if(canModel(s,z)&&canData(s,z.id)&&(!st.hedef||z.id===st.hedef||!canModel(s,byId(MSIZE,st.hedef))||(st.minikOnce&&!s.models.length&&!canData(s,st.hedef)))){startModel(s,z.id,'wiki',-1);break}}}
   if(st.kira&&!s.kiraDone&&kiraTF(s)>0&&!s.deliv.length&&(s.hw.rig||0)>=st.gpu){if(kiraStart(s,st.kira))s.kiraDone=1}
@@ -35,8 +37,10 @@ function bot(){
   /* makul oyuncu: test sırasında ve yan işteyken veri setini durdurur, eller bölünmesin */
   /* Deney 5: enerji biterse tükenirsin. Makul oyuncu ⚡ 15'in altında dinlenir, ⚡ 60'a dolunca döner */
   if(!st.yorul){if(s.m4.en<15)s.dinB=1;else if(s.m4.en>=60)s.dinB=0}
+  /* para azken önce yan iş: yan iş sürerken modelin 💡 işi bekler */
+  if(s.mp&&!st.paralel)s.mp.off=!!(s.gig&&!s.gig.staff);
   if(s.dinB&&s.m4.en<15&&asilItems(s).length&&!resting(s))dinlen(s);
-  if(s.vjob)s.vjob.off=!!(s.dinB||(s.mp&&s.mp.phase==='test')||(s.gig&&st.a!=='hep')||(st.dinlen&&s.mp&&s.mp.phase==='egitim'&&s.m4.en<st.dinlen));
+  if(s.vjob)s.vjob.off=!!(s.dinB||(!st.paralel&&asilItems(s).some(x=>x.k==='m'))||(s.gig&&st.a!=='hep')||(st.dinlen&&s.mp&&s.mp.phase==='egitim'&&s.m4.en<st.dinlen));
   const offs=s.gigs.map(id=>byId(GIGS,id)).filter(g=>g&&!g.minStaff).sort((a,b)=>b.pay-a.pay);
   const train=s.mp&&s.mp.phase==='egitim';
   const trW=train?(workOf(s,byId(MSIZE,s.mp.size))-s.mp.work)/Math.max(.01,totalTF(s)*s.share):0;
@@ -64,6 +68,8 @@ const S={
  'Hala + 2 kasa, 6 ay kira':{gpu:2,gpuBuf:0,hala:1,a:'egitim',kira:6,dl:'rnd'},
  'Hala + 2 kasa, iş yok':{gpu:2,gpuBuf:0,hala:1,hedef:'m2',dl:'rnd'},
  'Hiç dinlenmeden, eğitimde iş':{gpu:0,a:'egitim',yorul:1,dl:'rnd'},
+ 'Hala + 2 kasa → Küçük, hemen yayınla':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',erken:1,dl:'rnd'},
+ 'Hala + 2 kasa → Küçük, veri paralel':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',paralel:1,dl:'rnd'},
  'Hep ilk seçenek':{gpu:1,gpuBuf:1500,a:'egitim',dl:'ilk'},
 };
 const SEEDS=[1,7,42,99,2024,5,13,77,3,11,21,31];
