@@ -81,9 +81,10 @@ let NDS=null;
 function dsModal(keep){
  const s=S;hInit(s);const nOk=MSIZE.filter(z=>canModel(s,z)).length,Zs=MSIZE.slice(0,Math.min(MSIZE.length,nOk+1));
  if(!NDS)NDS={src:'wiki',size:Zs[Math.max(0,nOk-1)].id};
+ if(!dsOpen(s,NDS.src))NDS.src='wiki';
  const D=DSRC[NDS.src],n=dNeed(NDS.size),c=dsCost(s,NDS.src,n),fit=n<=D.max,ok=fit&&s.cash>=c.usd;
  modal(`<h2>🗂️ Veri seti hazırla</h2>
- <div class="opts o3">${Object.keys(DSRC).map(k=>{const x=DSRC[k],cc=dsCost(s,k,n),no=n>x.max;return `<button class="opt ${NDS.src===k?'on':''}" data-a="dsSet" data-v="src|${k}"><b>${x.ic} ${x.n}</b><small>${stars(x.st)}</small>${no?`<small class="neg">🗂️ en çok ${x.max}</small>`:`<small><b>✋ ${cc.el}</b></small>${cc.usd?`<small>💸 ${money(cc.usd)}</small>`:''}${x.risk?'<small>⚖️ dava riski</small>':''}`}</button>`}).join('')}</div>
+ <div class="opts o3">${Object.keys(DSRC).map(k=>{const x=DSRC[k],cc=dsCost(s,k,n),no=n>x.max,lk=!dsOpen(s,k);return `<button class="opt ${NDS.src===k?'on':''}" data-a="dsSet" data-v="src|${k}"${lk?' disabled':''}><b>${x.ic} ${x.n}</b><small>${stars(x.st)}</small>${lk?`<small>🔒 🗣️ ${x.itb}</small>`:no?`<small class="neg">🗂️ en çok ${x.max}</small>`:`<small><b>✋ ${cc.el}</b></small>${cc.usd?`<small>💸 ${money(cc.usd)}</small>`:''}${x.risk?'<small>⚖️ dava riski</small>':''}`}</button>`}).join('')}</div>
  ${Zs.map((z,i)=>{const nn=dNeed(z.id);return `<button class="pick ${NDS.size===z.id?'on':''}" data-a="dsSet" data-v="size|${z.id}"><b>🗂️ ${nn}</b><small>${i>=nOk?'🔒 ':''}🧠 ${esc(z.n)} model için</small></button>`}).join('')}
  <div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('dsGo',null,'Başla','pri',!ok)}</div>`,'pm',keep);
 }

@@ -30,7 +30,7 @@ function bot(){
   if(!s.vjob){const cap=8*Math.max(st.gpu||0,s.hw.rig||0)+1,L=MSIZE.filter(z=>canModel(s,z)||z.minTF<=cap),N=MSIZE.filter(z=>canModel(s,z));let w=L[L.length-1];if(st.hedef&&dNeed(w.id)>dNeed(st.hedef))w=byId(MSIZE,st.hedef);
    /* makine boştaysa önce bugün eğitilebilecek boyut */
    const nw=N[N.length-1];if(!s.mp&&!canData(s,nw.id)&&!canData(s,w.id)&&st.minikOnce)w=nw;
-   if(!canData(s,w.id)){const n=dNeed(w.id),src=st.kaynak&&dNeed(w.id)<=DSRC[st.kaynak].max?st.kaynak:n<=60?'wiki':'forum';if(dsStart(s,src,n))log.ds.push(src[0]+n)}}
+   if(!canData(s,w.id)){const n=dNeed(w.id),src=st.kaynak&&dNeed(w.id)<=DSRC[st.kaynak].max&&dsOpen(s,st.kaynak)?st.kaynak:n<=60?'wiki':'forum';if(dsStart(s,src,n))log.ds.push(src[0]+n)}}
   /* makul oyuncu: test sırasında ve yan işteyken veri setini durdurur, eller bölünmesin */
   if(s.vjob)s.vjob.off=!!((s.mp&&s.mp.phase==='test')||(s.gig&&st.a!=='hep')||(st.dinlen&&s.mp&&s.mp.phase==='egitim'&&s.m4.en<st.dinlen));
   if(st.gpu&&!s.deliv.length&&(s.hw.rig||0)<st.gpu&&s.cash>=hwPrice(s,byId(HW,'rig'))+st.gpuBuf)buyHW(s,'rig',1);

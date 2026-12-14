@@ -452,19 +452,21 @@ function mkRate(s){return Math.round(totalTF(s)*s.share*MK)}
 Object.assign(G,{recipe,handRate,mkRate});
 
 /* ---------- veri seti: kaynağını seçtiğin bir iş ----------
-   el = 🗂️ başına ✋, max = kaynağın büyüklüğü, $ = 🗂️ başına para. Model bir veri setini tüketir. */
+   el = 🗂️ başına ✋, max = kaynağın büyüklüğü, $ = 🗂️ başına para, itb = satıcının seni ciddiye alması için gereken itibar.
+   Model bir veri setini tüketir. */
 G.DSRC={
  wiki:{ic:'📖',n:'Vikipedi',el:1,max:60,usd:0,st:1},
  forum:{ic:'💬',n:'Forumlar',el:1.25,max:1e9,usd:0,st:2,risk:1},
- lic:{ic:'📚',n:'Lisanslı',el:.5,max:1e9,usd:50,st:3}
+ lic:{ic:'📚',n:'Lisanslı',el:.5,max:1e9,usd:50,st:3,itb:40}
 };
 G.DNEED={m1:20,m2:60,m3:160,m4:400,m5:1000,m6:2500};
 function dNeed(sz){return DNEED[sz]||20}
 function dsCost(s,src,n){const D=DSRC[src];return {el:Math.round(n*D.el),usd:Math.round(n*D.usd*(s.flags&&s.flags.sgDone?3:1))}}
 function dsStart(s,src,n){
- hInit(s);const D=DSRC[src];if(!D||s.vjob||n>D.max)return false;
+ hInit(s);const D=DSRC[src];if(!D||s.vjob||n>D.max||!dsOpen(s,src))return false;
  const c=dsCost(s,src,n);if(s.cash<c.usd)return false;s.cash-=c.usd;
  s.vjob={src,n,need:c.el,prog:0,w0:s.w};return true}
+function dsOpen(s,src){const D=DSRC[src];return !D.itb||(s.m4&&s.m4.itb>=D.itb)}
 function dsPause(s){if(s.vjob)s.vjob.off=!s.vjob.off}
 /* bu boyuta yeten en küçük veri seti, eşitse en kalitelisi */
 function dsFit(s,sz){hInit(s);const nd=dNeed(sz);let b=-1;s.vsets.forEach((x,i)=>{if(x.n<nd)return;const B=s.vsets[b];if(b<0||x.n<B.n||(x.n===B.n&&DSRC[x.src].st>DSRC[B.src].st))b=i});return b}
@@ -479,7 +481,7 @@ G.startModel=startModel=function(s,sz,data,si){
  if(DSRC[V.src].risk)s.flags.forum=1;
  if(V.n>=2*dNeed(sz))s.flags.vBonus=(s.flags.vBonus||0)+.1;
  return true};
-Object.assign(G,{dsCost,dsStart,dsPause,dsFit});
+Object.assign(G,{dsCost,dsStart,dsPause,dsFit,dsOpen});
 G.dNeed=dNeed;G.canData=canData;
 
 /* ---------- makineni kiraya ver: fiyat imzada sabitlenir, dünya değişir ---------- */
