@@ -52,13 +52,28 @@ G.TEMPO={r:{n:'Rahat',h:32,aile:3},n:{n:'Normal',h:40,aile:-1},m:{n:'Mesai',h:50
 function tempo(s){if(!s.tempo)s.tempo=s.mesai?'m':'n';return TEMPO[s.tempo]||TEMPO.n}
 G.tempo=tempo;
 function resting(s){return false}
+/* Deney 8: işin kategorisi ve kurucunun ustalığı.
+   Saat tek; kategori işin üstünde: 🛠️ mühendislik, 🔬 araştırma, 📣 tanıtım.
+   Ustalık seviyesi saatin o kategoride kaç iş çıkardığını belirler: seviye × 0,2 + 0,6 (1: ×0,8 · 2: ×1 · 3: ×1,2 · 4: ×1,4).
+   O kategoride çalıştıkça büyür: bir sonraki seviye için 160 × seviye saat. */
+G.CAT={muh:{ic:'🛠️',n:'Mühendislik',c:'#3d6bff'},ars:{ic:'🔬',n:'Araştırma',c:'#d9468f'},tan:{ic:'📣',n:'Tanıtım',c:'#f08a24'}};
+G.GCAT={web:'muh',ders:'tan',etiket:'muh',cevir:'muh',sunum:'tan',bot:'muh',holding:'tan',evrak:'muh',demo:'tan',danis:'tan',sube:'muh'};
+function ust(s){if(!s.ust)s.ust={muh:{l:3,x:0},ars:{l:1,x:0},tan:{l:1,x:0}};return s.ust}
+function ustMul(s,c){const u=ust(s)[c];return u?.6+.2*u.l:1}
+function ustNeed(l){return 160*l}
+/* o kategoride çalışılan saat ustalığa yazılır; seviye atlarsa haber verir */
+function ustAdd(s,c,h,R){const u=ust(s)[c];if(!u||h<=0)return;u.x+=h;while(u.x>=ustNeed(u.l)){u.x-=ustNeed(u.l);u.l++;if(R)R.notes.push(`${CAT[c].ic} ${CAT[c].n} ustalığın ${u.l} oldu: saatin artık ×${(.6+.2*u.l).toFixed(1).replace('.',',')} iş çıkarıyor.`)}}
+function jobCat(s,k){if(k==='g'&&s.gig)return GCAT[s.gig.id]||'muh';return {v:'muh',m:'ars',p:'muh'}[k]||'muh'}
+/* bu hafta o işe giden iş: saat × ustalık */
+function isGucu(s,k){return Math.round(fSaat(s)*ustMul(s,jobCat(s,k)))}
+Object.assign(G,{ust,ustMul,ustNeed,ustAdd,jobCat,isGucu});
 /* açık işlerin; her biri saatle ölçülür. Sıra: yan iş (son tarihi var), veri seti, model araştırması */
 function openJobs(s){
  const L=[],m=s.mp,p=s.pp;
- if(s.gig&&!s.gig.staff){const D=gigDef(s.gig.id);L.push({k:'g',ic:'💼',n:D.n,il:(s.gig.prog||0)*SAAT,boy:D.wk*SAAT})}
- if(s.vjob)L.push({k:'v',ic:'🗂️',n:'Veri seti',il:s.vjob.prog,boy:s.vjob.need});
- if(m&&(m.phase==='egitim'||m.phase==='cila')&&(m.fk||0)<fNeed(m))L.push({k:'m',ic:'🔬',n:'Model araştırması',il:m.fk||0,boy:fNeed(m)});
- if(p&&(p.phase==='gelistir'||p.phase==='test'))L.push({k:'p',ic:'📦',n:'Ürün'});
+ if(s.gig&&!s.gig.staff){const D=gigDef(s.gig.id);L.push({k:'g',ic:'💼',n:D.n,il:(s.gig.prog||0)*SAAT,boy:D.wk*SAAT,cat:jobCat(s,'g')})}
+ if(s.vjob)L.push({k:'v',ic:'🗂️',n:'Veri seti',il:s.vjob.prog,boy:s.vjob.need,cat:'muh'});
+ if(m&&(m.phase==='egitim'||m.phase==='cila')&&(m.fk||0)<fNeed(m))L.push({k:'m',ic:'🔬',n:'Model araştırması',il:m.fk||0,boy:fNeed(m),cat:'ars'});
+ if(p&&(p.phase==='gelistir'||p.phase==='test'))L.push({k:'p',ic:'📦',n:'Ürün',cat:'muh'});
  return L;
 }
 /* şu an çalıştığın iş. Seçtiğin iş bittiyse sıradakine geçersin */
@@ -82,14 +97,14 @@ Object.assign(G,{resting,openJobs,curJob,setJob,asilItems,fSaat,hMul,asilSp,curS
 function plan(s,H,extra){
  const T=80,mp=s.mp,m=mp?{ph:mp.phase,work:mp.work,Z:byId(MSIZE,mp.size)}:null;
  const tf=Math.max(.01,totalTF(s)*s.share),W=m?workOf(s,m.Z):0;
- const J={};for(const j of openJobs(s))if(j.boy!=null)J[j.k]={left:j.boy-j.il};
- if(extra&&!J.g){const D=gigDef(extra);J.g={left:D.wk*SAAT}}
+ const J={};for(const j of openJobs(s))if(j.boy!=null)J[j.k]={left:j.boy-j.il,mul:ustMul(s,j.cat)};
+ if(extra&&!J.g){const D=gigDef(extra);J.g={left:D.wk*SAAT,mul:ustMul(s,GCAT[extra]||'muh')}}
  const ord=['g','v','m'];let cur=s.isim&&J[s.isim]?s.isim:null;const done={};
  let mReady=m&&(m.ph==='cila'||m.ph==='hazir')?0:null;
  for(let t=0;t<T;t++){
   const h=tempo(s).h+(t===0?(s.hh||0):0);
   if(!cur||J[cur].left<=1e-9)cur=ord.find(k=>J[k]&&J[k].left>1e-9)||null;
-  if(cur){J[cur].left-=Math.max(0,h);if(J[cur].left<=1e-9&&done[cur]==null)done[cur]=t+1}
+  if(cur){J[cur].left-=Math.max(0,h)*J[cur].mul;if(J[cur].left<=1e-9&&done[cur]==null)done[cur]=t+1}
   if(m&&m.ph==='egitim'){m.work+=tf;if(m.work>=W){m.ph='cila';mReady=t+1}}
  }
  return {mReady,gaDone:done.g!=null?done.g:null,vDone:done.v!=null?done.v:null,fDone:done.m!=null?done.m:null};
@@ -113,7 +128,7 @@ function gigDone(s,R,g,lane){
  aileOn(s,'gig',g.id);G.mWhy=w0;
 }
 function gigWeekH(s,R){
- if(s.gig&&!s.gig.staff){const g=s.gig,D=gigDef(g.id);if(s.wkJ==='g')g.prog=(g.prog||0)+(s.wkH||0)/SAAT;
+ if(s.gig&&!s.gig.staff){const g=s.gig,D=gigDef(g.id);if(s.wkJ==='g')g.prog=(g.prog||0)+(s.wkE||0)/SAAT;
   if(g.prog>=D.wk-1e-9){s.gig=null;gigDone(s,R,g,'a')}else{const P=plan(s,1);g.left=P.gaDone!=null?P.gaDone:99}}
  if(s.kgig){const g=s.kgig,D=gigDef(g.id);g.prog=(g.prog||0)+1;g.left=Math.max(0,D.wk-g.prog);if(g.prog>=D.wk){s.kgig=null;gigDone(s,R,g,'k')}}
 }
@@ -152,12 +167,13 @@ function qEv(s,R,id){if(!s.evQ.includes(id)&&!R.ev.includes(id))R.ev.push(id)}
 function hWeek(s,R){
  hInit(s);s.mD={};
  /* bu haftanın saatleri tek işe akar; olayların saati bu haftayla biter */
- const J=curJob(s),H=J?fSaat(s):0;
- s.wkJ=J?J.k:null;s.wkH=H;s.wkSp=H/SAAT;s.hh=0;
+ const J=curJob(s),H=J?fSaat(s):0,E=J?Math.round(H*ustMul(s,J.cat)):0;
+ s.wkJ=J?J.k:null;s.wkH=H;s.wkE=E;s.wkSp=H/SAAT;s.hh=0;
+ if(J)ustAdd(s,J.cat,H,R);
  /* ev tempona göre: rahat +3, normal −1, mesai −8 */
  mAdd(s,'aile',tempo(s).aile);
- if(J&&J.k==='m'){const m=s.mp;m.fk=Math.min(fNeed(m),(m.fk||0)+H);if(m.fk>=fNeed(m)-1e-6){R.notes.push('🔬 Model araştırması tamam: puan bu veriyle en yüksek yerde.');R.stop.push('gig')}}
- if(J&&J.k==='v'){const j=s.vjob;j.prog+=H;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2,'🗂️ Veri seti hazır')}}
+ if(J&&J.k==='m'){const m=s.mp;m.fk=Math.min(fNeed(m),(m.fk||0)+E);if(m.fk>=fNeed(m)-1e-6){R.notes.push('🔬 Model araştırması tamam: puan bu veriyle en yüksek yerde.');R.stop.push('gig')}}
+ if(J&&J.k==='v'){const j=s.vjob;j.prog+=E;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2,'🗂️ Veri seti hazır')}}
  if(s.kira&&s.w>=s.kira.until){R.notes.push('⚙️ Kira sözleşmen bitti. Makinen yine senin.');s.kira=null}
  mAdd(s,'inc',-1-(runway(s)<2&&s.cash<4000?2:0));
  /* itibar zamanla bilinirliğe dönüşür: iyi konuşulan şirketi daha çok kişi duyar */

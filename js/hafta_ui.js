@@ -17,11 +17,14 @@ function jFlow(s,key,val,kind){
  const p=LASTJ[key];LASTJ[key]=val;
  const pop=p!=null&&val>p+.5?`<i class="jpop">+${Math.round(val-p)}</i>`:'';
  const on=(curJob(s)||{}).k===kind;
- return on?`${pop}<span class="jfl">🕐 +${fSaat(s)}/hf</span>`:pop;
+ return on?`${pop}<span class="jfl" style="--cc:${CAT[jobCat(s,kind)].c}">+${isGucu(s,kind)}/hf</span>`:pop;
 }
+/* iş kartının kenar rengi: kategorisi */
+const catCls=(s,k)=>' cat-'+jobCat(s,k);
 function jWho(s,kind){
  const on=(curJob(s)||{}).k===kind;
- return `<div class="jwho">${on?`<span class="jme">👤 Sen <b>🕐 ${fSaat(s)}</b></span>`:`<span class="mut">Kimse çalışmıyor</span>${btn('isSec',kind,'👤 Sen çalış','sm')}`}</div>`;
+ const c=CAT[jobCat(s,kind)];
+ return `<div class="jwho">${on?`<span class="jme">👤 Sen <b style="color:${c.c}">${c.ic} +${isGucu(s,kind)}/hf</b></span>`:`<span class="mut">${c.ic} +${isGucu(s,kind)}/hf</span>${btn('isSec',kind,'👤 Sen çalış','sm')}`}</div>`;
 }
 G.jWho=jWho;
 G.jFlow=jFlow;
@@ -30,7 +33,7 @@ const _renderTop=renderTop;
 const _renderPlay=renderPlay;
 renderPlay=G.renderPlay=function(){_renderPlay();const s=S;if(!s||s.run)return;const sm=$('#endBtn small');if(sm){const J=curJob(s);sm.textContent=`${J?J.ic+' '+J.n:'Boştasın'} · ${weekStr(s.w)}`}};
 /* saat kutusu: para gibi bir kaynak, para kutusunun yanında. Dokununca saatin ne olduğu anlatılır */
-function saatBox(s){return `<button class="tc hb" id="saatBox" data-a="saatInfo" aria-label="Saat"><b>🕐 ${fSaat(s)}/hf</b><span>${tempo(s).n}</span></button>`}
+function saatBox(s){const J=curJob(s);return `<button class="tc hb" id="saatBox" data-a="saatInfo" aria-label="Saat" style="box-shadow:inset 0 -4px 0 ${J?CAT[J.cat].c:'var(--rd)'},var(--sh1)"><b>🕐 ${fSaat(s)}/hf</b><span>${tempo(s).n}</span></button>`}
 G.renderTop=renderTop=function(){_renderTop();const k=$('#kpis');if(k&&S){k.classList.add('m4k');k.innerHTML=metPills(S);if(MOPEN)mMenu()}
  const cb=$('#cashBox');if(cb&&S&&!$('#saatBox'))cb.insertAdjacentHTML('beforebegin',saatBox(S));
  /* para kutusu: kaç ay yeteceği değil, haftada ne kadar gittiği */
@@ -41,10 +44,12 @@ function nextSize(s){const L=MSIZE.filter(z=>canModel(s,z));return (L.length?L[L
 function ellerCard(s){
  hInit(s);const J=curJob(s),O=openJobs(s),m=s.mp,tr=m&&m.phase==='egitim';
  const er=(ic,n,v,right,cls)=>`<div class="er${cls?' '+cls:''}"><i>${ic}</i><b>${n}</b><span>${v}</span>${right||''}</div>`;
+ const U=ust(s);
  let h=`<div class="ecap"><b>Sen</b><span>🕐 ${fSaat(s)}/hf</span></div>`;
+ h+=`<div class="ustr">${Object.keys(CAT).map(c=>{const u=U[c],k=CAT[c];return `<div class="ust" style="--cc:${k.c}"><b>${k.ic} ${u.l}</b><i><i style="width:${(100*u.x/ustNeed(u.l)).toFixed(0)}%"></i></i></div>`}).join('')}</div>`;
  if(!J)h+=er('🙌','Boştasın','<span class="neg">saatlerin boşa gidiyor</span>','','bos');
- else h+=er(J.ic,esc(J.n),J.boy!=null?`🕐 ${num(Math.round(J.il))}/${num(J.boy)}`:'','','on');
- for(const x of O)if(!J||x.k!==J.k)h+=er(x.ic,esc(x.n),'<span class="mut">bekliyor</span>',btn('isSec',x.k,'Çalış','sm ghost'),'bos');
+ else h+=er(CAT[J.cat].ic,esc(J.n),`<span style="color:${CAT[J.cat].c}">+${isGucu(s,J.k)}/hf</span>`,'','on');
+ for(const x of O)if(!J||x.k!==J.k)h+=er(CAT[x.cat].ic,esc(x.n),`<span class="mut">+${isGucu(s,x.k)}/hf</span>`,btn('isSec',x.k,'Çalış','sm ghost'),'bos');
  h+=`<div class="tmp" role="group" aria-label="Tempo">${Object.keys(TEMPO).map(k=>{const x=TEMPO[k];return `<button class="${s.tempo===k?'on':''}" data-a="tempo" data-v="${k}" aria-pressed="${s.tempo===k}"><b>${x.n}</b><small>🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}</small></button>`}).join('')}</div>`;
  h+=`<div class="ecap"><b>Makinen</b><span>⚙️ ${num(Math.round(totalTF(s)*s.share*MK))}/hf</span></div>`;
  const mk=num(mkRate(s)),ko=kiraOn(s);
@@ -109,7 +114,7 @@ G.projCard=projCard=function(s,p){
  <div class="qbig"><b>${q}</b>${qMax>q?`<em>▸ ${qMax}</em>`:''}<small>/${P.cap}</small></div>
  <div class="qb">${seg(P.boy,'s1','📐')}${seg(P.veri,'s2','⭐')}${seg(P.ars,'s3','🔬')}${seg(P.arsMax-P.ars,'s4','')}</div>
  <div class="trk"><i>⚙️</i><div class="tb"><i style="width:${(100*Math.min(1,w/R.w)).toFixed(1)}%"></i></div><b>${cila?'✓':`${wl} hf`}</b><button class="rk${cila?' on':''}" data-a="mRel"${cila?'':' disabled'} aria-label="Yayınla">🚀</button></div>
- <div class="qw"><span>🔬 🕐 ${fk}/${P.F}</span>${full?'<b class="pos">✓</b>':on?`<b class="jme">👤 Sen 🕐 +${fSaat(s)}/hf</b>`:btn('isSec','m','👤 Sen çalış','sm')}</div>`,'hl'+(cila?' rdy':''));
+ <div class="qw"><span>🔬 ${fk}/${P.F}</span>${full?'<b class="pos">✓</b>':on?`<b class="jme">👤 Sen <span style="color:${CAT.ars.c}">🔬 +${isGucu(s,'m')}/hf</span></b>`:`<span class="mut">🔬 +${isGucu(s,'m')}/hf</span>${btn('isSec','m','👤 Sen çalış','sm')}`}</div>`,'hl cat-ars'+(cila?' rdy':''));
 };
 /* ---------- veri seti: kaynak + boyut = iş ---------- */
 const stars=n=>'⭐'.repeat(n);
@@ -117,7 +122,7 @@ const dsChip=(x,on,act,i)=>`<button class="dsc${on?' on':''}"${act?` data-a="${a
 function dsCard(s,ofis){
  hInit(s);const j=s.vjob;
  if(j){const D=DSRC[j.src],P=plan(s,1);
-  return card('🗂️ Veri seti',`<h3>${D.ic} ${D.n} · 🗂️ ${j.n}</h3>${bar(j.prog,j.need,'var(--co)','lg')}<p class="eta">🕐 ${Math.round(j.prog)}/${j.need} ${jFlow(s,'v',j.prog,'v')}${P.vDone!=null?` · ⏱️ ~${P.vDone} hafta`:''}</p>${jWho(s,'v')}`,'hl job','dsCard')}
+  return card('🗂️ Veri seti',`<h3>${D.ic} ${D.n} · 🗂️ ${j.n}</h3>${bar(j.prog,j.need,'var(--co)','lg')}<p class="eta">🛠️ ${Math.round(j.prog)}/${j.need} ${jFlow(s,'v',j.prog,'v')}${P.vDone!=null?` · ⏱️ ~${P.vDone} hafta`:''}</p>${jWho(s,'v')}`,'hl job cat-muh','dsCard')}
  if(ofis||!s.vsets.length)return '';
  return card('🗂️ Veri setlerin',`<div class="dsl">${s.vsets.map(x=>dsChip(x)).join('')}</div>`,'','dsCard');
 }
@@ -177,14 +182,14 @@ const _gigCard=gigCard;
 G.gigCard=gigCard=function(s){
  if(!s.gig||s.gig.staff)return s.gig?_gigCard(s):'';
  const g=s.gig,D=gigDef(g.id);
- return card('💼 Yan iş',`<h3>${esc(D.n)}</h3>${bar(g.prog||0,D.wk,'var(--co)','lg')}<p class="eta">🕐 ${Math.round((g.prog||0)*SAAT)}/${D.wk*SAAT} ${jFlow(s,'g'+g.id,(g.prog||0)*SAAT,'g')} · ⏱️ ~${g.left} hafta${D.pay?` · 💰 ${money(gigPay(s,D))}`:''}</p>${jWho(s,'g')}`,'hl job');
+ return card('💼 Yan iş',`<h3>${esc(D.n)}</h3>${bar(g.prog||0,D.wk,'var(--co)','lg')}<p class="eta">${CAT[jobCat(s,'g')].ic} ${Math.round((g.prog||0)*SAAT)}/${D.wk*SAAT} ${jFlow(s,'g'+g.id,(g.prog||0)*SAAT,'g')} · ⏱️ ~${g.left} hafta${D.pay?` · 💰 ${money(gigPay(s,D))}`:''}</p>${jWho(s,'g')}`,'hl job'+catCls(s,'g'));
 };
 function gigList(s){
  const busy=!!s.gig||s.kBan>s.w;
  const rows=s.gigs.map(id=>{const D=byId(GIGS,id);if(!D)return '';const rw=GRW[id]||{};
   const ex=(rw.itb?` · 🗣️ +${rw.itb}`:'')+(rw.inc?` · 🔥 +${rw.inc}`:'')+(rw.veri?' · ⭐':'');
   if(D.minStaff)return row(ICON('pitch'),esc(D.n),`💰 ${money(gigPay(s,D))} · 👤 ${D.wk} hf`,btn('gig',id,'Al','sm',!!s.gig));
-  return row(ICON('pitch'),esc(D.n),`💰 ${D.pay?money(gigPay(s,D)):'0'} · 🕐 ${D.wk*SAAT}${ex}`,btn('gig',id,'Al','sm',busy))}).join('');
+  const c=CAT[GCAT[id]||'muh'];return row(`<span class="big">${c.ic}</span>`,esc(D.n),`💰 ${D.pay?money(gigPay(s,D)):'0'} · ${c.ic} ${D.wk*SAAT}${ex}`,btn('gig',id,'Al','sm',busy))}).join('');
  return ellerCard(s)+card('💼 Yan işler',(rows||'<p class="mut">Ay sonunda yeni teklifler gelir.</p>'),'','gigCard');
 }
 G.gigList=gigList;
@@ -223,6 +228,9 @@ G.alerts=alerts=function(s){
 };
 
 /* ---------- Kaan Hoca'nın önerisi ---------- */
+/* Kaan'ın parmağı eski öneride kalmasın: durum değişince öneri de değişir, öneri kalmazsa parmak kalkar */
+pointAdvice=G.pointAdvice=function(soft){if(!S||CFG.kaanMute)return;const a=advice(S);if(a&&a.sel&&(!soft||S.tut)){point(a.tab,a.sel,a.t);if(GP)GP.adv=1}};
+{const _r=render;render=G.render=function(){_r();if(!S||!GP||!GP.adv)return;const a=advice(S);if(!a||!a.sel)unpoint();else if(a.t!==GP.t){point(a.tab,a.sel,a.t);if(GP)GP.adv=1}}}
 const _advice=advice;
 G.advice=advice=function(s){
  hInit(s);const a=_advice(s);
@@ -397,7 +405,9 @@ st.textContent=`
 
 .fsa{font-size:14px;margin:4px 0 6px;padding:6px 10px;background:var(--sf2);border-radius:10px}.fsa b{font-size:17px}
 .jwho{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed var(--ln);font-size:14px}.jme{font-weight:700}
-.jfl{display:inline-block;font-size:12px;font-weight:800;color:var(--pos);background:color-mix(in srgb,var(--gr) 14%,transparent);border-radius:8px;padding:0 6px;margin-left:4px}.jfl.off{color:var(--mut);background:var(--sf2)}
+.card.cat-muh{border-left:6px solid #3d6bff}.card.cat-ars{border-left:6px solid #d9468f}.card.cat-tan{border-left:6px solid #f08a24}
+.ustr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}.ust{background:var(--sf2);border-radius:10px;padding:5px 8px}.ust b{display:block;font-size:15px}.ust>i{display:block;height:4px;border-radius:2px;background:var(--ln);margin-top:3px;overflow:hidden}.ust>i>i{display:block;height:100%;background:var(--cc)}
+.jfl{display:inline-block;font-size:12px;font-weight:800;color:var(--cc,var(--pos));background:color-mix(in srgb,var(--cc,#16a34a) 14%,transparent);border-radius:8px;padding:0 6px;margin-left:4px}.jfl.off{color:var(--mut);background:var(--sf2)}
 .jpop{font-style:normal;font-weight:900;color:var(--pos);display:inline-block;margin-left:4px;animation:jpop 1.6s ease-out forwards}@keyframes jpop{0%{opacity:0;transform:translateY(6px) scale(.8)}20%{opacity:1;transform:scale(1.4)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 .enl{display:flex;align-items:baseline;gap:8px;justify-content:center;font-size:17px;margin:10px 0 2px}.enl .neg{color:var(--neg)}.enl .pos{color:var(--pos)}.enl .mid{color:#c98a00}.enl small{font-size:12.5px;color:var(--mut)}
 .er .b{flex:none}.er.yar b{color:var(--neg)}.er.bos b,.er.bos span{color:var(--mut)}.er.on span{color:var(--bl)}.er.kir span{color:var(--pos)}
