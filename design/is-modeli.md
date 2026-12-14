@@ -21,7 +21,7 @@ Durum: kararlar sohbette verildi, `deneme/is-modeli/` altındaki tahtada deneniy
 ## Saat ve çalışanlar
 
 - Enerji çubuğu yok. Kıt olan zamandır. Üç çubuk kalır: 🏠 ev, 🗣️ dünya, 🔥 sen. Para çubuk değildir.
-- Bir çalışanın üç özelliği var: dalı (🛠️ mühendislik, 🔬 araştırma), haftalık işi (tek sayı) ve maaşı. Kendi dalında tam, başka dalda yarı sayılır.
+- Bir çalışanın üç özelliği var: dalı (🛠️ mühendislik, 🔬 araştırma), haftalık işi (tek sayı) ve maaşı. Herkes yalnızca kendi dalındaki işe girer: araştırmacı modele, mühendis veri, ürün ve yan işe. Kurucu her işe girer. ("Başka dalda yarı sayılır" kuralı denendi, anlaşılmadığı için kalktı.)
 - Yetenek o sayının kendisidir ve o dalda çalıştıkça büyür (40 olur 42). Siparişte işi hızlandırır, projede kaliteyi artırır.
 - Ekranda yalnızca sonuç görünür: `Veri seti 240 · haftada 60 · 4 hafta`. Her seçim sonucunu aynı birimle önceden gösterir.
 

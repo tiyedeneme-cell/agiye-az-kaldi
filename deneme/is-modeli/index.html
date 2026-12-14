@@ -49,7 +49,6 @@ main{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 40px}
 .who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .av{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:20px;padding:2px 10px 2px 2px;font-size:14px}
 .av i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:13px}
-.av.yari{outline:2px dashed var(--neg);outline-offset:-2px}
 .c-muh{background:var(--muh)}.c-ars{background:var(--ars)}.c-hepsi{background:var(--kur)}
 .ch{display:inline-block;background:var(--soft);border-radius:10px;padding:2px 9px;font-size:14px;font-weight:500;margin:2px 4px 2px 0}
 .ch.pos{color:var(--pos)}.ch.neg{color:var(--neg)}
@@ -170,8 +169,8 @@ const aktifProje=S=>S.isler.find(j=>j.tip==='proje'&&acik(j));
 const fSaat=S=>Math.max(0,40+(S.mesai?10:0)+S.hh);
 const kurucu=S=>S.kisiler.find(p=>p.kurucu);
 const fJob=S=>{const f=kurucu(S),j=isBul(S,f.job);return acik(j)?j:null};
-/* dal uyuşmazsa yarı sayılır; yalnız-sen işlerini yalnız kurucu yapar */
-const carp=(p,j)=>j.dal==='kur'?(p.kurucu?1:0):(p.dal==='hepsi'||p.dal===j.dal)?1:.5;
+/* herkes yalnızca kendi dalındaki işe girer; kurucu her işe. Yalnız-sen işlerini yalnız kurucu yapar */
+const carp=(p,j)=>j.dal==='kur'?(p.kurucu?1:0):(p.dal==='hepsi'||p.dal===j.dal)?1:0;
 const uret=(S,p,j)=>{if(!acik(j))return 0;const c=carp(p,j);if(!c)return 0;
  if(p.kurucu)return j.dal==='kur'?fSaat(S):p.is*fSaat(S)/40*c;return p.is*c*S.takim};
 const haftalik=(S,j)=>S.kisiler.filter(p=>p.job===j.id).reduce((a,p)=>a+uret(S,p,j),0);
@@ -272,7 +271,7 @@ function yukle(sc){S=SC[sc]();GECMIS=[];kaydet();ciz()}
 
 /* ---------- çizim ---------- */
 const bar=(v,t,c,lg)=>`<div class="bar ${c||''} ${lg?'lg':''}"><i style="width:${clamp(100*v/(t||1),0,100).toFixed(1)}%"></i></div>`;
-const av=(p,j,big)=>`<span class="av ${j&&carp(p,j)===.5?'yari':''}"><i class="c-${p.dal} ${big?'big':''}">${p.ad[0]}</i>${p.ad}${j&&acik(j)?` <b>${Math.round(uret(S,p,j))}</b>`:''}</span>`;
+const av=(p,j,big)=>`<span class="av"><i class="c-${p.dal} ${big?'big':''}">${p.ad[0]}</i>${p.ad}${j&&acik(j)?` <b>${Math.round(uret(S,p,j))}</b>`:''}</span>`;
 function isKart(j){
  const h=haftalik(S,j),kim=S.kisiler.filter(p=>p.job===j.id);
  const son=j.son&&j.durum==='acik'?(()=>{const k=j.son-S.w,hf=h?Math.ceil((j.boy-j.il)/h):Infinity;return ` <span class="${hf>k?'warn':'tag'}">son: ${k} hf</span>`})():'';
@@ -292,19 +291,14 @@ function isKart(j){
  ${ACIK===j.id?`<div class="pick">${adaylarFor(j)}</div>`:''}</div>`;
 }
 let ACIK=null;
-/* bu işe eklenebilecek kişiler: kendi dalında tam, değilse yarı; başka işteyse oradan alınır */
+/* bu işe girebilecek kişiler (kendi dalı); başka işteyse oradan alınır */
 function adaylarFor(j){
- const L=S.kisiler.filter(p=>p.job!==j.id&&(j.dal!=='kur'||p.kurucu)&&(j.dal==='kur'||true));
+ const L=S.kisiler.filter(p=>p.job!==j.id&&carp(p,j)>0);
  if(!L.length)return '<p class="mut">Eklenecek kimse yok.</p>';
  return L.map(p=>{const c=carp(p,j),v=Math.round(p.kurucu?(j.dal==='kur'?fSaat(S):p.is*fSaat(S)/40*c):p.is*c*S.takim),o=isBul(S,p.job);
-  return `<button class="pk" data-ata="${p.id}|${j.id}">${av(p,null)}<span>+${v}/hf${c===.5?' · yarı':''}</span><small>${o&&acik(o)?`şu an: ${o.ad}`:'boşta'}</small></button>`}).join('');
+  return `<button class="pk" data-ata="${p.id}|${j.id}">${av(p,null)}<span>+${v}/hf</span><small>${o&&acik(o)?`şu an: ${o.ad}`:'boşta'}</small></button>`}).join('');
 }
 const chipsKisa=o=>Object.entries(o).map(([k,v])=>k==='gelir'?`📈 ${sg(v/1e3)} bin $/hf`:`${({itb:'🗣️',inc:'🔥',aile:'🏠'})[k]} ${sg(v)}`).join(' · ');
-function secenekler(p){
- const L=S.isler.filter(j=>(acik(j)||p.job===j.id)&&(j.dal!=='kur'||p.kurucu));
- return `<option value="">— boşta</option>`+L.map(j=>{const c=carp(p,j),v=Math.round(p.kurucu?(j.dal==='kur'?fSaat(S):p.is*fSaat(S)/40*c):p.is*c*S.takim);
-  return `<option value="${j.id}" ${p.job===j.id?'selected':''}>${DAL[j.dal]} ${j.ad} · +${v}${c===.5?' (yarı)':''}${acik(j)?'':' · bitti'}</option>`}).join('');
-}
 function ciz(){
  const f=kurucu(S);
  $('#alt').textContent=S.sc==='garaj'?`Hafta ${S.w} · garajda tek başınasın${S.w<=20?` · SohbetGPT günü: ${21-S.w} hf`:''}`:`Hafta ${S.w} · ${S.kisiler.length} kişi · şirketteki payın %${S.pay}`;
@@ -327,7 +321,7 @@ function ciz(){
  const digerleri=S.kisiler.filter(p=>!p.kurucu).map(p=>{const j=isBul(S,p.job);
   return `<div class="card"><div class="pp">${av(p,null,1)}<div><div class="nm">${DAL[p.dal]} ${p.dal==='muh'?'mühendis':'araştırmacı'} · ${p.is}/hf</div><div class="mut">💸 ${para(p.maas)}/hf</div></div>
   <div class="rw"><span class="mut">${j&&acik(j)?`${DAL[j.dal]} ${j.ad}`:''}</span><button data-cik="${p.id}">İşten çıkar</button></div></div>
-  ${j&&!acik(j)?'<div class="warn">İşi bitti, boşta duruyor</div>':!j||!acik(j)?'<div class="warn">Boşta</div>':carp(p,j)===.5?'<div class="warn">Kendi dalı değil: yarı sayılıyor</div>':''}</div>`}).join('');
+  ${j&&!acik(j)?'<div class="warn">İşi bitti, boşta duruyor</div>':!j||!acik(j)?'<div class="warn">Boşta</div>':''}</div>`}).join('');
  const ad=S.adaylar.map((a,i)=>`<div class="card"><div class="pp"><span class="av"><i class="c-${a.dal}">${a.ad[0]}</i>${a.ad}</span><div>${DAL[a.dal]} ${a.is}/hf · 💸 ${para(a.maas)}/hf</div></div><button data-al="${i}">İşe al</button></div>`).join('');
  $('#insanlar').innerHTML=senK+digerleri+(ad?`<h2>Adaylar</h2>${ad}`:'');
  $('#log').innerHTML=S.log.slice(0,14).map(l=>`<div><em>${l.w}. hf</em>${l.t}</div>`).join('');
