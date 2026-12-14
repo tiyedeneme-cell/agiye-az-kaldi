@@ -16,6 +16,7 @@ Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` k�
 - Yavaşlama işe giden saatten görünür; işe özel gecikme etiketi yok ("🧠 +2 hf" yasak).
 - Üç çubuk: 🏠 Aile, 🗣️ İtibar, 🔥 İnanç. Kurucunun enerjisi yok (kıt olan zaman); saatiyle evi arasındaki takas **tempo**dur: Rahat 🕐 32 · 🏠 +3, Normal 🕐 40 · 🏠 −1, Mesai 🕐 50 · 🏠 −8. **Çalışanların** enerjisi var: avatarın altında küçük çubuk, ⚡ 25'in altında verim %60, tatille dolar. Para bir çubuk değildir. Çubuk bitince oyun bitmez, bedeli olan bir kriz gelir.
 - **Üst şerit:** 🕐 saat ve 💰 para kaynaktır, çubuk değildir; para kutusunun yanında aynı biçimde durur (`🕐 40/hf` · `6 bin $ −300 $/hf`). Çubuklara dokununca yalnızca o çubuğu şu an neyin etkilediği açılır (her hafta olanlar, son değişenler). Birimler sembolle yazılır: `/hf`, "haftada" değil.
+- **Hedef ayakta kalıp büyümek.** Bir sonraki adımda ne olacağı gösterilmez: puan eşiği, açılacak kapı, rakip çizgisi yok; oyuncu oynarken keşfeder.
 - Perde oyuncuya görünmez; oyuncu yalnızca kırılım anlarını hisseder.
 - Olaylarda her seçenek sonucunu sembolle gösterir (`🕐 −4 · 🏠 +14`, şansa bağlıysa 🎲). Seçince çubuklar görünür biçimde oynar; karar verirken üst şerit açık kalır.
 - Bir şeyin ne zaman açıldığı mantıklı olmalı: oyunun başında garajdaki birinin yapamayacağı şey kilitlidir (ör. lisanslı veri 🔒 🗣️ 40).

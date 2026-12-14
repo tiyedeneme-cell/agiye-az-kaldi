@@ -44,6 +44,8 @@
 - "enerjiye gerek var mı?"
 - "bu her insanı ayrı işe atama olayı hiç güzel değil. bence işlere kişileri atamalıyız."
 - "eventlerde kazandığım saatin neye etki edeceğini görmeye gerek yok ki?"
+- "hedef ne peki hedef. rakibe neden yetişmeye çalışıyoruz onu anlamıyorum ki. oyunda bir sürü farklı rakibimiz olacak."
+- "puana gelince ne olduğu belli olmamalı. oyunun hedefi ayakta kalıp büyümek kardeşim ayakta kalıp büyümek. hep bir sonraki adımda ne olacağını gösterirsek oyunun merak unsuru kalmaz"
 - "şu an şeyler çok karışık. eventlar çıkıyor ya. orda seçeceğimiz seçeneklerde ne olacağı sembolik olarak belli değil. bir de bir eventi seçince herhangi bir animasyon yok bir şey yok. neyin düştüğünü falan da göremiyoruz. bi de üst kısım bulanık ya orayı gremiyoruz ki karar verirken"
 
 **Pitch:** Garajda tek başına bir yapay zekâ şirketi kurarsın; ellerin ve makinen kıt, ailen sabırsız, SohbetGPT günü yaklaşıyor. Dünya değişirken ayakta kalmaya çalışırsın. *(inferred (strong))*
@@ -75,6 +77,7 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. Haftada 40 saatin var ve ayn�
 - Daha büyük model için daha büyük veri ve daha çok güç gerekir. Döngü bir üst boyda tekrar eder.
 
 ## Goal & fail state
+- Oyunun hedefi: **ayakta kalıp büyümek** *(you said)*. Rakipler kovalanan bir çizgi değil, dünyanın arka planıdır.
 - Perde 1: SohbetGPT gününe elinde iyi bir model, biraz para ve seni tanıyan birkaç kişiyle gelmek.
 - Kasa biterse iflas olursun ve oyun biter. Çubuklar bitince oyun bitmez, kriz gelir.
 
@@ -113,6 +116,7 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. Haftada 40 saatin var ve ayn�
 - Anlamı belli olmayan soyut semboller *(you said: "el ve makine şeysi … ne olduğu belli değil")*
 - Bir işin bedelini, elinde ne kadar olduğunu göstermeden yazmak; "yetiyor mu" seçerken görünmeli *(you said: "25 el istiyor yetiyor mu yetmiyor mu anlamıyorum")*
 - Formülsüz sonuç ("iş biraz ilerledi", "model biraz geride"); her sonuç birim ve sayı: `🕐 +10 · 🏠 −8` *(you said: "bir formülasyon olsun bir mekanik olsun")*
+- Bir sonraki adımda ne olacağını göstermek: puan eşikleri, açılacak kapılar, rakip çizgisi; merak kalmaz *(you said: "puana gelince ne olduğu belli olmamalı")*
 - İş başına gecikme etiketi ("🧠 +2 hf"); yavaşlama ortak kapasiteden görünür *(you said)*
 - Sürekli dolan anlamsız sayaçlar ("Veri 8") *(you said)*
 - Haftayı blok blok elle doldurmak *(you said: "hafta eforlandırma kısmı bence hiç güzel değil")*

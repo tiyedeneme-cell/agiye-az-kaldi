@@ -98,21 +98,18 @@ ACT.kiraBoz=()=>{const c=kiraBoz(S);if(c){sfx('no');toast('Sözleşme bozuldu �
 
 /* model kartı: ⚙️ makine eğitir, sen 🔬 araştırma saati biriktirirsin. Puan araştırmadan çıkar */
 const _projCard=projCard;
-/* model kartı: ⚙️ eğitim → 🚀 yayın. Puan = 📐 boyut + ⭐ veri + 🔬 araştırma. Yazı yok, sembol ve sayı */
+/* model kartı: büyük sayı puan, çubuk puanın nereden geldiği (📐 boyut, ⭐ veri, 🔬 araştırma, çizgili: araştırma bitince eklenecek),
+   alttaki yol eğitim; yolun sonundaki 🚀 eğitim bitince basılır. Puanın neye yol açacağı gösterilmez: oynarken keşfedilir */
 G.projCard=projCard=function(s,p){
  if(p.kind!=='model'||!(p.phase==='egitim'||p.phase==='cila'))return _projCard(s,p);
  const R=recipe(s,p),w=Math.min(R.w,p.work*MK),fk=Math.round(p.fk||0),Z=byId(MSIZE,p.size),q=qPred(s,p),P=qParts(s,p),qMax=qPred(s,p,P.F);
- const cila=p.phase==='cila',full=fk>=P.F,wl=weeksLeft(s,p);
- const row=(ic,t,v,mx)=>`<div class="qr"><i>${ic}</i><span>${t}</span><b>+${v}</b>${mx!=null&&mx>v?`<small>▸ +${mx}</small>`:''}</div>`;
+ const cila=p.phase==='cila',full=fk>=P.F,wl=weeksLeft(s,p),on=(curJob(s)||{}).k==='m';
+ const seg=(v,c,ic)=>v>0?`<i class="${c}" style="width:${(100*v/P.cap).toFixed(1)}%">${v/P.cap>=.09?ic:''}</i>`:'';
  return card('🧠 Model',`<h3>${esc(projName(s,p))}</h3>
- <div class="msteps"><span class="${cila?'ok':'on'}">⚙️ ${cila?'✓':`~${wl} hf`}</span><em>→</em><span class="${cila?'on':''}">🚀</span></div>
- ${cila?'':bar(w,R.w,'var(--bl)','sm')}
- <div class="qbox"><div class="qt"><span>🧠</span><b>${q}</b>${qMax>q?`<em>▸ ${qMax}</em>`:''}<small>/${Z.cap}</small></div>
- ${row('📐',esc(Z.n),P.boy)}
- ${row(P.D.ic,'⭐'.repeat(P.D.st),P.veri)}
- ${row('🔬',`🕐 ${fk}/${P.F}`,P.ars,P.arsMax)}
- ${full?'':`<div class="mrr qa">${bar(fk,P.F,'var(--ye)','sm')}${(curJob(s)||{}).k==='m'?`<span class="jfl">🕐 +${fSaat(s)}/hf</span>`:''}</div>`}</div>
- ${cila?btn('mRel',null,`🚀 🧠 ${q}`,'pri wide'):''}${full?'':jWho(s,'m')}`,'hl'+(cila?' rdy':''));
+ <div class="qbig"><b>${q}</b>${qMax>q?`<em>▸ ${qMax}</em>`:''}<small>/${P.cap}</small></div>
+ <div class="qb">${seg(P.boy,'s1','📐')}${seg(P.veri,'s2','⭐')}${seg(P.ars,'s3','🔬')}${seg(P.arsMax-P.ars,'s4','')}</div>
+ <div class="trk"><i>⚙️</i><div class="tb"><i style="width:${(100*Math.min(1,w/R.w)).toFixed(1)}%"></i></div><b>${cila?'✓':`${wl} hf`}</b><button class="rk${cila?' on':''}" data-a="mRel"${cila?'':' disabled'} aria-label="Yayınla">🚀</button></div>
+ <div class="qw"><span>🔬 🕐 ${fk}/${P.F}</span>${full?'<b class="pos">✓</b>':on?`<b class="jme">👤 Sen 🕐 +${fSaat(s)}/hf</b>`:btn('isSec','m','👤 Sen çalış','sm')}</div>`,'hl'+(cila?' rdy':''));
 };
 /* ---------- veri seti: kaynak + boyut = iş ---------- */
 const stars=n=>'⭐'.repeat(n);
@@ -386,12 +383,18 @@ st.textContent=`
 .er.enr b{color:var(--ink)}.er.enr span.neg{color:var(--neg)}.er.enr span.pos{color:var(--pos)}
 .mrr{display:flex;align-items:center;gap:8px;margin:6px 0}.mrr i{font-style:normal;font-size:18px;width:24px;text-align:center}.mrr .bar,.mrr>div{flex:1}.mrr span{font-weight:800;font-size:13px;white-space:nowrap}.mq{font-size:15px;margin:6px 0}.mq b{font-size:20px}
 .tmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.tmp button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--sf2);border:2px solid transparent;min-height:52px}.tmp button.on{border-color:var(--co);background:var(--sf)}.tmp small{font-size:12px;color:var(--mut);white-space:nowrap}
-.msteps{display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-size:14px;font-weight:700}.msteps span{padding:4px 10px;border-radius:10px;background:var(--sf2);color:var(--mut)}.msteps span.on{background:var(--co);color:#fff}.msteps span.ok{color:var(--pos)}.msteps em{font-style:normal;color:var(--mut)}
+.qbig{display:flex;align-items:flex-end;gap:10px;margin:4px 0 8px}.qbig b{font:800 44px/1 Unbounded,sans-serif}.qbig em{font:700 18px Unbounded,sans-serif;color:var(--pos);font-style:normal}.qbig small{display:inline;margin-left:auto;color:var(--mut);font-size:16px}
+.qb{height:38px;border-radius:12px;background:var(--sf2);display:flex;overflow:hidden}
+.qb i{display:grid;place-items:center;font-style:normal;font-size:18px;height:100%}
+.qb .s1{background:#c9c2e3}.qb .s2{background:#7aa7ff}.qb .s3{background:#ffc531}.qb .s4{background:repeating-linear-gradient(45deg,#ffe7a6 0 6px,#fff6d8 6px 12px);box-shadow:inset 0 0 0 2px #e0a100}
+.trk{display:flex;align-items:center;gap:8px;margin-top:16px}.trk>i{font-style:normal;font-size:20px}
+.trk .tb{flex:1;height:12px;border-radius:6px;background:var(--sf2);overflow:hidden}.trk .tb i{display:block;height:100%;background:var(--bl)}
+.trk b{font-size:14px;white-space:nowrap}
+.trk .rk{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;font-size:22px;background:var(--sf2);border:0}.trk .rk:disabled{opacity:.45}
+.trk .rk.on{background:var(--co);box-shadow:0 3px 0 #c9452c;animation:rkp 1.4s ease-in-out infinite}
+@keyframes rkp{50%{box-shadow:0 3px 0 #c9452c,0 0 0 8px rgba(255,106,77,.25)}}@media(prefers-reduced-motion:reduce){.trk .rk.on{animation:none}}
+.qw{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--ln);font-size:15px}.qw .jme{background:#fff1ec;border-radius:10px;padding:4px 10px;font-weight:700}
 
-.qbox{background:var(--sf2);border-radius:14px;padding:8px 12px;margin-bottom:10px}
-.qt{display:flex;align-items:baseline;gap:6px;padding-bottom:4px}.qt span{flex:1;font-weight:800}.qt b{font-family:Unbounded,sans-serif;font-size:24px}.qt small{display:inline;color:var(--mut);font-size:14px}.qt em{font-style:normal;color:var(--pos);font-weight:800;font-size:15px}
-.qr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ln)}.qr i{font-style:normal;font-size:18px;width:24px;text-align:center}.qr span{flex:1;font-size:14.5px}.qr small{display:inline;font-size:13px;color:var(--mut);white-space:nowrap}.qr b{font-family:Unbounded,sans-serif;font-size:15px;color:var(--pos)}
-.mrr.qa{margin:2px 0 4px}.qbox .bar{background:var(--sf)}
 .fsa{font-size:14px;margin:4px 0 6px;padding:6px 10px;background:var(--sf2);border-radius:10px}.fsa b{font-size:17px}
 .jwho{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed var(--ln);font-size:14px}.jme{font-weight:700}
 .jfl{display:inline-block;font-size:12px;font-weight:800;color:var(--pos);background:color-mix(in srgb,var(--gr) 14%,transparent);border-radius:8px;padding:0 6px;margin-left:4px}.jfl.off{color:var(--mut);background:var(--sf2)}
