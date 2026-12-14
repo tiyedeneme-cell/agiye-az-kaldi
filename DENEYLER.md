@@ -105,3 +105,62 @@ Tek kural. Veriyi ve testi sen hazırlarsın, eğitimi makine yapar. Yan iş de 
 ### Sonuç
 
 _Oynadıktan sonra buraya yazılacak._
+
+
+## Deney 4: iki hat (ellerin ve makinen), ortak birim
+
+Deney 3'ten sonra konuşulan eksik: işlerin ortak bir ölçüsü yoktu. Artık iki birim var:
+- ✋ emek: elin haftada 10 ✋ üretir. Yorgunken daha az, birden çok işe bölünürse her birine payı düşer.
+- ⚙️ işlem: makine her TF için haftada 10 ⚙️ üretir. İşlem depolanmaz: eğitim yoksa boşa gider.
+
+Her iş bir tarif:
+- Model: 🗂️ veri + ⚙️ eğitim + ✋ test.
+- Yan iş: ✋.
+
+### Ana döngü
+
+- Mikro (her hafta, kendiliğinden): ✋ ve ⚙️ üretilir, çubuklar dolar, ⚡ 🏠 🗣️ 🔥 kayar.
+- Orta (5–10 hafta, bir model): veri biriktir → makineye ver → test et → yayınla → tepki → daha büyük model.
+- Büyük (dönemler): dünya değişir, fiyatlar ve oranlar kayar. SohbetGPT günü kira piyasası üç katına çıkar.
+
+Haftada en fazla iki karar var: ellerin ne yapıyor, makinen ne yapıyor. Kararlar kalıcıdır,
+oyun yalnızca bir şey bitince ya da gelince durur.
+
+### Kurallar
+
+- **Veri hattı modelden ayrı.** Ellerin ham veriyi işler, 🗂️ veri deposu dolar ve depo kalıcıdır.
+  - Model eğitime başlarken tarifteki veriyi depodan çeker: Minik 20, Küçük 60, Orta 160.
+  - "Bol veri" tarifin iki katını harcar, model daha akıllı olur.
+  - Yayından sonra kullanılan verinin %30'u depoya geri döner.
+  - Oyun 20 🗂️ ile başlar.
+- **Ellerin her işe eşit bölünür:** veri işleme, test ve yan iş. İki iş varsa her biri yarı hızda gider ve enerji hızla düşer.
+- **Haftalık çubuklar:**
+
+  | Hafta | ⚡ Enerji | 🏠 Aile |
+  |---|---|---|
+  | Boş | +8 | +4 |
+  | Tek iş | −1,5 | 8 hafta dinlenmezsen −1,5 |
+  | İki iş | −6 | −2 |
+
+- **Kira sözleşmesi:**
+  - Garaj bilgisayarı dışındaki bütün kartlar 1 ya da 6 aylığına kiralanır.
+  - Fiyat imzada sabitlenir: 1 ay için TF başına 50 $/ay, 6 ay için 65 $/ay.
+  - SohbetGPT gününden sonra fiyatlar üç katına çıkar.
+  - Sözleşmeyi bozmak 2 aylık kira ve itibar −8 tutar.
+  - Kiradaki güç eğitime de gitmez.
+
+### Simülasyon (12 tohum, botlar akıllı oynamıyor, sadece yön gösterir)
+
+- Hala + 2 kasa + büyük model: en iyi model (bir sürümde ~16), ama kasa ve inanç dipte.
+- 6 ay kira: kasa ~10–17 bin $, model küçük.
+- Her işi al: tükenme ve aile düşüşü.
+
+### Oynarken dikkat edilecekler
+
+- "Makine eğitirken ben bir sonrakinin verisini hazırlarım" düzenini kendin buldun mu?
+- Makinenin boşta "⚙️ boşa gidiyor" yazısı seni kiralamaya itti mi?
+- Kira sözleşmesi imzalarken düşündün mü, SohbetGPT gününde pişman oldun mu?
+
+### Sonuç
+
+_Oynadıktan sonra buraya yazılacak._

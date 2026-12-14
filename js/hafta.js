@@ -11,7 +11,7 @@ G.SG_W=20;/* SohbetGPT günü: RELS'teki çıkışla aynı hafta */
 /* ---------- dört çubuk ---------- */
 G.MET=[
  {id:'en',n:'Enerji',ic:'⚡',z:'Biterse tükenirsin ve bir hafta yatarsın.',d:'Dolu haftalarda düşer, boş haftalarda dolar.'},
- {id:'aile',n:'Aile',ic:'🏠',z:'Biterse baban seni garajdan atar.',d:'Üst üste çok dolu hafta geçirirsen azalır.'},
+ {id:'aile',n:'Aile',ic:'🏠',z:'Biterse baban seni garajdan atar.',d:'Aynı anda iki işe koşarsan ya da haftalarca hiç dinlenmezsen azalır.'},
  {id:'itb',n:'İtibar',ic:'🗣️',z:'Biterse kimse seni ciddiye almaz.',d:'İnsanlar senin hakkında ne düşünüyor. Yan işlerin ödemesine ve fırsatlara yansır. Vaat edip yapamazsan çöker.'},
  {id:'inc',n:'İnanç',ic:'🔥',z:'Biterse pes etmeyi düşünürsün.',d:'İşe hâlâ inanıyor musun? Dinlenmek doldurmaz, ancak başarı doldurur. Garajda geçen her hafta biraz azalır.'}
 ];
@@ -21,7 +21,8 @@ function hInit(s){
  if(!s.m4)s.m4={en:80,aile:60,itb:20,inc:70};
  if(!s.aileMsg)s.aileMsg=[];if(!s.flags)s.flags={};
  if(s.kgig===undefined)s.kgig=null;
- if(s.vdepo==null)s.vdepo=0;
+ if(s.vdepo==null)s.vdepo=20;/* eski işinden kalma küçük bir veri seti */
+ if(s.vprep==null)s.vprep=true;
 }
 function mAdd(s,k,v){hInit(s);const o=s.m4[k];s.m4[k]=clamp(o+v,0,100);if(!s.mD)s.mD={};s.mD[k]=(s.mD[k]||0)+(s.m4[k]-o)}
 /* ikilem seçeneklerinin altındaki noktalar: hangi çubuk oynar, yönü söylenmez. ⬤ = büyük etki */
@@ -44,13 +45,13 @@ function asilItems(s){
  if(m&&(m.phase==='veri'||m.phase==='test'))L.push({k:'m',ic:m.phase==='veri'?'🧹':'🧪',n:m.phase==='veri'?'Veri hazırlığı':'Model testi'});
  if(p&&(p.phase==='gelistir'||p.phase==='test'))L.push({k:'p',ic:'📦',n:'Ürün'});
  if(s.gig&&!s.gig.staff)L.push({k:'g',ic:'💼',n:gigDef(s.gig.id).n});
- /* boş elinle bir sonraki modelin verisini hazırlayabilirsin */
- if(!L.length&&s.vprep&&!resting(s))L.push({k:'v',ic:'🗂️',n:'Veri seti'});
+ /* veri hattı: ham veriyi işleyip veri deposuna koyarsın. Bu da bir iştir, elini ister */
+ if(s.vprep&&!resting(s))L.push({k:'v',ic:'🗂️',n:'Veri işleme'});
  return L;
 }
 /* yorgunluk ve umutsuzluk her işi yavaşlatır */
 function hMul(s){hInit(s);return (s.m4.en<25?.7:1)*(s.m4.inc<25?.85:1)}
-function asilSp(s,n){if(resting(s))return 0;if(n==null)n=asilItems(s).length;return (n<=1?1:.5)*hMul(s)}
+function asilSp(s,n){if(resting(s))return 0;if(n==null)n=asilItems(s).length;return (n<=1?1:1/n)*hMul(s)}
 /* bu haftanın hızı: hafta başında bir kez hesaplanır, hafta içinde değişmez */
 function curSp(s){return s.wkSp!=null?s.wkSp:asilSp(s)}
 /* kurucunun projeye verdiği dikkat (araştırma puanı ve ürün için) */
@@ -73,11 +74,11 @@ function plan(s,H,extra){
  const mul=hMul(s),rest=resting(s)?s.restW-s.w:0;
  const wk=[];let mReady=m&&m.ph==='hazir'?0:null,gaDone=null,gkDone=null,egW=m&&m.ph==='egitim'?0:null,cf=0;
  for(let t=0;t<T;t++){
-  const A=[];if(m&&m.ph==='veri')A.push('veri');if(m&&m.ph==='test')A.push('test');if(pw>0)A.push('urun');if(ga&&ga.left>1e-9)A.push('gig');
+  const A=[];if(m&&m.ph==='veri')A.push('veri');if(m&&m.ph==='test')A.push('test');if(pw>0)A.push('urun');if(ga&&ga.left>1e-9)A.push('gig');if(s.vprep&&t>=rest)A.push('veri');
   const M=!!(m&&m.ph==='egitim'),K=!!(gk&&gk.left>1e-9);
   if(t<H)wk.push({A,M,K});
   if(A.length>=2)cf++;
-  const sp=t<rest?0:(A.length<=1?1:.5)*mul;
+  const sp=t<rest?0:(A.length<=1?1:1/A.length)*mul;
   if(m){
    if(m.ph==='veri'){m.vp+=sp;if(m.vp>=m.Z.dw-1e-9){m.ph='egitim';if(egW==null)egW=t+1}}
    else if(m.ph==='egitim'){m.work+=tf;if(m.work>=W){m.ph='test';m.tw=0}}
@@ -150,9 +151,9 @@ function hWeek(s,R){
  s.wkSp=asilSp(s,n);
  if(!rest){
   if(n===0){s.busyW=0;mAdd(s,'en',8);mAdd(s,'aile',4)}
-  else{s.busyW=(s.busyW||0)+1;mAdd(s,'en',n===1?-1:-6);mAdd(s,'aile',s.busyW>6?-3:-1)}
+  else{s.busyW=(s.busyW||0)+1;mAdd(s,'en',n===1?-1.5:-6);mAdd(s,'aile',(n>=2?-2:0)+(s.busyW>8?-1.5:0))}
  }else s.busyW=0;
- if(n===1&&asilItems(s)[0].k==='v')s.vdepo+=EL*s.wkSp;
+ if(asilItems(s).some(x=>x.k==='v'))s.vdepo+=EL*s.wkSp;
  if(s.kira&&s.w>=s.kira.until){R.notes.push('⚙️ Kira sözleşmen bitti. Makinen yine senin.');s.kira=null}
  mAdd(s,'inc',-1-(runway(s)<2&&s.cash<4000?2:0));
  /* itibar zamanla bilinirliğe dönüşür: iyi konuşulan şirketi daha çok kişi duyar */
@@ -202,6 +203,7 @@ function eff(s,o){
    const m=s.mp;
    if(m&&m.phase==='veri'){const Z=byId(MSIZE,m.size);m.vp=clamp((m.vp||0)+v,0,Z.dw-.01);m.left=Math.max(1,Math.ceil(Z.dw-m.vp));out.push(v>0?'🧠 model biraz ilerledi':'🧠 model biraz geride')}
    else if(m&&m.phase==='test'){m.tw=Math.max(0,(m.tw||0)+v);out.push(v>0?'🧠 test biraz ilerledi':'🧠 test biraz geride')}
+   else if(s.vprep){s.vdepo=Math.max(0,s.vdepo+v*EL);out.push(v>0?'🗂️ veri biraz arttı':'🗂️ veri biraz azaldı')}
    else if(s.gig&&!s.gig.staff){s.gig.prog=Math.max(0,(s.gig.prog||0)+v);out.push(v>0?'💼 iş biraz ilerledi':'💼 iş biraz geride')}}
   else if(k==='rp'){if(s.mp){s.mp.rp+=v;out.push('🧠 modelin biraz daha akıllı olacak')}}
  }
@@ -258,7 +260,7 @@ G.aileOn=aileOn;G.aileRel=aileRel;G.aileTick=aileTick;G.aPost=aPost;
 
 /* yayın ve GPU alımı ailenin ve çubukların gözünden kaçmaz */
 const _release=release;
-G.release=release=function(s,p,price,nameIn){const rep=_release(s,p,price,nameIn);if(rep&&G.HFT){aileRel(s,rep);relMet(s,rep);if(p&&p.kind==='model'){hInit(s);s.vdepo+=Math.round(byId(MSIZE,p.size).dw*EL*.3)}}return rep};
+G.release=release=function(s,p,price,nameIn){const rep=_release(s,p,price,nameIn);if(rep&&G.HFT){aileRel(s,rep);relMet(s,rep);if(p&&p.kind==='model'){hInit(s);s.vdepo+=Math.round(dNeed(p.size)*.3)}}return rep};
 const _buyHW=buyHW;
 G.buyHW=buyHW=function(s,id,n){const ok=_buyHW(s,id,n);if(ok&&G.HFT&&!s.flags.gpuMsg){s.flags.gpuMsg=1;aileOn(s,'gpu')}return ok};
 
@@ -442,20 +444,24 @@ if(G.HFT){
    ⚙️ işlem: makine her TF için haftada 10 ⚙️ üretir. İşlem depolanmaz: eğitim yoksa buharlaşır.
    Her iş bir tariftir: model ✋ veri → ⚙️ eğitim → ✋ test, yan iş ✋. Veri seti kalıcıdır. */
 G.EL=10;G.MK=10;
-function recipe(s,p){const Z=byId(MSIZE,p.size);return {v:Z.dw*EL,w:Math.round(workOf(s,Z)*MK),t:testWk(s,p)*EL}}
+function recipe(s,p){const Z=byId(MSIZE,p.size);return {v:dNeed(p.size),w:Math.round(workOf(s,Z)*MK),t:testWk(s,p)*EL}}
 function handRate(s){const L=asilItems(s);return Math.round(EL*asilSp(s,Math.max(1,L.length)))}
 function mkRate(s){return Math.round(totalTF(s)*s.share*MK)}
 Object.assign(G,{recipe,handRate,mkRate});
 
-/* veri setinden yeni modele: tarifi doldurur, taşan kısım kaliteye gider */
+/* model tarifi: veri depodan çekilir, model doğrudan eğitime girer. Bol veri kaliteyi artırır */
+G.DNEED={m1:20,m2:60,m3:160,m4:400,m5:1000,m6:2500};
+function dNeed(sz){return DNEED[sz]||20}
+function canData(s,sz,bol){hInit(s);return s.vdepo>=dNeed(sz)*(bol?2:1)-1e-9}
 const _startModel=startModel;
-G.startModel=startModel=function(s,sz,data){
- const ok=_startModel(s,sz,data);
- if(ok&&G.HFT&&s.mp){hInit(s);const Z=byId(MSIZE,sz),need=Z.dw*EL;
-  if(s.vdepo>0){const use=Math.min(s.vdepo,need-EL*.05);s.mp.vp=use/EL;s.vdepo-=use;s.mp.dep=Math.round(use);
-   const ex=Math.min(s.vdepo,need);if(ex>0){s.flags.vBonus=(s.flags.vBonus||0)+.15*ex/need;s.vdepo-=ex;s.mp.ex=Math.round(ex)}
-   s.mp.left=Math.max(1,Math.ceil(Z.dw-s.mp.vp))}}
- return ok};
+G.startModel=startModel=function(s,sz,data,bol){
+ if(!G.HFT)return _startModel(s,sz,data);
+ hInit(s);if(s.mp||!canData(s,sz,bol))return false;
+ const ok=_startModel(s,sz,data);if(!ok)return false;
+ const need=dNeed(sz)*(bol?2:1);s.vdepo-=need;s.mp.dep=need;s.mp.phase='egitim';s.mp.left=0;
+ if(bol)s.flags.vBonus=(s.flags.vBonus||0)+.15;
+ return true};
+G.dNeed=dNeed;G.canData=canData;
 
 /* ---------- makineni kiraya ver: fiyat imzada sabitlenir, dünya değişir ---------- */
 function kiraOn(s){return !!(s.kira&&s.w<s.kira.until)}
