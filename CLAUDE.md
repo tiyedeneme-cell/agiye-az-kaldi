@@ -14,6 +14,7 @@ Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` k�
 - **Ortak kapasite:** el haftada ✋ 10, makine TF başına ⚙️ 10. Aynı anda yapılan işler payı bölüşür. Yavaşlama paydan görünür; işe özel gecikme etiketi yok ("🧠 +2 hf" yasak).
 - Dört çubuk: ⚡ Enerji, 🏠 Aile, 🗣️ İtibar, 🔥 İnanç. Para bir çubuk değildir. Çubuk bitince oyun bitmez, bedeli olan bir kriz gelir.
 - Perde oyuncuya görünmez; oyuncu yalnızca kırılım anlarını hisseder.
+- Olaylarda her seçenek sonucunu sembolle gösterir (`⚡ −12 · 🏠 +14`, şansa bağlıysa 🎲). Seçince çubuklar görünür biçimde oynar; karar verirken üst şerit açık kalır.
 - Bir şeyin ne zaman açıldığı mantıklı olmalı: oyunun başında garajdaki birinin yapamayacağı şey kilitlidir (ör. lisanslı veri 🔒 🗣️ 40).
 - Yeni bir mekanik eklemeden önce mevcut birimle (✋/⚙️/🗂️) ifade edilebiliyor mu diye bak.
 

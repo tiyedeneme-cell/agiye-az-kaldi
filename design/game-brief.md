@@ -38,6 +38,7 @@
 - "veri seti oluşturma işi bence bir iş olmalı. yan iş almak da bir iş. bunlar iş yani. iş puanı gider. […] veri seti hazırlarken kullanılacak kaynak da belli olmalı işte. kaynağı da seçebilmeliyiz. böylece yeni bir model geliştirmeden önce veri seti hazırlamalıyız."
 - "oyunun başında neden yüksek kalitede küçük model için veri üretebiliyoruz onu anlamadım?"
 - "küçük model için veri setini neden hazırlayabiliyoruz onu anlamadım? oyunun ilk başı ya hani"
+- "şu an şeyler çok karışık. eventlar çıkıyor ya. orda seçeceğimiz seçeneklerde ne olacağı sembolik olarak belli değil. bir de bir eventi seçince herhangi bir animasyon yok bir şey yok. neyin düştüğünü falan da göremiyoruz. bi de üst kısım bulanık ya orayı gremiyoruz ki karar verirken"
 
 **Pitch:** Garajda tek başına bir yapay zekâ şirketi kurarsın; ellerin ve makinen kıt, ailen sabırsız, SohbetGPT günü yaklaşıyor. Dünya değişirken ayakta kalmaya çalışırsın. *(inferred (strong))*
 
@@ -79,6 +80,7 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. İki iş birden yapınca ⚡ 
 - [x] Yan işler ✋ puanlı (`js/hafta.js:121`)
 - [x] Makineyi 1 ya da 6 aylığına kiraya verme, fiyat imzada sabit (`js/hafta.js:496`)
 - [x] Aile WhatsApp grubu ve SohbetGPT günü kırılımı (`js/hafta.js:217`, `js/hafta.js:339`)
+- [x] Olay seçenekleri sonucu sembolle gösterir (şansa bağlıysa 🎲), seçince çubuklar oynar (`js/hafta_ui.js` `fxChips`)
 - [ ] Ürün geliştirme ve ürün güncelleme de aynı ✋ diline geçsin *(you said: "50 farklı iş var. ürün geliştirme, ürün güncelleme vs gibi")*
 
 ## Your systems
@@ -109,6 +111,9 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. İki iş birden yapınca ⚡ 
 - Gün gün akış *(you said: "temposu inanılmaz yavaşlar")*
 - Çorba metrikler; para bir metrik değil *(you said)*
 - Oyunun başında açık olmaması gereken şeylere erişim (kaliteli veri, eğitemediğin modelin verisi) *(you said)*
+- Sonucu belli olmayan olay seçenekleri; her seçenek ne olacağını sembol ve sayıyla gösterir *(you said)*
+- Sessiz sonuç: seçim yapılınca neyin düştüğü, neyin arttığı görünmeli, çubuklar oynamalı *(you said)*
+- Karar verirken çubukların bulanık ya da kapalı olması *(you said)*
 
 ## Out of scope
 -
