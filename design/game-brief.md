@@ -38,6 +38,7 @@
 - "veri seti oluşturma işi bence bir iş olmalı. yan iş almak da bir iş. bunlar iş yani. iş puanı gider. […] veri seti hazırlarken kullanılacak kaynak da belli olmalı işte. kaynağı da seçebilmeliyiz. böylece yeni bir model geliştirmeden önce veri seti hazırlamalıyız."
 - "oyunun başında neden yüksek kalitede küçük model için veri üretebiliyoruz onu anlamadım?"
 - "küçük model için veri setini neden hazırlayabiliyoruz onu anlamadım? oyunun ilk başı ya hani"
+- "el ve enerji nerde ayrışıyor ki ben onu tam anlamadım? ve el ile ilgili hiçbir şey göremiyoruz ki doğru dürüst. mesela veri seti hazırla diyorum. kaç tane elim var belli değil. orda 25 el istiyor yetiyor mu yetmiyor mu anlamıyorum"
 - "şu an şeyler çok karışık. eventlar çıkıyor ya. orda seçeceğimiz seçeneklerde ne olacağı sembolik olarak belli değil. bir de bir eventi seçince herhangi bir animasyon yok bir şey yok. neyin düştüğünü falan da göremiyoruz. bi de üst kısım bulanık ya orayı gremiyoruz ki karar verirken"
 
 **Pitch:** Garajda tek başına bir yapay zekâ şirketi kurarsın; ellerin ve makinen kıt, ailen sabırsız, SohbetGPT günü yaklaşıyor. Dünya değişirken ayakta kalmaya çalışırsın. *(inferred (strong))*
@@ -48,24 +49,24 @@
 
 **Question:** Elinin ve makinenin ortak bir iş birimiyle paylaşılması garaj dönemini zekice hissettiren bir seçimler oyununa çeviriyor mu? *(inferred (strong))*
 
-**Hooks:** Yapay zekâ sektörü hicvi ve Türkçe mizah; her işin ✋/⚙️ puanıyla ölçüldüğü ortak birim; ailenin WhatsApp grubu; oyuncunun hissettiği ama adını görmediği kırılım anları (SohbetGPT günü). *(inferred (strong))*
+**Hooks:** Yapay zekâ sektörü hicvi ve Türkçe mizah; her işin ⚡/⚙️ puanıyla ölçüldüğü ortak birim; emek enerjinin kendisi; ailenin WhatsApp grubu; oyuncunun hissettiği ama adını görmediği kırılım anları (SohbetGPT günü). *(inferred (strong))*
 
 **Intent:** soft or no failure: bir çubuğun bitmesi oyunu bitirmez, bedeli olan bir kriz getirir *(you said: "ama inancın bitmesi direkt oyunu yok etmez mi")*.
 
 ## Look and references
-- Look: Açık lavanta zeminde yuvarlak köşeli kartlar, çizgi film portreler, birimler için sembol ve sayı (✋ el, ⚙️ makine, 🗂️ veri, ⭐ kalite, 💰 para). Telefon ekranına göre dikey düzen. *(inferred (strong))*
+- Look: Açık lavanta zeminde yuvarlak köşeli kartlar, çizgi film portreler, birimler için sembol ve sayı (⚡ enerji = emeğin, ⚙️ makine, 🗂️ veri, ⭐ kalite, 💰 para). Telefon ekranına göre dikey düzen. *(inferred (strong))*
 - References: New Star Soccer (komik diyaloglar, para ve hayat dengesi); Game Dev Tycoon (her işin belli puanı, puan iş yaptıkça erir); Frostpunk (bütün oyunu birkaç metrik taşır); Plague Inc (senaryolar) *(you said)*.
 - View: 2D · Camera: yok, kart ve sekmeler.
 
 ## First minute
-Kaan Hoca'yla tanışma diyalogu. Proje sekmesinde iki seçenek: 🗂️ Veri seti hazırla (ellerin çalışır) ve 🧠 Model eğit (makine çalışır). Oyuncu Vikipedi'den 🗂️ 20 seçer (✋ 20). Zamanı başlatır. İki hafta sonra veri seti hazır olur ve Minik model makinede eğitilmeye başlar. Ellerin boşalır, ilk yan işi alabilirsin. Bu ilk "aynı anda iki iş" kararıdır. *(inferred (strong))*
+Kaan Hoca'yla tanışma diyalogu. Proje sekmesinde iki seçenek: 🗂️ Veri seti hazırla (sen çalışırsın) ve 🧠 Model eğit (makine çalışır). Oyuncu Vikipedi'den 🗂️ 20 seçer (⚡ 20; ekranda `⚡ 80 → ⚡ 60`). Zamanı başlatır. İki hafta sonra veri seti hazır olur ve Minik model makinede eğitilmeye başlar. Ellerin boşalır, ilk yan işi alabilirsin. Bu ilk "aynı anda iki iş" kararıdır. *(inferred (strong))*
 
 ## Challenge
 Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. İki iş birden yapınca ⚡ haftada 6 düşer. 🔥 her hafta biraz azalır, ancak başarıyla dolar. İlk krizler, aşırı yüklenirsen 6–10. haftalar arasında gelir: tükenme ya da babanın sabrı. SohbetGPT günü (≈21. hafta) kuralları değiştirir: kartlar pahalanır, kira ve lisanslı veri ×3. *(inferred (strong))*
 
 ## Core loop
 - Hafta başı: ellerine iş ver (veri seti, yan iş, test). Makine eğitime ya da kiraya gider.
-- İşlerin ✋/⚙️ puanı erir, işler biter: para, itibar, veri seti, model.
+- İşlerin ⚡/⚙️ puanı erir, işler biter: para, itibar, veri seti, model.
 - Daha büyük model için daha büyük veri ve daha çok güç gerekir. Döngü bir üst boyda tekrar eder.
 
 ## Goal & fail state
@@ -74,14 +75,14 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. İki iş birden yapınca ⚡ 
 
 ## Features
 - [x] Dört çubuk ⚡ Enerji, 🏠 Aile, 🗣️ İtibar, 🔥 İnanç; sıfırda kriz (`js/hafta.js:12`, `js/hafta.js:150`)
-- [x] Ortak birim: el haftada ✋ 10, makine TF başına ⚙️ 10; işler payı bölüşür (`js/hafta.js:54`, `js/hafta_ui.js:19`)
+- [x] Ortak birim: sen haftada en çok ⚡ 10 harcarsın (çubuktan düşer, boş hafta +20), makine TF başına ⚙️ 10; işler payı bölüşür. 😴 Dinlen düğmesi; ⚡ biterse 2 hafta tükenme (`js/hafta.js:54`, `js/hafta_ui.js:19`)
 - [x] Veri seti işi: kaynak (📖 Vikipedi, 💬 Forumlar, 📚 Lisanslı 🔒 🗣️ 40) ve makinenin eğitebileceği boyut (`js/hafta.js:457`, `js/hafta_ui.js:81`)
-- [x] Model tarifi 🗂️ veri + ⚙️ eğitim + ✋ test (`js/hafta.js:449`)
-- [x] Yan işler ✋ puanlı (`js/hafta.js:121`)
+- [x] Model tarifi 🗂️ veri + ⚙️ eğitim + ⚡ test (`js/hafta.js:449`)
+- [x] Yan işler ⚡ puanlı (`js/hafta.js:121`)
 - [x] Makineyi 1 ya da 6 aylığına kiraya verme, fiyat imzada sabit (`js/hafta.js:496`)
 - [x] Aile WhatsApp grubu ve SohbetGPT günü kırılımı (`js/hafta.js:217`, `js/hafta.js:339`)
 - [x] Olay seçenekleri sonucu sembolle gösterir (şansa bağlıysa 🎲), seçince çubuklar oynar (`js/hafta_ui.js` `fxChips`)
-- [ ] Ürün geliştirme ve ürün güncelleme de aynı ✋ diline geçsin *(you said: "50 farklı iş var. ürün geliştirme, ürün güncelleme vs gibi")*
+- [ ] Ürün geliştirme ve ürün güncelleme de aynı ⚡ diline geçsin *(you said: "50 farklı iş var. ürün geliştirme, ürün güncelleme vs gibi")*
 
 ## Your systems
 - iş puanı / emek (GDT tarzı) · in the slice
@@ -105,6 +106,7 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. İki iş birden yapınca ⚡ 
 - Ne olduğu belli olmayan adlar ("asıl iş", "hype-zeka") *(you said)*
 - Mekaniği cümleyle anlatmak ("şu kadar boşa gidiyor"); birkaç sembol ve sayı yeter *(you said)*
 - Anlamı belli olmayan soyut semboller *(you said: "el ve makine şeysi … ne olduğu belli değil")*
+- Bir işin bedelini, elinde ne kadar olduğunu göstermeden yazmak; "yetiyor mu" seçerken görünmeli *(you said: "25 el istiyor yetiyor mu yetmiyor mu anlamıyorum")*
 - İş başına gecikme etiketi ("🧠 +2 hf"); yavaşlama ortak kapasiteden görünür *(you said)*
 - Sürekli dolan anlamsız sayaçlar ("Veri 8") *(you said)*
 - Haftayı blok blok elle doldurmak *(you said: "hafta eforlandırma kısmı bence hiç güzel değil")*
@@ -120,7 +122,7 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. İki iş birden yapınca ⚡ 
 
 ## Build order
 1. Perde 1 (Garaj) şu haliyle, yukarıdaki bütün `[x]`
-2. Ürün geliştirme ve güncellemeyi ✋ puanına geçir
+2. Ürün geliştirme ve güncellemeyi ⚡ puanına geçir
 
 ---
 **Kill condition:** INTENT UNKNOWN

@@ -9,14 +9,15 @@ Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` k�
 
 ## Tasarım kuralları (kullanıcının sözlerinden)
 
-- Oyun kendini cümleyle değil, **sembol ve sayıyla** anlatır: `💰 1,3 bin $ · ✋ 20 · 🗣️ +4`. Yazı yalnızca gerekirse.
-- **Her iş bir iştir:** veri seti, yan iş, test, ürün, güncelleme. Her işin bir ✋ (el) ya da ⚙️ (makine) puanı vardır ve puan çalıştıkça erir.
-- **Ortak kapasite:** el haftada ✋ 10, makine TF başına ⚙️ 10. Aynı anda yapılan işler payı bölüşür. Yavaşlama paydan görünür; işe özel gecikme etiketi yok ("🧠 +2 hf" yasak).
+- Oyun kendini cümleyle değil, **sembol ve sayıyla** anlatır: `💰 1,3 bin $ · ⚡ 20 · 🗣️ +4`. Yazı yalnızca gerekirse.
+- **Her iş bir iştir:** veri seti, yan iş, test, ürün, güncelleme. Her işin bir ⚡ (senin emeğin) ya da ⚙️ (makine) puanı vardır ve puan çalıştıkça erir.
+- **Emek enerjidir (Deney 5):** ayrı bir ✋ birimi yok. Sen haftada en çok ⚡ 10 harcarsın, harcanan ⚡ çubuktan düşer; boş ya da dinlenme haftası ⚡ +20. İş seçerken "yetiyor mu" görünür: `⚡ 80 → ⚡ 20`.
+- **Ortak kapasite:** sen haftada ⚡ 10, makine TF başına ⚙️ 10. Aynı anda yapılan işler payı bölüşür. Yavaşlama paydan görünür; işe özel gecikme etiketi yok ("🧠 +2 hf" yasak).
 - Dört çubuk: ⚡ Enerji, 🏠 Aile, 🗣️ İtibar, 🔥 İnanç. Para bir çubuk değildir. Çubuk bitince oyun bitmez, bedeli olan bir kriz gelir.
 - Perde oyuncuya görünmez; oyuncu yalnızca kırılım anlarını hisseder.
 - Olaylarda her seçenek sonucunu sembolle gösterir (`⚡ −12 · 🏠 +14`, şansa bağlıysa 🎲). Seçince çubuklar görünür biçimde oynar; karar verirken üst şerit açık kalır.
 - Bir şeyin ne zaman açıldığı mantıklı olmalı: oyunun başında garajdaki birinin yapamayacağı şey kilitlidir (ör. lisanslı veri 🔒 🗣️ 40).
-- Yeni bir mekanik eklemeden önce mevcut birimle (✋/⚙️/🗂️) ifade edilebiliyor mu diye bak.
+- Yeni bir mekanik eklemeden önce mevcut birimle (⚡/⚙️/🗂️) ifade edilebiliyor mu diye bak.
 
 ## Çalışma şekli
 

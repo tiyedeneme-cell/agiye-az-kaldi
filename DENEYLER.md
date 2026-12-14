@@ -194,3 +194,33 @@ Deney 4'teki sürekli dolan veri deposu ("Veri 8") kaldırıldı. Veri seti art�
 
 - Kaynak seçerken düşündün mü, yoksa hep Vikipedi mi?
 - Makine eğitirken bir sonraki veri setini hazırlamak aklına geldi mi?
+
+## Deney 5: emek enerjidir (✋ kalktı)
+
+Soru: "el ve enerji nerde ayrışıyor? … 25 el istiyor yetiyor mu yetmiyor mu anlamıyorum". ✋ 25, "25 tane el" gibi okunuyordu. Elinde kaç ✋ olduğu da hiçbir yerde görünmüyordu. ✋ ile ⚡ oyuncu için aynı şeydi, o yüzden birleştirildi.
+
+- **Tek birim ⚡:** Veri seti, test, yan iş ⚡ puanlı. Haftada en çok ⚡ 10 harcarsın, harcanan ⚡ çubuktan düşer. İki iş varsa her biri ⚡ 5 alır.
+- **Dolum:** Boş hafta ⚡ +20 · 🏠 +4. Makine eğitirken sen boşsan dinlenirsin.
+- **Yetiyor mu:** Veri seti penceresinde `⚡ 80 → ⚡ 20`. Yetmezse `😵 · N hf 😴 lazım`. Yan iş listesinde, elindekinden büyük bedel kırmızı.
+- **Sen kartı (Ofis):** `SEN ⚡ 10/hf`, işler `⚡ 5`, altında `🔋 ⚡ 62 · 😵 ~6 hf` (bu gidişle kaç hafta sonra tükenirsin) ve **😴 Dinlen** düğmesi (bir hafta hiçbir iş ilerlemez, ⚡ +20).
+- **Tükenme:** ⚡ 0 olunca 2 hafta zorunlu dinlenme, 🔥 −5. Kendi isteğinle dinlenmek daha ucuz.
+- **Kalkanlar:** Yorgunken %30 yavaşlama kalktı (yavaşlama artık ⚡ bitince görünür). Forum verisi ⚡ ×1,25'ten ×1'e indi: ⭐⭐ ama ⚖️ dava riski.
+
+### Simülasyon (12 tohum, SohbetGPT günü)
+
+| Strateji | Önce q | Sonra q | Tükenme |
+|---|---|---|---|
+| Vikipedi, iş yok | 12,1 | 12,3 | 0 |
+| Vikipedi + eğitimde iş | 11,8 | 11,0 | 0 |
+| Hala + 2 kasa → Küçük | 17,6 | 15,8 | 0 |
+| → Küçük, forum | 7,8 | 17,5 | 0 |
+| Beklerken 1 ay kira | 17,6 | 18,8 | 0 |
+| Hiç dinlenmeden, eğitimde iş | – | 11,6 | 3,0 |
+
+Botlar ⚡ 15'in altında dinleniyor, ⚡ 60'ta dönüyor. Dinlenmeyen bot 24 haftada 3 kez tükeniyor.
+
+### Oynarken dikkat edilecekler
+
+- İşe başlamadan "yetiyor mu" belli oldu mu?
+- Makine eğitirken dinlenmek mi, yan iş almak mı? Bu bir karar gibi hissettirdi mi?
+- 😴 Dinlen düğmesini kullandın mı, yoksa tükenene kadar mı çalıştın?
