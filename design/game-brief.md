@@ -40,6 +40,7 @@
 - "küçük model için veri setini neden hazırlayabiliyoruz onu anlamadım? oyunun ilk başı ya hani"
 - "el ve enerji nerde ayrışıyor ki ben onu tam anlamadım? ve el ile ilgili hiçbir şey göremiyoruz ki doğru dürüst. mesela veri seti hazırla diyorum. kaç tane elim var belli değil. orda 25 el istiyor yetiyor mu yetmiyor mu anlamıyorum"
 - "bak yine iş biraz ilerledi diye bir şey eklemişsin. […] bir modele bağla bir modele. bir formülasyon olsun bir mekanik olsun."
+- "biraz daha çalış dedik ya. o an belki aynı anda 3-4 iş yapıyoruz. bunlar aynı kaynaktan beslenmediği için biraz daha çalış kısmına düzgün bir kaynak atayamıyoruz"
 - "şu an şeyler çok karışık. eventlar çıkıyor ya. orda seçeceğimiz seçeneklerde ne olacağı sembolik olarak belli değil. bir de bir eventi seçince herhangi bir animasyon yok bir şey yok. neyin düştüğünü falan da göremiyoruz. bi de üst kısım bulanık ya orayı gremiyoruz ki karar verirken"
 
 **Pitch:** Garajda tek başına bir yapay zekâ şirketi kurarsın; ellerin ve makinen kıt, ailen sabırsız, SohbetGPT günü yaklaşıyor. Dünya değişirken ayakta kalmaya çalışırsın. *(inferred (strong))*

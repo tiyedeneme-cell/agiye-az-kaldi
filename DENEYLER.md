@@ -231,6 +231,7 @@ Olaylarda "iş biraz ilerledi / model biraz geride" gibi formülsüz sonuçlar v
 
 - **1 ⚡ = 1 iş puanı.** Bir işin puanı yalnızca harcanan ⚡ ile erir. Makinenin işi ⚙️ ile erir.
 - **Normal tempo:** haftada en çok ⚡ 10. **Fazla mesai** (olaylar): ⚡ −X harcarsın, elindeki ilk işe +X puan eklenir. Seçenekte görünür: `⚡ −12 · 🗂️ +12` (🧪 test, 🗂️ veri seti, 💼 yan iş).
+- **Tek havuz:** ⚡ ile beslenen bütün işler (🧪 test, 🗂️ veri seti, 💼 yan iş) aynı havuzdan beslenir. Haftalık ⚡ 10 da, mesainin fazladan ⚡'si de aynı kuralla eşit bölünür. Üç iş varken "Bir gece daha": `⚡ −12 · 🧪 +4 · 🗂️ +4 · 💼 +4`. Eğitim ⚙️ havuzundan beslenir, mesai onu hızlandırmaz.
 - Elinde iş yoksa mesai seçeneği kilitli: "Elinde iş yok."
 - **Dolum:** boş ya da dinlenme haftası ⚡ +20. Sürdürülebilir tempo: 2 hafta çalış, 1 hafta dinlen, yani ortalama ⚡ 6,7/hf.
 - **Bütçe (SohbetGPT gününe kadar, 20 hafta):** 80 + 20 × boş hafta ≥ 10 × dolu hafta, yani en çok 16 dolu hafta, ⚡ ~160 iş. Küçük model yolu ⚡ 90 (🗂️ 60 + 🧪 30), Minik ⚡ 40 (🗂️ 20 + 🧪 20). Kalan ⚡ ~60 yan işe ve olaylara: 2-3 yan iş.

@@ -208,30 +208,35 @@ function eff(s,o){
  for(const k in o){const v=o[k];if(!v)continue;
   if(s.m4&&k in s.m4){const a=s.m4[k];mAdd(s,k,v);const r=Math.round(s.m4[k]-a);if(r)out.push(`${MI[k]} ${r>0?'+':'−'}${Math.abs(r)}`)}
   else if(k==='kasa'){s.cash+=v;out.push(`💸 ${v>0?'+':'−'}${money(Math.abs(v))}`)}
-  else if(k==='mesai'){/* fazla mesai: harcadığın ⚡ kadar puan elindeki işe eklenir. Emek denklemi: 1 ⚡ = 1 puan */
-   const j=mesaiJob(s);if(!j)continue;const a=s.m4.en;mAdd(s,'en',-v);const r=Math.round(a-s.m4.en);if(!r)continue;
-   addWork(s,j,r);out.push(`⚡ −${r} · ${j.ic} +${r}`)}
+  else if(k==='mesai'){/* fazla mesai: o hafta ⚡ havuzuna fazladan ⚡ girer ve normal hafta gibi
+     elindeki bütün ⚡ işlerine eşit bölünür. Emek denklemi: 1 ⚡ = 1 puan */
+   const J=mesaiJobs(s);if(!J.length)continue;const a=s.m4.en;mAdd(s,'en',-v);const r=Math.round(a-s.m4.en);if(!r)continue;
+   const P=J.map((j,i)=>Math.floor(r/J.length)+(i<r%J.length?1:0));
+   J.forEach((j,i)=>{if(P[i])addWork(s,j,P[i])});
+   out.push(`⚡ −${r}`+J.map((j,i)=>P[i]?` · ${j.ic} +${P[i]}`:'').join(''))}
   else if(k==='puan'){/* modelin puanı doğrudan artar: tavanı geçemez */
    if(s.mp){s.mp.bq=(s.mp.bq||0)+v;out.push(`🧠 +${v}`)}}
  }
  return out.length?' → '+out.join(' · '):'';
 }
 G.eff=eff;
-/* fazla mesainin gittiği iş: elindeki ilk iş (test, veri seti, yan iş) */
-function mesaiJob(s){
+/* ⚡ ile beslenen işler: test, veri seti, yan iş. Hepsi aynı havuzdan, eşit payla beslenir */
+function mesaiJobs(s){
+ const L=[];
  for(const x of asilItems(s)){
-  if(x.k==='m'&&s.mp.phase==='test')return {k:'t',ic:'🧪'};
-  if(x.k==='v')return {k:'v',ic:'🗂️'};
-  if(x.k==='g')return {k:'g',ic:'💼'};
+  if(x.k==='m'&&s.mp.phase==='test')L.push({k:'t',ic:'🧪'});
+  else if(x.k==='v')L.push({k:'v',ic:'🗂️'});
+  else if(x.k==='g')L.push({k:'g',ic:'💼'});
  }
- return null;
+ return resting(s)?[]:L;
 }
+function mesaiJob(s){return mesaiJobs(s)[0]||null}
 function addWork(s,j,pts){
  if(j.k==='t'){const m=s.mp;m.tw=Math.min(testWk(s,m)-1e-3,(m.tw||0)+pts/EL)}
  else if(j.k==='v'){const v=s.vjob;v.prog=Math.min(v.need,v.prog+pts)}
  else if(j.k==='g'){const g=s.gig,D=gigDef(g.id);g.prog=Math.min(D.wk-1e-3,(g.prog||0)+pts/EL)}
 }
-G.mesaiJob=mesaiJob;G.addWork=addWork;
+G.mesaiJob=mesaiJob;G.mesaiJobs=mesaiJobs;G.addWork=addWork;
 const noJob=s=>mesaiJob(s)?null:'Elinde iş yok.';
 
 /* ---------- aile WhatsApp grubu: yazılmış sahne değil, duruma tepki ---------- */
