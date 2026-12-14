@@ -199,12 +199,14 @@ const _modelPuan=modelPuan;
    puan = tavan × (0,2 + 0,1 × (⭐ − 1) + 0,35 × araştırma/hedef). Araştırma 🕐 saatle ölçülür. */
 /* araştırma hedefi (saat): Minik 40, Küçük 120, Orta 320 */
 function fNeed(m){return dNeed(m.size)*2}
-function qPred(s,p,fk){
- const Z=byId(MSIZE,p.size),D=DSRC[p.dsrc]||DSRC.wiki,F=fNeed(p);
- const f=Math.min(1,(fk==null?p.fk||0:fk)/F);
- return Math.round(clamp(Z.cap*(.2+.1*(D.st-1)+.35*f+(s.flags.vBonus||0))+(p.bq||0),3,Z.cap));
+/* puanın kalemleri: model boyutu, veri kalitesi, araştırma. Kartta ayrı satırlar olarak görünür */
+function qParts(s,p,fk){
+ const Z=byId(MSIZE,p.size),D=DSRC[p.dsrc]||DSRC.wiki,F=fNeed(p),f=Math.min(1,(fk==null?p.fk||0:fk)/F);
+ const boy=Math.round(Z.cap*.2),veri=Math.round(Z.cap*(.1*(D.st-1)+(s.flags.vBonus||0))),ars=Math.round(Z.cap*.35*f),arsMax=Math.round(Z.cap*.35);
+ return {boy,veri,ars,arsMax,veriMax:Math.round(Z.cap*.2),cap:Z.cap,D,F,f};
 }
-G.fNeed=fNeed;G.qPred=qPred;
+function qPred(s,p,fk){const P=qParts(s,p,fk);return Math.round(clamp(P.boy+P.veri+P.ars+(p.bq||0),3,P.cap))}
+G.fNeed=fNeed;G.qPred=qPred;G.qParts=qParts;
 if(typeof PHN!=='undefined')PHN.cila='Yayına hazır';
 G.modelPuan=modelPuan=function(s,p){
  if(G.HFT&&p.kind==='model'){const q=qPred(s,p);s.flags.vBonus=0;return q}
