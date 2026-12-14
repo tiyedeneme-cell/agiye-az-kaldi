@@ -24,9 +24,9 @@ function bot(){
  if(st.hala){s.hala=1;s.cash+=halaAmt(s)}
  const act=()=>{
   /* Deney 6: eğitim bitince 💡 dolunca (ya da SohbetGPT günü yaklaşınca) yayınla */
-  if(s.mp&&s.mp.phase==='cila'&&(st.erken||(s.mp.fk||0)>=fNeed(s.mp)||s.w>=SG_W-1))mRelease(s);
+  if(s.mp&&s.mp.phase==='cila')mRelease(s);
   let p;while((p=readyP(s))){const first=p.kind==='model'&&s.models.length===0;release(s,p,'frem');if(first)ev('flop')}
-  if(!s.mp&&!(st.wait&&(s.deliv.length||(s.hw.rig||0)<st.gpu))){for(let i=MSIZE.length-1;i>=0;i--){const z=MSIZE[i];if(canModel(s,z)&&canData(s,z.id)&&(!st.hedef||z.id===st.hedef||!canModel(s,byId(MSIZE,st.hedef))||(st.minikOnce&&!s.models.length&&!canData(s,st.hedef)))){startModel(s,z.id,'wiki',-1);break}}}
+  if(!s.mp&&!(st.wait&&(s.deliv.length||(s.hw.rig||0)<st.gpu))){for(let i=MSIZE.length-1;i>=0;i--){const z=MSIZE[i];if(canModel(s,z)&&canData(s,z.id)&&(!st.hedef||z.id===st.hedef||!canModel(s,byId(MSIZE,st.hedef))||(st.minikOnce&&!s.models.length&&!canData(s,st.hedef)))){startModel(s,z.id,'wiki',-1,st.ozYok?[]:featOpen(s));break}}}
   if(st.kira&&!s.kiraDone&&kiraTF(s)>0&&!s.deliv.length&&(s.hw.rig||0)>=st.gpu){if(kiraStart(s,st.kira))s.kiraDone=1}
   if(st.gpu&&!s.deliv.length&&(s.hw.rig||0)<st.gpu){const pr=hwPrice(s,byId(HW,'rig')),n=Math.min(st.gpu-(s.hw.rig||0),Math.floor((s.cash-st.gpuBuf)/pr));if(n>0)buyHW(s,'rig',n)}
   /* sıradaki model için veri seti: elde uygun set yoksa başlat */
@@ -36,7 +36,9 @@ function bot(){
    if(!canData(s,w.id)){const n=dNeed(w.id),src=st.kaynak&&dNeed(w.id)<=DSRC[st.kaynak].max&&dsOpen(s,st.kaynak)?st.kaynak:n<=60?'wiki':'forum';if(dsStart(s,src,n))log.ds.push(src[0]+n)}}
   /* makul oyuncu: test sırasında ve yan işteyken veri setini durdurur, eller bölünmesin */
   /* Deney 7: tek iş. Sıra stratejiye göre: yan iş (para), model araştırması (puan), veri seti */
-  {const O=openJobs(s).map(x=>x.k),ord=st.sira||['g','m','v'];const k=ord.find(x=>O.includes(x));if(k)setJob(s,k)}
+  /* araştırma ağacı: boşta düğüm varsa ilkini başlat */
+  if(!st.agacYok&&!tree(s).job){const n=treeOpen(s)[0];if(n)treeStart(s,n.id)}
+  {const O=openJobs(s).map(x=>x.k),ord=st.sira||['me','mr','g','v','r'];const k=ord.find(x=>O.includes(x));if(k)setJob(s,k)}
   s.tempo=st.mesai&&s.m4.aile>st.mesai?'m':st.rahat&&s.m4.aile<st.rahat?'r':'n';
   const offs=s.gigs.map(id=>byId(GIGS,id)).filter(g=>g&&!g.minStaff).sort((a,b)=>b.pay-a.pay);
   const train=s.mp&&s.mp.phase==='egitim';
@@ -65,8 +67,9 @@ const S={
  'Hala + 2 kasa, iş yok':{gpu:2,gpuBuf:0,hala:1,hedef:'m2',dl:'rnd'},
  'Vikipedi + mesai (🏠>40)':{gpu:0,a:'egitim',mesai:40,dl:'rnd'},
  'Hala + 2 kasa → Küçük, 🏠<40 rahat':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',rahat:40,dl:'rnd'},
- 'Hala + 2 kasa → Küçük, önce araştırma':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',sira:['m','g','v'],dl:'rnd'},
- 'Hala + 2 kasa → Küçük, hemen yayınla':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',erken:1,dl:'rnd'},
+ 'Hala + 2 kasa → Küçük, önce ağaç':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',sira:['r','me','mr','g','v'],dl:'rnd'},
+ 'Hala + 2 kasa → Küçük, önce yan iş':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',sira:['g','me','mr','v','r'],dl:'rnd'},
+ 'Hala + 2 kasa → Küçük, ağaç yok':{gpu:2,gpuBuf:0,hala:1,a:'egitim',hedef:'m2',agacYok:1,dl:'rnd'},
  'Hep ilk seçenek':{gpu:1,gpuBuf:1500,a:'egitim',dl:'ilk'},
 };
 const SEEDS=[1,7,42,99,2024,5,13,77,3,11,21,31];

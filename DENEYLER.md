@@ -300,3 +300,16 @@ Kararlar `design/is-modeli.md` dosyasında; önce `deneme/is-modeli/` tahtasınd
 - **Model puanı:** formül `tavan × (0,2 + 0,1 × (⭐ − 1) + 0,35 × araştırma/hedef)`. Garajdaki Küçük model SohbetGPT'yi (28) yakalıyordu (26–30). Şimdi araştırması tam Küçük model 18,6, forum verisiyle 21,7; hemen yayınlanan 13,6.
 - **Tempo (oyunda):** mesai düğmesi üç kademe oldu. Rahat 🕐 32 · 🏠 +3, Normal 🕐 40 · 🏠 −1, Mesai 🕐 50 · 🏠 −8. Normal tempoda 🏠 SohbetGPT gününe 40–55 arasında geliyor; hep mesai yapan bot babayla krize giriyor (0,8 kez).
 - **Çalışan enerjisi (tahtada):** çalıştığı hafta ⚡ −7, boşta +10, ⚡ 25'in altında verim %60, tatil 1 hafta ve dönünce ⚡ 100. Avatarın altında küçük çubuk; yorgunken 😮‍💨 ve kırmızı sayı. Hackathon ekibe ⚡ +20 verir. Defne oyuna yorgun başlıyor (⚡ 30), ilk karar o.
+
+## Deney 8–9: kategoriler, ustalık, model işleri, araştırma ağacı, karakter
+
+- **Kategoriler** (tek set, hem iş hem ustalık): 🛠️ Mühendislik, 🔬 Araştırma, 📣 Tanıtım. Saat tek; kategori işin üstünde. Kart kenarı ve saat kutusunun alt çizgisi kategorinin renginde.
+- **Ustalık:** saat × (0,6 + 0,2 × seviye) işe gider (1: ×0,8 · 3: ×1,2). O kategoride çalıştıkça büyür (sonraki seviye 160 × seviye saat).
+- **Karakter:** başta geçmişini seçersin. 💻 Yazılımcı 🛠️3 · 🔬1 · 📣1, 🎓 Akademisyen 🔬3, 🤝 Satışçı 📣3.
+- **Model:** makine eğitimi (⚙️) ve modelin iki işi (🔬 araştırma, 🛠️ mühendislik) bitince hazır olur. Makine biterse model senin işini bekler. Puan = 📐 boyut (tavanın %45'i) + ⭐ veri + özellikler. Rakip çizgisi ve eşik yok.
+- **Araştırma ağacı:** her düğüm bir 🔬 işi; yalnızca önkoşulu biten görünür. Türkçe tokenizer → 🇹🇷, Prompt hijacking güvenliği → 🛡️, İnce ayar → 🎯, Karışık hassasiyet → ⚙️ −25%, RLHF (SohbetGPT gününden sonra) → 🙋.
+- **Özellikler:** model başlarken eklenir, işi büyütür: 🇹🇷 🔬 +30 · 🧠 +, 🛡️ 🛠️ +30, 🎯 🔬 +40 🛠️ +10 · 🧠 +. Güvenliksiz model yayından 2–4 hafta sonra %60 ihtimalle skandal çıkarır.
+
+### Simülasyon
+- Küçük model, modeli öne alan bot: model 14. haftada hazır, SohbetGPT gününde ortalama 🧠 12 (forumla 15); 12 oyunun 3'ü iflas.
+- Aynı yol, yan işi öne alan bot: 🧠 12, iflas yok. Önce ağaç: iflas. Tek iş kuralı para ile model arasında gerçek bir seçim yaratıyor.
