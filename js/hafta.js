@@ -163,7 +163,7 @@ function hWeek(s,R){
  const cd=(k,w)=>s.flags[k]==null||s.w-s.flags[k]>=w;
  if(s.m4.en<=0&&!rest)qEv(s,R,'tukenme');
  if(s.m4.aile<=10&&cd('babaW',12)){s.flags.babaW=s.w;qEv(s,R,'baba')}
- if(s.m4.itb<=0&&cd('itbW',10)){s.flags.itbW=s.w;qEv(s,R,'itbDip')}
+ if(s.m4.itb<=5&&cd('itbW',10)){s.flags.itbW=s.w;qEv(s,R,'itbDip')}
  if(s.m4.inc<=0&&cd('dipW',8)){s.flags.dipW=s.w;qEv(s,R,'dip')}
  for(const x of A1NEWS)if(s.w===x.w&&!s.flags['n'+x.w]){s.flags['n'+x.w]=1;addNews(s,x.t);R.notes.push('📰 '+x.t);if(x.inc)mAdd(s,'inc',x.inc)}
  if(s.w>=SG_W&&!s.flags.sgDone)qEv(s,R,'sohbetgun');
@@ -269,17 +269,19 @@ G.buyHW=buyHW=function(s,id,n){const ok=_buyHW(s,id,n);if(ok&&G.HFT&&!s.flags.gp
 /* ---------- aile üyeleri ---------- */
 Object.assign(NPC,{
  anne:{n:'Annem',r:'Aile grubunun yöneticisi'},baba:{n:'Babam',r:'Garajın asıl sahibi'},
- eniste:{n:'Cevdet Enişte',r:'Bankacı, 22 yıldır aynı şubede'},ozan:{n:'Kuzen Ozan',r:'Lise son, her şeyi bilir'}
+ eniste:{n:'Cevdet Enişte',r:'Bankacı, 22 yıldır aynı şubede'},ozan:{n:'Kuzen Ozan',r:'Lise son, her şeyi bilir'},
+ cem:{n:'Cem',r:'Mahalleden arkadaşın, hep balkonda'}
 });
 if(typeof TOONS!=='undefined'){
  TOONS.baba={sk:2,hd:'square',hr:'side',hc:'#8f8a86',hs:'#bdb8b2',mu:1,of:'sweater',oc:'#7a5c3e',ex:'frown'};
  TOONS.anne={sk:1,hd:'round',hr:'bob',hc:'#5a3a26',of:'cardigan',oc:'#2a9d8f',sc:'#fff',ex:'grin'};
  TOONS.eniste={sk:2,hd:'round',hr:'bald',mu:1,gl:'square',of:'suit',oc:'#5b5f6b',tc:'#8a1c2b',ex:'smirk'};
  TOONS.ozan={sk:1,hd:'round',hr:'cap',hc:'#222',cc:'#5b4bff',of:'hoodie',oc:'#ff8a3c',ex:'grin',phone:1};
+ TOONS.cem={sk:2,hd:'round',hr:'messy',hc:'#2b1d14',of:'tee',oc:'#3b6e4a',ex:'calm',bags:1};
 }
-if(typeof PORT_BG!=='undefined')Object.assign(PORT_BG,{baba:'#e6dccf',anne:'#d6f0ea',eniste:'#e3e6ee',ozan:'#ffe3cc'});
-if(typeof VOICE!=='undefined')Object.assign(VOICE,{baba:[210,'square'],anne:[560,'triangle'],eniste:[260,'square'],ozan:[480,'sawtooth']});
-if(typeof SCN_WHO!=='undefined')Object.assign(SCN_WHO,{baba:'garage',anne:'garage',eniste:'garage',ozan:'garage'});
+if(typeof PORT_BG!=='undefined')Object.assign(PORT_BG,{baba:'#e6dccf',anne:'#d6f0ea',eniste:'#e3e6ee',ozan:'#ffe3cc',cem:'#d9e8dc'});
+if(typeof VOICE!=='undefined')Object.assign(VOICE,{baba:[210,'square'],anne:[560,'triangle'],eniste:[260,'square'],ozan:[480,'sawtooth'],cem:[300,'triangle']});
+if(typeof SCN_WHO!=='undefined')Object.assign(SCN_WHO,{baba:'garage',anne:'garage',eniste:'garage',ozan:'garage',cem:'balkon'});
 
 /* Perde 1 ayarları: ilk model daha çabuk biter, teşvik kasayı tek başına doldurmaz */
 if(G.HFT){byId(MSIZE,'m1').work=3;G.YZH=8000}
@@ -316,9 +318,14 @@ Object.assign(EV,{
   ['nar','Pazartesi sabahı alarm çaldı. Kalkamadın. Salı da kalkamadın.'],
   ['kaan','Ben de doktoramın son yılında böyle olmuştum. Bir hafta tamamen ara ver. Model bekler, ekran kartı bekler. Sen beklemezsin.']],
   ch:[{t:'Bir hafta dinlen',d:'Bu hafta hiçbir iş ilerlemez  ·  '+dots('en+','inc'),fx:s=>{s.restW=s.w+1;aPost(s,'anne','Çorba getirdim, kapının önüne bıraktım. Kapıyı çalmadım, uyuyorsundur.');return 'Bir hafta uyudun. Annen her gün çorba getirdi. Model bu arada hiçbir şey öğrenmedi, sen öğrendin.'+eff(s,{en:55,inc:-5})}}]},
- itbDip:{t:'Kimse seni ciddiye almıyor',scene:'garage',who:'kaan',lines:s=>[
-  ['nar','Mehmet abi yeğenine site yaptırmış. Meetup grubundan "aktif değil" diye çıkarılmışsın. Y\'deki son paylaşımın 3 kez görüntülendi. Üçü de sensin.'],
-  ['kaan','İnsanlar seni unutmadı, hiç öğrenmedi. Onlara bir şey göstermemiz lazım.']],
+ itbDip:{t:'Gece bir, balkon',scene:'balkon',who:'cem',lines:s=>[
+  ['nar','Cem iki çay koydu. Şehrin bütün ışıkları yanık, hiçbiri sana bakmıyor.'],
+  ['cem','Kanka, Y\'deki son paylaşımın 3 kez görüntülenmiş. Üçü de senmişsin.'],
+  ['sen','♪ Ne iş bulabildim... ne aşkı bulabildim...'],
+  ['cem','♪ Ne bir model eğitebildin...'],
+  ['sen','♪ Ne de bir yatırımcı...'],
+  ['nar','Alt kattan biri camı açıp "yeter!" diye bağırdı. Sonra camı kapattı. Sonra yine açtı: "Devam edin, güzeldi."'],
+  ['cem','Kalk kanka. Mahalle seni tanımıyorsa mahalleye git. Kahvehaneye bir masa kuralım.']],
   txt:'Ne yapacaksın?',
   ch:[{t:'Kahvehanede ücretsiz demo günü yap',d:'✋ 1 hafta  ·  '+dots('itb+','en'),lock:s=>s.gig?'Elin dolu.':null,fx:s=>{startGig(s,'demo');return 'Kahvehaneye bir masa kurdun. Afiş hazır: "Yapay zekâya ne sorarsan sor". Takvimine bir hafta yazıldı.'}},
       {t:'Bekle, model konuşsun',d:dots('inc','itb'),fx:s=>'Bekledin. İnternetin hafızası balık kadar, ama balıklar da bir gün seni hatırlar.'+eff(s,{inc:-8,itb:6})}]},

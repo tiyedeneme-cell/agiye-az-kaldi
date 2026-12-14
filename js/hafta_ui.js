@@ -201,7 +201,7 @@ function fxChips(c){
  const rng=(k,ic,f)=>{const L=D.map(d=>d[k]);const lo=Math.min(...L),hi=Math.max(...L);if(!lo&&!hi)return;
   const cls=hi<=0?'neg':lo>=0?'pos':'mix';
   out.push(`<i class="fxc ${cls}">${ic} ${lo===hi?f(lo):'🎲 '+f(lo)+'…'+f(hi)}</i>`)};
- const g=D.find(d=>d.gig);if(g){const Dg=gigDef(g.gig);out.push(`<i class="fxc">💼 ✋ ${Dg.wk*EL}${Dg.pay?' · 💰 '+money(gigPay(S,Dg)):''}</i>`)}
+ const g=D.find(d=>d.gig);if(g){const Dg=gigDef(g.gig);const rw=GRW[g.gig]||{};out.push(`<i class="fxc">💼 ✋ ${Dg.wk*EL}${Dg.pay?' · 💰 '+money(gigPay(S,Dg)):''}${rw.itb?' · 🗣️ +'+rw.itb:''}${rw.inc?' · 🔥 +'+rw.inc:''}</i>`)}
  for(const m of MET)rng(m.id,m.ic,sg);
  rng('kasa','💰',v=>v===0?'0':(v>0?'+':'−')+money(Math.abs(v)));
  rng('el','✋',sg);rng('mk','⚙️',sg);rng('rp','💡',sg);
@@ -231,6 +231,44 @@ doChoice=G.doChoice=function(i){_doChoice(i);renderTop()};
  const upd=()=>{const on=!dl.hidden;document.body.classList.toggle('dlgOn',on);
   if(on){const a=$('#top'),b=$('#kpis');const h=(a?a.offsetHeight:0)+(b?b.offsetHeight:0);document.documentElement.style.setProperty('--hdrH',h+'px')}};
  new MutationObserver(upd).observe(dl,{attributes:true,attributeFilter:['hidden']});upd()})();
+
+/* ---------- gece balkon: itibar dibe vurunca dertleşme sahnesi ---------- */
+function balkonSVG(){
+ const O='#2b2140';
+ const stars=[...Array(18)].map((_,i)=>{const x=(i*67)%400,y=8+(i*29)%60,d=(1.5+(i%5)*.6).toFixed(1);return `<circle cx="${x}" cy="${y}" r="${i%4?1.2:1.8}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${d}s" repeatCount="indefinite"/></circle>`}).join('');
+ const bld=[[0,110,46],[44,92,38],[80,120,30],[108,84,44],[150,104,34],[182,96,40],[220,116,30],[248,88,46],[292,108,36],[326,94,42],[366,112,34]];
+ const city=bld.map(([x,y,w],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${200-y}" fill="${i%2?'#1d1840':'#231d4b'}"/>`+[...Array(6)].map((_,j)=>{const wx=x+5+(j%3)*(w/3.2),wy=y+8+Math.floor(j/3)*14;return (i*7+j)%3?`<rect x="${wx.toFixed(0)}" y="${wy}" width="5" height="6" fill="#ffd36e" opacity=".75">${(i+j)%5===0?`<animate attributeName="opacity" values=".75;.1;.75" dur="${3+j}s" repeatCount="indefinite"/>`:''}</rect>`:''}).join('')).join('');
+ const glass=x=>`<path d="M${x} 150 C${x-6} 140 ${x-5} 132 ${x-2} 128 H${x+10} C${x+13} 132 ${x+14} 140 ${x+8} 150 Z" fill="#c2410c" fill-opacity=".85" stroke="${O}" stroke-width="2"/><ellipse cx="${x+4}" cy="152" rx="10" ry="3" fill="#e9e3d6" stroke="${O}" stroke-width="1.5"/>`+
+  `<path d="M${x+4} 124 q-4 -8 0 -14 q4 -6 0 -12" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"><animate attributeName="d" values="M${x+4} 124 q-4 -8 0 -14 q4 -6 0 -12;M${x+4} 124 q4 -8 0 -14 q-4 -6 0 -12;M${x+4} 124 q-4 -8 0 -14 q4 -6 0 -12" dur="3s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".5;.1;.5" dur="3s" repeatCount="indefinite"/></path>`;
+ return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" class="csv" aria-hidden="true"><defs><linearGradient id="bk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0820"/><stop offset="1" stop-color="#33265e"/></linearGradient><radialGradient id="bk2"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>
+ <rect width="400" height="200" fill="url(#bk1)"/>${stars}<circle cx="330" cy="40" r="40" fill="url(#bk2)"/><circle cx="330" cy="40" r="15" fill="#fff3c4"/><circle cx="336" cy="36" r="13" fill="#0f0b28" opacity=".9"/>
+ ${city}
+ <rect x="0" y="158" width="400" height="42" fill="#3a2f55"/><path d="M0 158 H400" stroke="#8b7bb8" stroke-width="4"/>${[...Array(21)].map((_,i)=>`<path d="M${i*20} 158 V200" stroke="#5a4c80" stroke-width="3"/>`).join('')}
+ <rect x="172" y="152" width="56" height="6" rx="2" fill="#6b4532" stroke="${O}" stroke-width="2"/><path d="M180 158 V190 M220 158 V190" stroke="#6b4532" stroke-width="4"/>${glass(182)}${glass(206)}</svg>`;
+}
+const _stageBG=stageBG;
+stageBG=G.stageBG=function(k,s,e){return k==='balkon'?balkonSVG():_stageBG(k,s,e)};
+const _lineMood=lineMood;
+lineMood=G.lineMood=function(txt,id){return /♪|bulabild|unutmadı|tanımıyor/.test(txt||'')?'sad':_lineMood(txt,id)};
+/* hüzünlü, uydurma bir hicaz cümlesi: titreşimli üçgen dalga, yankıyla */
+function arabesk(){
+ if(!A.ctx||!A.sfx)return;const c=A.ctx,t0=c.currentTime+.05;
+ const N=[[69,.5],[70,.35],[66,.35],[67,.7],[66,.35],[63,.35],[62,1.4]];let t=t0;
+ for(const [m,d] of N){const o=c.createOscillator(),v=c.createGain(),l=c.createOscillator(),lg=c.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(mtof(m),t);l.frequency.value=5.5;lg.gain.value=6;l.connect(lg);lg.connect(o.frequency);
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.16,t+.06);v.gain.exponentialRampToValueAtTime(.001,t+d*1.1);
+  o.connect(v);v.connect(A.fx);if(A.echo)v.connect(A.echo);o.start(t);l.start(t);o.stop(t+d*1.2);l.stop(t+d*1.2);t+=d}
+}
+G.arabesk=arabesk;
+const _stepDlg2=stepDlg;
+stepDlg=G.stepDlg=function(){
+ _stepDlg2();const d=DQ;if(!d||d.phase!=='lines')return;
+ const st=document.querySelector('#dlg .cst');if(st&&st.classList.contains('k-balkon')&&!st.querySelector('.rain'))st.insertAdjacentHTML('beforeend','<i class="rain"></i>');
+ const ln=d.lines[d.i];if(!ln||!/^♪/.test(ln[1]))return;
+ const bx=document.querySelector('#dlg .cbx');if(bx)bx.classList.add('lyr');
+ if(st)st.insertAdjacentHTML('beforeend',['♪','♫','♪'].map((n,i)=>`<i class="nota" style="left:${30+i*18}%;animation-delay:${i*.4}s">${n}</i>`).join(''));
+ if(!d.sung)d.sung={};if(!d.sung[d.i]){d.sung[d.i]=1;if(d.i===d.lines.findIndex(l=>/^♪/.test(l[1])))arabesk()}
+};
 
 /* ---------- stil ---------- */
 const st=document.createElement('style');
@@ -313,6 +351,16 @@ st.textContent=`
 #kpis .pill.mt{position:relative;overflow:visible}.mpop{position:absolute;right:6px;top:-17px;font-style:normal;font-weight:900;font-size:16px;pointer-events:none;animation:mpop 1.8s ease-out forwards;text-shadow:0 1px 0 #fff}.mpop.neg{color:var(--rd)}.mpop.pos{color:var(--gr)}
 @keyframes mpop{0%{opacity:0;transform:translateY(8px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.35)}75%{opacity:1;transform:translateY(-6px)}100%{opacity:0;transform:translateY(-16px)}}
 body.dlgOn #dlg{top:var(--hdrH,0px);border-radius:0}body.dlgOn #dlg.cut .db{max-height:calc(100dvh - var(--hdrH,0px) - 6px)}
+.cst.k-balkon{animation:bkzoom 14s ease-out both}.cst.k-balkon .csv{filter:saturate(.9)}
+@keyframes bkzoom{0%{transform:scale(1)}100%{transform:scale(1.04)}}
+.cst.k-balkon .cc{animation:bksway 4s ease-in-out infinite;transform-origin:50% 100%}.cst.k-balkon .cc.r{animation-delay:-2s}
+@keyframes bksway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+.cst .rain{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(190,200,255,.18) 14px 15px);background-size:60px 60px;animation:rain .45s linear infinite;mix-blend-mode:screen}
+@keyframes rain{to{background-position:-16px 60px}}
+.cst .nota{position:absolute;bottom:40%;font-style:normal;font-size:26px;color:#ffd36e;text-shadow:0 0 8px rgba(255,211,110,.7);pointer-events:none;animation:nota 3s ease-out infinite}
+@keyframes nota{0%{opacity:0;transform:translate(0,10px) rotate(-10deg)}20%{opacity:1}100%{opacity:0;transform:translate(24px,-90px) rotate(15deg)}}
+.cbx.lyr p{font-style:italic;font-size:1.2em;font-weight:800;letter-spacing:.01em;animation:lyr 1.2s ease-out both}
+@keyframes lyr{0%{opacity:0;letter-spacing:.2em}100%{opacity:1;letter-spacing:.01em}}
 .dsl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.dsc{display:flex;align-items:center;gap:5px;border:2px solid var(--ln);background:var(--sf);border-radius:12px;padding:5px 9px;font:inherit;color:inherit}.dsc[disabled]{opacity:1}.dsc.on{border-color:var(--co)}.dsc i{font-style:normal}.dsc small{font-size:10px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ofr{background:var(--sf2);border-radius:14px;padding:6px 12px}.ofr p{margin:6px 0;font-size:13.5px}
