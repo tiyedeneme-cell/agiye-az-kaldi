@@ -39,7 +39,7 @@ const EV={
   ['memur','Model nerede oturuyor, onu soruyoruz. Şaka şaka. Ama form öyle.'],
   ['memur',`Onaylanırsa ${money(YZH)} destek. Şartı var: 6 ay içinde en az bir kişiyi işe alacaksınız. Almazsanız yarısını geri ödersiniz.`]],
   txt:'Başvuracak mısın? Evrak işleri 3 hafta sürer, o sürede sen biraz yavaşlarsın.',
-  ch:[{t:'Başvur',d:s=>`6 hafta sonra ${money(YZH)}. Şart: 6 ayda 1 kişi işe al.${G.HFT?' Evrak işi bir yan iş gibi blok ister.':''}`,fx:s=>{s.grants.yzh={wait:6};if(!s.gig)s.gig={id:'evrak',left:3,staff:false};return 'Formu doldurdun. Memur dosyayı yığının en üstüne koydu. Sonra yığını çevirdi.'}},
+  ch:[{t:'Başvur',d:s=>`6 hafta sonra ${money(YZH)}. Şart: 6 ayda 1 kişi işe al.`,fx:s=>{s.grants.yzh={wait:6};if(!s.gig)s.gig={id:'evrak',left:3,staff:false};return 'Formu doldurdun. Memur dosyayı yığının en üstüne koydu. Sonra yığını çevirdi.'}},
       {t:'Uğraşamam',d:'Para yok, evrak da yok.',fx:s=>'Kapıdan çıkarken sıradaki adam "bana da ChatGPT yazsın formu" diyordu.'}]},
  hala:{t:'Hala geldi',scene:'garage',who:'hala',cond:s=>s.cash<2500&&!s.hala&&s.w>=6,lines:s=>[
   ['hala','Garajda ne yapıyorsun sen? Annen her şeyi anlattı. Şu yapay zekâ işi.'],

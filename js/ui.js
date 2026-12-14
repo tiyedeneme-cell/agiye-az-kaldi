@@ -161,14 +161,14 @@ function projCard(s,p){
  return card(`${ic} ${p.kind==='model'?'Model':'Ürün'} projesi`,`<h3>${esc(nm)}</h3><div class="phs">${st}</div>${bar(pr,1,'var(--co)','lg')}<p class="eta">⏱️ ~${weeksLeft(s,p)} hafta${det}</p>`,'hl');
 }
 function gigCard(s){
- const g=byId(GIGS,s.gig.id)||{n:'Teşvik evrakı',pay:0,wk:3};if(G.HFT)gigInit(s);const tot=G.HFT&&s.gig.need?s.gig.need:Math.max(s.gig.left,g.wk||s.gig.left),done=G.HFT&&s.gig.need?s.gig.prog:tot-s.gig.left;
- return card('💼 Yan iş',`<h3>${esc(g.n)}</h3><div class="phs"><span class="on">Çalışılıyor</span><span>Ödeme</span></div>${bar(done,tot,'var(--co)','lg')}<p class="eta">${G.HFT&&!s.gig.staff?(s.gig.left>=99?'⚠️ İlerlemiyor: Yan iş\'e blok ver':`⏱️ ~${s.gig.left} hafta`):`⏱️ ~${s.gig.left} hafta`}${g.pay?` · 💰 ${money(gigPay(s,g))}`:''} · ${s.gig.staff?'bir çalışan gider':G.HFT?'Yan iş bloklarınla ilerler':'sen yarı hızdasın'}</p>`,'hl job');
+ const g=byId(GIGS,s.gig.id)||{n:'Teşvik evrakı',pay:0,wk:3},tot=Math.max(s.gig.left,g.wk||s.gig.left);
+ return card('💼 Yan iş',`<h3>${esc(g.n)}</h3><div class="phs"><span class="on">Çalışılıyor</span><span>Ödeme</span></div>${bar(tot-s.gig.left,tot,'var(--co)','lg')}<p class="eta">⏱️ ~${s.gig.left} hafta${g.pay?` · 💰 ${money(gigPay(s,g))}`:''} · ${s.gig.staff?'bir çalışan gider':'sen yarı hızdasın'}</p>`,'hl job');
 }
 function projCards(s,ofis){
  let h='';
  if(s.mp)h+=projCard(s,s.mp);
  if(s.pp)h+=projCard(s,s.pp);
- if(s.gig)h+=gigCard(s);
+ if(s.gig||(G.HFT&&s.kgig))h+=gigCard(s);
  if(ofis&&!s.mp&&!s.pp)h+=card('Proje',`<p class="mut">Şu an bir proje yok. Ekip ve bilgisayar boşta bekliyor.</p>${btn('tab','proje','Yeni proje başlat','pri wide')}`,'hl');
  return h;
 }
@@ -243,10 +243,10 @@ function tPara(){
  const rv=s.prods.filter(p=>p.users>0).map(p=>ln(esc(p.n),money(prodRev(s,p)))).join('')+(s.rentOut?ln('GPU kirası',money(idleTF(s)*RENT_TF)):'')+(s.grants.tf&&s.grants.tf.on?ln('TEKNOFON desteği',money(4000)):'')+(s.shady.veri?ln('Veri satışı 🤫',money(veriIncome(s))):'');
  h+=card('Bu ayın hesabı',`<h4>Gelir</h4>${rv||'<p class="mut">Henüz gelir yok.</p>'}<h4>Gider</h4>${ln('Geçimin',money(c.live))}${c.sal?ln(`Maaşlar (${s.staff.length} kişi)`,money(c.sal)):''}${c.rent?ln('Ofis kirası',money(c.rent)):''}${c.host?ln('GPU barındırma ve elektrik',money(c.host)):''}${c.cloud?ln('Bulut',money(c.cloud)):''}${c.loan?ln('Kredi faizi',money(c.loan)):''}
  `);
- h+=CL(2)+(s.gig?gigCard(s):'')+card('💼 Yan işler'+ib('gig'),it('gig','Projeler sürerken ek iş alıp para kazanabilirsin. Aynı anda bir yan iş.')+s.gigs.map(id=>{const g=byId(GIGS,id);return row(ICON('pitch'),esc(g.n),`<b>${money(gigPay(s,g))}</b> · ${g.wk} hafta${G.HFT&&!g.minStaff?' (2 blokla)':''} · ${g.minStaff?'bir çalışan gider':G.HFT?'Yan iş bloklarınla ilerler':'sen yarı hızdasın'}`,btn('gig',id,'Al','sm',!!s.gig))}).join(''),'',"gigCard");
+ h+=CL(2)+(s.gig||(G.HFT&&s.kgig)?gigCard(s):'')+(G.HFT?gigList(s):card('💼 Yan işler'+ib('gig'),it('gig','Projeler sürerken ek iş alıp para kazanabilirsin. Aynı anda bir yan iş.')+s.gigs.map(id=>{const g=byId(GIGS,id);return row(ICON('pitch'),esc(g.n),`<b>${money(gigPay(s,g))}</b> · ${g.wk} hafta · ${g.minStaff?'bir çalışan gider':'sen yarı hızdasın'}`,btn('gig',id,'Al','sm',!!s.gig))}).join(''),'',"gigCard"));
  if(s.prods.some(p=>p.type!=='api'))h+=shadyCard(s);
  let f='';
- f+=row(P('hala',s),'Nermin Hala',s.hala?'Hala bir kez yardım etti. Bir daha istemek ayıp.':`Bir kez, ${money(halaAmt(s))}${G.HFT?' (ailenin gözünde ne kadar iyiysen o kadar)':''}. Karşılığında her ay arayacaksın.`,btn('halaAsk',null,'İste','sm ghost',!!s.hala||!s.seen.intro));
+ f+=row(P('hala',s),'Nermin Hala',s.hala?'Hala bir kez yardım etti. Bir daha istemek ayıp.':`Bir kez, ${money(halaAmt(s))}${G.HFT?' (ailenle aran ne kadar iyiyse o kadar)':''}. Karşılığında her ay arayacaksın.${G.HFT&&s.m4&&s.m4.aile<25&&!s.hala?' 🔒 Ailenle aran kötü, halan da duydu.':''}`,btn('halaAsk',null,'İste','sm ghost',!!s.hala||!s.seen.intro||(G.HFT&&s.m4&&s.m4.aile<25)));
  if(s.seen.tesvik!=null)f+=row(ICON('lobby'),'Yerli YZ Hamlesi',s.grants.yzh?(s.grants.yzh.wait>0?`Başvuru değerlendiriliyor: ${s.grants.yzh.wait} hafta`:'Teşvik alındı. Şart: 6 ayda en az 1 çalışan.'):'Başvurmadın.','');
  f+=row(ICON('lobby'),'TEKNOFON Ar-Ge desteği','12 ay boyunca ayda 4 bin $. Şart: en az 1 çalışan ve 6 aylık şirket.',s.grants.tf?`<span class="tag">${s.grants.tf.wait>0?s.grants.tf.wait+' hf':s.grants.tf.on?s.grants.tf.left+' ay':'bitti'}</span>`:btn('tfApply',null,'Başvur','sm',s.staff.length<1||s.w<24));
  f+=row(ICON('loan'),'Banka kredisi',`Aylık %3 faiz. Borç: ${money(s.loan)}. Çekebileceğin: ${money(loanCap(s))}`,`<div class="stp">${btn('loan',null,'Çek','sm ghost',loanCap(s)<=0)}${btn('repay',null,'Öde','sm ghost',s.loan<=0||s.cash<s.loan)}</div>`);

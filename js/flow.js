@@ -35,7 +35,7 @@ function stepDlg(){
   if(chs.length===1&&!txt&&d.lines.length){box.innerHTML=box.innerHTML.replace(/<button class="b pri wide" data-a="dnext">Devam<\/button>/,'')+`<button class="b pri wide" data-a="dch" data-v="0">${esc(chs[0].t)}</button>`;return}
   const v=dispWho(w);$('#dlg').classList.add('cut');
   box.innerHTML=`<div class="dh"><span>${esc(e.t)}</span></div>`+cutStage(d,s,txt?(w==='nar'?'nar':v):'sen',txt?lineMood(txt,v):'n')+(txt?(w==='nar'?`<div class="cbx nar"><p>${esc(txt)}</p></div>`:`<div class="cbx ${d.cast&&d.cast[1]===v?'rt':''}" style="--cc:${PORT_BG[v]||'#ffc23c'}"><b>${esc(nm(v))}<small>${esc(rl(v))}</small></b><p>${esc(txt)}</p></div>`):'')+
-  `<div class="chs">${chs.map((c,i)=>{const dd=typeof c.d==='function'?c.d(s):c.d;return `<button class="ch" data-a="dch" data-v="${i}"><b>${esc(c.t)}</b>${dd?`<small>${esc(dd)}</small>`:''}</button>`}).join('')}</div>`;
+  `<div class="chs">${chs.map((c,i)=>{const dd=typeof c.d==='function'?c.d(s):c.d;let lk=null;try{lk=c.lock?c.lock(s):null}catch(x){}return lk?`<button class="ch lk" disabled><b>🔒 ${esc(c.t)}</b><small>${esc(lk)}</small></button>`:`<button class="ch" data-a="dch" data-v="${i}"><b>${esc(c.t)}</b>${dd?`<small>${esc(dd)}</small>`:''}</button>`}).join('')}</div>`;
   return;
  }
  if(d.phase==='result'){
@@ -125,7 +125,7 @@ function modelModal(keep){
  const s=S;if(!NM)NM={size:MSIZE.filter(z=>canModel(s,z)).slice(-1)[0].id,data:'wiki'};
  const tot=totalTF(s);
  const Z=byId(MSIZE,NM.size);
- const wk=Z.dw+Math.ceil(workOf(s,Z)/Math.max(.01,tot*s.share*trainEff(s)))+testWk(s,{kind:'model',size:Z.id});
+ const wk=Z.dw+Math.ceil(workOf(s,Z)/Math.max(.01,tot*s.share))+testWk(s,{kind:'model',size:Z.id});
  const cost=NM.data==='lic'?Z.lic:0;
  const nOk=MSIZE.filter(z=>canModel(s,z)).length,nxt=MSIZE[nOk];
  modal(`<h2>🧠 Model eğit</h2>
