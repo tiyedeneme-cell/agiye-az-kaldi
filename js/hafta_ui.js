@@ -19,13 +19,14 @@ function nextSize(s){const L=MSIZE.filter(z=>canModel(s,z));return (L.length?L[L
 function ellerCard(s){
  hInit(s);const L=asilItems(s),m=s.mp,tr=m&&m.phase==='egitim',y=L.length>=2,r=handRate(s),rest=resting(s);
  const er=(ic,n,v,right,cls)=>`<div class="er${cls?' '+cls:''}"><i>${ic}</i><b>${n}</b><span>${v}</span>${right||''}</div>`;
- let h='';
+ let h=`<div class="cap"><b>Ellerin</b><span>✋ ${rest?0:Math.round(EL*hMul(s))}/hf</span></div>`;
  if(rest)h+=er('😴','Dinleniyorsun','');
  else if(!L.length)h+=er('🙌','Boş','⚡ +8 · 🏠 +4','', 'bos');
- else h+=L.map(x=>er(x.ic,esc(x.n),`+${r} ✋${y?' <em>½</em>':''}`,x.k==='v'?btn('vprep',null,'Bırak','sm ghost'):'',y?'yar':'')).join('');
+ else h+=L.map(x=>er(x.ic,esc(x.n),`+${r} ✋`,x.k==='v'?btn('vprep',null,'Bırak','sm ghost'):'',y?'yar':'')).join('');
  if(!s.vprep&&!rest)h+=btn('vprep',null,'🗂️ Veri işle','sm ghost wide');
  const sz=m?null:nextSize(s),nd=sz?dNeed(sz):0;
  h+=er('🗂️','Veri',`${Math.floor(s.vdepo)}${sz?` / ${nd}`:''}`)+(sz?bar(s.vdepo,nd,'var(--co)','sm'):'');
+ h+=`<div class="cap"><b>Makinen</b><span>⚙️ ${num(Math.round(totalTF(s)*s.share*MK))}/hf</span></div>`;
  const mk=num(mkRate(s)),ko=kiraOn(s);
  if(ko){const k=s.kira;h+=er('⚙️','Makine',`🔑 ${Math.ceil((k.until-s.w)/WPM)} ay · +${money(k.tf*k.rate)}/ay`,'','kir')}
  if(tr)h+=er('⚙️','Makine',`+${mk} ⚙️`,'','on')+bar(m.work*MK,recipe(s,m).w,'var(--bl)','sm');
@@ -87,18 +88,12 @@ G.gigCard=gigCard=function(s){
  const g=s.gig,D=gigDef(g.id),y=asilItems(s).length>=2;
  return card('💼 Yan iş',`<h3>${esc(D.n)}</h3>${bar(g.prog||0,D.wk,'var(--co)','lg')}<p class="eta">✋ ${Math.round((g.prog||0)*EL)}/${D.wk*EL} · ⏱️ ~${g.left} hafta${D.pay?` · 💰 ${money(gigPay(s,D))}`:''}</p>`,'hl job');
 };
-function gigCost(s,id){
- const b=plan(s,8),w=plan(s,8,id),dm=s.mp&&b.mReady!=null&&w.mReady!=null?w.mReady-b.mReady:0;
- return {dm,wk:w.gaDone,sp:asilItems(s).length>=1};
-}
 function gigList(s){
  const busy=!!s.gig||s.kBan>s.w;
  const rows=s.gigs.map(id=>{const D=byId(GIGS,id);if(!D)return '';const rw=GRW[id]||{};
-  const ex=(rw.itb?` · 🗣️ +${rw.itb}`:'')+(rw.inc?` · 🔥 +${rw.inc}`:'')+(rw.veri?' · 🧠 +':'');
+  const ex=(rw.itb?` · 🗣️ +${rw.itb}`:'')+(rw.inc?` · 🔥 +${rw.inc}`:'')+(rw.veri?' · 🗂️ +10':'');
   if(D.minStaff)return row(ICON('pitch'),esc(D.n),`💰 ${money(gigPay(s,D))} · 👤 ${D.wk} hf`,btn('gig',id,'Al','sm',!!s.gig));
-  const c=busy?null:gigCost(s,id);
-  const cost=c?`${c.wk?` · ⏱️ ${c.wk} hf`:''}${s.mp?(c.dm>0?` · <span class="neg">🧠 +${c.dm} hf</span>`:' · <span class="pos">🧠 ±0</span>'):''}${c.sp?' · <span class="neg">⚡ −6/hf</span>':''}`:'';
-  return row(ICON('pitch'),esc(D.n),`💰 ${D.pay?money(gigPay(s,D)):'0'} · ✋ ${D.wk*EL}${cost}${ex}`,btn('gig',id,'Al','sm',busy))}).join('');
+  return row(ICON('pitch'),esc(D.n),`💰 ${D.pay?money(gigPay(s,D)):'0'} · ✋ ${D.wk*EL}${ex}`,btn('gig',id,'Al','sm',busy))}).join('');
  return ellerCard(s)+card('💼 Yan işler',(rows||'<p class="mut">Ay sonunda yeni teklifler gelir.</p>'),'','gigCard');
 }
 G.gigList=gigList;
@@ -167,6 +162,7 @@ st.textContent=`
 .er span{font-weight:800;font-size:13.5px;white-space:nowrap}.er span em{font-style:normal;background:var(--rd);color:#fff;border-radius:8px;padding:0 5px;font-size:11px}
 .er .b{flex:none}.er.yar b{color:var(--neg)}.er.bos b,.er.bos span{color:var(--mut)}.er.on span{color:var(--bl)}.er.kir span{color:var(--pos)}
 .card.eller .bar{margin:0 0 4px 38px}
+.cap{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 2px;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.cap:first-child{margin-top:0}.cap span{font-size:14px;color:var(--ink);text-transform:none;letter-spacing:0}
 .card.eller{padding:12px 14px}
 .ln1,.ln2{display:flex;align-items:center;gap:8px;min-height:52px}.ln2{margin-top:6px;border-top:1px dashed var(--ln);padding-top:8px}
 .hands{display:flex;gap:6px;flex:none}
