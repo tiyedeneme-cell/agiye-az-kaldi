@@ -14,6 +14,7 @@ const EV={
   ['kaan','Ben Kaan. Otuz yıl üniversitede yapay zekâ anlattım, şimdi emekliyim ve canım sıkılıyor. Sana yardım edeceğim.'],
   ['kaan','Önce şunu bil: yapay zekâ modeli, çok büyük bir metin yığınını okuyup bir sonraki kelimeyi tahmin etmeyi öğrenen bir programdır. Buna "eğitim" diyoruz.'],
   ['kaan','Eğitim için hesaplama gücü lazım. Senin elinde tek bir oyuncu ekran kartı var. Bununla ancak minik bir model çıkar. Ama başlamak lazım.'],
+  ...(G.HFT?[['kaan','Bir de şunu bil: haftada 40 saatin var. Her iş saatle ölçülür; veri seti hazırlamak 80 saat, yani iki hafta. Aynı anda tek işe bakabilirsin. Saatini en üstte görürsün.']]:[]),
   ['kaan','Ben her adımda parmağımla göstereceğim. Hadi, ilk modelini eğitelim.']],
   ch:[{t:'Başlayalım',fx:s=>{s.unl.para=1;return ''}}]},
  tutShare:{t:'Sunucu payı nedir?',tut:1,lines:s=>[

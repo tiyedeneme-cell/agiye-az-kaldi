@@ -24,7 +24,11 @@ function hInit(s){
  if(s.vsets==null){s.vsets=s.vdepo>=20?[{src:'wiki',n:Math.floor(s.vdepo)}]:[];delete s.vdepo;delete s.vprep}
  if(s.vjob===undefined)s.vjob=null;
 }
-function mAdd(s,k,v){hInit(s);const o=s.m4[k];s.m4[k]=clamp(o+v,0,100);if(!s.mD)s.mD={};s.mD[k]=(s.mD[k]||0)+(s.m4[k]-o)}
+/* çubuk değişir; nedeni (G.mWhy) varsa çubuğun menüsünde görünsün diye saklanır */
+function mAdd(s,k,v,why){hInit(s);const o=s.m4[k];s.m4[k]=clamp(o+v,0,100);if(!s.mD)s.mD={};const d=s.m4[k]-o;s.mD[k]=(s.mD[k]||0)+d;
+ why=why||G.mWhy;if(!d||!why)return;if(!s.mH)s.mH=[];const t=s.mH.find(x=>x.k===k&&x.why===why&&x.w===s.w);
+ if(t)t.v+=d;else s.mH.unshift({k,v:d,why,w:s.w});s.mH=s.mH.slice(0,40)}
+G.mWhy=null;
 /* ikilem seçeneklerinin altındaki noktalar: hangi çubuk oynar, yönü söylenmez. ⬤ = büyük etki */
 function dots(){return [...arguments].map(k=>{const b=k.endsWith('+');k=k.replace('+','');return MI[k]+(b?'⬤':'●')}).join('  ')}
 G.dots=dots;G.mAdd=mAdd;G.hInit=hInit;
@@ -96,7 +100,7 @@ G.weeksLeft=weeksLeft=function(s,p,x){if(G.HFT&&p&&p===s.mp){const r=plan(s,1).m
 
 /* ---------- yan işin ilerlemesi ---------- */
 function gigDone(s,R,g,lane){
- const D=gigDef(g.id),rw=GRW[g.id]||{};let py=D.pay?gigPay(s,D):0,m=1,late=0;
+ const D=gigDef(g.id),rw=GRW[g.id]||{};let py=D.pay?gigPay(s,D):0,m=1,late=0;const w0=G.mWhy;G.mWhy='💼 '+D.n;
  if(lane==='a'){late=Math.max(0,(s.w+1-g.w0)-Math.ceil(D.wk*1.5));if(late>0&&py){m=Math.max(.5,1-.1*late);py=Math.round(py*m)}}
  s.cash+=py;const fx=[];
  if(rw.itb){mAdd(s,'itb',rw.itb);fx.push('🗣️ +'+rw.itb)}
@@ -106,7 +110,7 @@ function gigDone(s,R,g,lane){
  mAdd(s,'inc',3);
  R.notes.push(`💼 Bitti: ${D.n}.${py?' +'+money(py):''}${m<1?` (geç kaldın, ödemenin %${Math.round(m*100)}'i geldi)`:''}${fx.length?' · '+fx.join(' · '):''}`);
  R.stop.push('gig');s.flags.gigs=(s.flags.gigs||0)+1;if(g.id==='web')s.flags.webDone=s.w;
- aileOn(s,'gig',g.id);
+ aileOn(s,'gig',g.id);G.mWhy=w0;
 }
 function gigWeekH(s,R){
  if(s.gig&&!s.gig.staff){const g=s.gig,D=gigDef(g.id);if(s.wkJ==='g')g.prog=(g.prog||0)+(s.wkH||0)/SAAT;
@@ -153,7 +157,7 @@ function hWeek(s,R){
  /* ev tempona göre: rahat +3, normal −1, mesai −8 */
  mAdd(s,'aile',tempo(s).aile);
  if(J&&J.k==='m'){const m=s.mp;m.fk=Math.min(fNeed(m),(m.fk||0)+H);if(m.fk>=fNeed(m)-1e-6){R.notes.push('🔬 Model araştırması tamam: puan bu veriyle en yüksek yerde.');R.stop.push('gig')}}
- if(J&&J.k==='v'){const j=s.vjob;j.prog+=H;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2)}}
+ if(J&&J.k==='v'){const j=s.vjob;j.prog+=H;if(j.prog>=j.need-1e-6){s.vjob=null;s.vsets.push({src:j.src,n:j.n});R.notes.push(`🗂️ Veri seti hazır: ${DSRC[j.src].ic} ${j.n}`);R.stop.push('gig');mAdd(s,'inc',2,'🗂️ Veri seti hazır')}}
  if(s.kira&&s.w>=s.kira.until){R.notes.push('⚙️ Kira sözleşmen bitti. Makinen yine senin.');s.kira=null}
  mAdd(s,'inc',-1-(runway(s)<2&&s.cash<4000?2:0));
  /* itibar zamanla bilinirliğe dönüşür: iyi konuşulan şirketi daha çok kişi duyar */
@@ -162,7 +166,7 @@ function hWeek(s,R){
  if(s.m4.aile<=10&&cd('babaW',12)){s.flags.babaW=s.w;qEv(s,R,'baba')}
  if(s.m4.itb<=5&&cd('itbW',10)){s.flags.itbW=s.w;qEv(s,R,'itbDip')}
  if(s.m4.inc<=0&&cd('dipW',8)){s.flags.dipW=s.w;qEv(s,R,'dip')}
- for(const x of A1NEWS)if(s.w===x.w&&!s.flags['n'+x.w]){s.flags['n'+x.w]=1;addNews(s,x.t);R.notes.push('📰 '+x.t);if(x.inc)mAdd(s,'inc',x.inc)}
+ for(const x of A1NEWS)if(s.w===x.w&&!s.flags['n'+x.w]){s.flags['n'+x.w]=1;addNews(s,x.t);R.notes.push('📰 '+x.t);if(x.inc)mAdd(s,'inc',x.inc,'📰 Haber')}
  if(s.w>=SG_W&&!s.flags.sgDone)qEv(s,R,'sohbetgun');
  aileTick(s);
 }
@@ -188,7 +192,7 @@ function relMet(s,rep){
  if(!rep||rep.kind==='upd')return;
  const b=rep.score<4.5?'lo':rep.score<7.5?'mid':'hi',d={lo:{itb:-6,inc:-8},mid:{itb:6,inc:8},hi:{itb:12,inc:15}}[b];
  if(s.flags.vaat){if(b==='lo'){d.itb-=12;s.flags.vaatBoz=s.w}else d.itb+=5;s.flags.vaat=0}
- mAdd(s,'itb',d.itb);mAdd(s,'inc',d.inc);rep.met=d;
+ mAdd(s,'itb',d.itb,'🚀 Model yayını');mAdd(s,'inc',d.inc,'🚀 Model yayını');rep.met=d;
 }
 const _modelPuan=modelPuan;
 /* Deney 6-7: modelin puanı araştırmadan çıkar. Tek formül, zar yok:
@@ -515,7 +519,7 @@ function kiraTF(s){return Math.max(0,_ownTF(s)-(s.hw.pc||0)*byId(HW,'pc').tf)}
 /* 2022: kripto çöktü, piyasada kart bol, kira ucuz. SohbetGPT gününden sonra herkes kart arıyor. */
 function kiraRate(s,ay){const m=s.flags&&s.flags.sgDone?3:1;return Math.round((ay>=6?65:50)*m)}
 function kiraStart(s,ay){if(kiraOn(s))return false;const tf=kiraTF(s);if(tf<=0)return false;s.kira={tf,rate:kiraRate(s,ay),until:s.w+ay*WPM,ay};return true}
-function kiraBoz(s){if(!kiraOn(s))return 0;const c=2*s.kira.tf*s.kira.rate;s.cash-=c;mAdd(s,'itb',-8);s.kira=null;return c}
+function kiraBoz(s){if(!kiraOn(s))return 0;const c=2*s.kira.tf*s.kira.rate;s.cash-=c;mAdd(s,'itb',-8,'⚙️ Kira sözleşmesini bozdun');s.kira=null;return c}
 const _monthRev=monthRev;
 G.monthRev=monthRev=function(s){let r=_monthRev(s);if(G.HFT&&kiraOn(s))r+=s.kira.tf*s.kira.rate;return r};
 Object.assign(G,{kiraOn,kiraTF,kiraRate,kiraStart,kiraBoz});

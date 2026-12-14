@@ -9,7 +9,7 @@ function metPills(s){
  hInit(s);const M=s.m4,D=s.mD||{},prev=LASTM;LASTM=Object.assign({},M);
  return MET.map(x=>{const v=Math.round(M[x.id]),d=Math.round(D[x.id]||0),pv=prev?Math.round(prev[x.id]):v;
   const fl=pv!==v?(v>pv?' fu':' fd'):'';
-  return `<button class="pill mt${v<25?' lo':''}${fl}" data-a="mInfo" data-v="${x.id}" aria-label="${esc(x.n)}">${pv!==v?`<i class="mpop ${v>pv?'pos':'neg'}">${v>pv?'+':'−'}${Math.abs(v-pv)}</i>`:''}<span class="mh"><i>${x.ic}</i><b>${v}</b>${d&&v<100?`<em class="${d>0?'pos':'neg'}">${d>0?'▲':'▼'}${Math.abs(d)}</em>`:''}</span><span class="mn">${x.n}</span>${bar(v,100,mCol(v),'sm')}</button>`}).join('');
+  return `<button class="pill mt${v<25?' lo':''}${fl}" data-a="mInfo" data-v="${x.id}" aria-label="${esc(x.n)}">${pv!==v?`<i class="mpop ${v>pv?'pos':'neg'}">${v>pv?'+':'−'}${Math.abs(v-pv)}</i>`:''}<span class="chv" aria-hidden="true">▾</span><span class="mh"><i>${x.ic}</i><b>${v}</b>${d&&v<100?`<em class="${d>0?'pos':'neg'}">${d>0?'▲':'▼'}${Math.abs(d)}</em>`:''}</span><span class="mn">${x.n}</span>${bar(v,100,mCol(v),'sm')}</button>`}).join('');
 }
 /* iş kartının alt satırı: bu işte kim çalışıyor, haftada kaç saat. Kişileri işlere buradan atarsın */
 const LASTJ={};
@@ -26,17 +26,23 @@ function jWho(s,kind){
 G.jWho=jWho;
 G.jFlow=jFlow;
 const _renderTop=renderTop;
-G.renderTop=renderTop=function(){_renderTop();const k=$('#kpis');if(k&&S){k.classList.add('m4k');k.innerHTML=metPills(S)}};
+/* zamanı başlat düğmesinin alt yazısı: garajda 'Ekip bekliyor' değil, şu an ne yaptığın */
+const _renderPlay=renderPlay;
+renderPlay=G.renderPlay=function(){_renderPlay();const s=S;if(!s||s.run)return;const sm=$('#endBtn small');if(sm){const J=curJob(s);sm.textContent=`${J?J.ic+' '+J.n:'Boştasın'} · ${weekStr(s.w)}`}};
+/* saat kutusu: para gibi bir kaynak, para kutusunun yanında. Dokununca saatin ne olduğu anlatılır */
+function saatBox(s){return `<button class="tc hb" id="saatBox" data-a="saatInfo" aria-label="Saat"><b>🕐 ${fSaat(s)}/hf</b><span>${tempo(s).n}</span></button>`}
+G.renderTop=renderTop=function(){_renderTop();const k=$('#kpis');if(k&&S){k.classList.add('m4k');k.innerHTML=metPills(S);if(MOPEN)mMenu()}
+ const cb=$('#cashBox');if(cb&&S&&!$('#saatBox'))cb.insertAdjacentHTML('beforebegin',saatBox(S));
+ /* para kutusu: kaç ay yeteceği değil, haftada ne kadar gittiği */
+ const c=$('#cashBox span');if(c&&S){const n=Math.round((monthRev(S)-monthCost(S).total)/WPM);c.textContent=`${n>=0?'+':'−'}${money(Math.abs(n))}/hf`;c.className=n<0&&runway(S)<3?'warn':''}};
 
 /* ---------- sen ve makinen: haftanın iki gücü. İnsan işi 🕐 saatle, makine işi ⚙️ ile ---------- */
 function nextSize(s){const L=MSIZE.filter(z=>canModel(s,z));return (L.length?L[L.length-1]:MSIZE[0]).id}
 function ellerCard(s){
  hInit(s);const J=curJob(s),O=openJobs(s),m=s.mp,tr=m&&m.phase==='egitim';
  const er=(ic,n,v,right,cls)=>`<div class="er${cls?' '+cls:''}"><i>${ic}</i><b>${n}</b><span>${v}</span>${right||''}</div>`;
- const T=tempo(s),par=[`${T.n.toLowerCase()} ${T.h}`];if(s.hh)par.push(`olaylar ${s.hh>0?'+':'−'}${Math.abs(s.hh)}`);
  let h=`<div class="ecap"><b>Sen</b><span>🕐 ${fSaat(s)}/hf</span></div>`;
- h+=`<p class="fsa">🕐 ${par.join(' · ')} = <b>${fSaat(s)}</b> → ${J?`${J.ic} ${esc(J.n)}`:'<span class="neg">boşta</span>'}</p>`;
- if(!J)h+=er('🙌','Boş','🏠 +1','','bos');
+ if(!J)h+=er('🙌','Boştasın','<span class="neg">saatlerin boşa gidiyor</span>','','bos');
  else h+=er(J.ic,esc(J.n),J.boy!=null?`🕐 ${num(Math.round(J.il))}/${num(J.boy)}`:'','','on');
  for(const x of O)if(!J||x.k!==J.k)h+=er(x.ic,esc(x.n),'<span class="mut">bekliyor</span>',btn('isSec',x.k,'Çalış','sm ghost'),'bos');
  h+=`<div class="tmp" role="group" aria-label="Tempo">${Object.keys(TEMPO).map(k=>{const x=TEMPO[k];return `<button class="${s.tempo===k?'on':''}" data-a="tempo" data-v="${k}" aria-pressed="${s.tempo===k}"><b>${x.n}</b><small>🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}</small></button>`}).join('')}</div>`;
@@ -66,7 +72,17 @@ relModal=G.relModal=function(keep){
 };
 ACT.relBack=()=>{const s=S,p=readyP(s);if(p&&p.kind==='model')p.phase='cila';RP=null;closeModal();render()};
 ACT.isSec=v=>{const s=S;if(setJob(s,v)){sfx('tap');const j=curJob(s);toast(`👤 Sen → ${j.ic} ${j.n}`);render()}};
-ACT.tempo=v=>{const s=S;if(!TEMPO[v])return;s.tempo=v;delete s.mesai;sfx('tap');const x=TEMPO[v];toast(`${x.n}: 🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}/hf`);render()};
+ACT.saatInfo=()=>{const s=S,J=curJob(s);
+ modal(`<h2>🕐 Saatin</h2>
+ <p class="sbig"><b>${fSaat(s)}</b> saat bu hafta${J?` → ${J.ic} ${esc(J.n)}`:''}</p>
+ <ul class="sli">
+ <li>Her iş saatle ölçülür: <b>🗂️ Veri seti 80 saat</b>, yani normal tempoda 2 hafta.</li>
+ <li>Aynı anda tek işte çalışırsın. Saatlerin o işe gider, diğer işler bekler.</li>
+ <li>Olaylar saat alır ya da verir: <b>🕐 −8</b>.</li>
+ <li>Tempoyu sen seçersin. Çok çalışırsan evdekiler seni göremez.</li></ul>
+ <div class="tmp">${Object.keys(TEMPO).map(k=>{const x=TEMPO[k];return `<button class="${s.tempo===k?'on':''}" data-a="tempo" data-v="${k}"><b>${x.n}</b><small>🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}</small></button>`}).join('')}</div>
+ ${btn('close',null,'Tamam','pri wide')}`)};
+ACT.tempo=v=>{const s=S;if(!TEMPO[v])return;s.tempo=v;delete s.mesai;sfx('tap');const x=TEMPO[v];toast(`${x.n}: 🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}/hf`);render();if($('#modal:not([hidden]) .sli'))ACT.saatInfo()};
 ACT.mRel=()=>{const s=S;if(mRelease(s)){sfx('tap');ACT.relOpen('m')}};
 
 /* makineni kiraya ver: fiyat imzada sabitlenir */
@@ -118,7 +134,6 @@ function dsModal(keep){
  modal(`<h2>🗂️ Veri seti hazırla</h2>
  <div class="opts o3">${Object.keys(DSRC).map(k=>{const x=DSRC[k],cc=dsCost(s,k,n),no=n>x.max,lk=!dsOpen(s,k);return `<button class="opt ${NDS.src===k?'on':''}" data-a="dsSet" data-v="src|${k}"${lk?' disabled':''}><b>${x.ic} ${x.n}</b><small>${stars(x.st)}</small>${lk?`<small>🔒 🗣️ ${x.itb}</small>`:no?`<small class="neg">🗂️ en çok ${x.max}</small>`:`<small><b>🕐 ${cc.el}</b></small>${cc.usd?`<small>💸 ${money(cc.usd)}</small>`:''}${x.risk?'<small>⚖️ dava riski</small>':''}`}</button>`}).join('')}</div>
  ${Zs.map((z,i)=>{const nn=dNeed(z.id);return `<button class="pick ${NDS.size===z.id?'on':''}" data-a="dsSet" data-v="size|${z.id}"><b>🗂️ ${nn}</b><small>${canModel(s,z)?'':'🚚 '}🧠 ${esc(z.n)} model için</small></button>`}).join('')}
- ${fit?enLine(s,c.el):''}
  <div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('dsGo',null,'Başla','pri',!ok)}</div>`,'pm',keep);
 }
 G.dsModal=dsModal;
@@ -170,11 +185,25 @@ function gigList(s){
 G.gigList=gigList;
 ACT.gig=v=>{const s=S;if(!startGig(s,v)){sfx('no');return}
  sfx('buy');toast('👤 Sen → 💼 '+gigDef(v).n);render();if(!s.run&&s.tut)pointAdvice()};
-ACT.mInfo=v=>{const s=S;hInit(s);
- modal(`<h2>Dört çubuk</h2><p class="mut">Sıfıra inen çubuk bir kriz getirir.</p>
- ${MET.map(x=>{const n=Math.round(s.m4[x.id]);return `<div class="mrw${x.id===v?' on':''}"><div class="mh"><i>${x.ic}</i><b>${x.n}</b><em>${n}</em></div>${bar(n,100,mCol(n),'sm')}<small class="mut">${esc(x.z)}</small></div>`}).join('')}
- ${btn('close',null,'Tamam','pri wide')}`);
-};
+/* çubuğa dokununca: yalnızca o çubuğu şu an ne etkiliyor. Her hafta olanlar üstte, son değişenler altta */
+function mDrivers(s,k){const L=[];
+ if(k==='aile'){const T=tempo(s);L.push([`🕐 Tempo: ${T.n}`,T.aile]);if(s.flags.garajKira)L.push(['🏠 Garaja kira ödüyorsun',0]);if(s.kBan>s.w)L.push([`🤝 Akşamların evde (${s.kBan-s.w} hf)`,0])}
+ if(k==='inc'){L.push(['⏳ Garajda bir hafta daha',-1]);if(runway(s)<2&&s.cash<4000)L.push(['💸 Para bitiyor',-2])}
+ return L}
+let MOPEN=null;
+function mMenu(){
+ let el=$('#mmenu');if(!el){el=document.createElement('div');el.id='mmenu';const k=$('#kpis');k.parentNode.insertBefore(el,k.nextSibling)}
+ const s=S,k=MOPEN;if(!k||!s){el.hidden=true;el.innerHTML='';document.querySelectorAll('#kpis .pill.mt').forEach(b=>b.classList.remove('open'));return}
+ const x=MET.find(m=>m.id===k),D=mDrivers(s,k),H=(s.mH||[]).filter(h=>h.k===k).slice(0,5);
+ const sg=v=>v===0?'':`<b class="${v>0?'pos':'neg'}">${v>0?'+':'−'}${num(Math.abs(Math.round(v)))}</b>`;
+ el.innerHTML=`<div class="mmh"><i>${x.ic}</i><b>${x.n}</b><em>${Math.round(s.m4[k])}</em></div>
+ ${D.length?`<div class="mms">Her hafta</div>${D.map(d=>`<div class="mmr"><span>${esc(d[0])}</span>${d[1]?`<em>${sg(d[1])}<small>/hf</small></em>`:''}</div>`).join('')}`:''}
+ ${H.length?`<div class="mms">Son değişenler</div>${H.map(h=>`<div class="mmr"><span>${esc(h.why)} <small>${h.w+1}. hf</small></span><em>${sg(h.v)}</em></div>`).join('')}`:''}
+ ${!D.length&&!H.length?'<div class="mmr mut">Şu an hiçbir şey etkilemiyor.</div>':''}`;
+ el.hidden=false;document.querySelectorAll('#kpis .pill.mt').forEach(b=>b.classList.toggle('open',b.dataset.v===k));
+}
+ACT.mInfo=v=>{MOPEN=MOPEN===v?null:v;sfx('tap');mMenu()};
+document.addEventListener('click',e=>{if(MOPEN&&!e.target.closest('#mmenu')&&!e.target.closest('[data-a="mInfo"]')){MOPEN=null;mMenu()}},true);
 
 /* ---------- uyarılar ---------- */
 const _alerts=alerts;
@@ -263,7 +292,7 @@ stepDlg=G.stepDlg=function(){
 };
 /* seçim yapılınca çubuklar hemen oynasın */
 const _doChoice=doChoice;
-doChoice=G.doChoice=function(i){_doChoice(i);renderTop()};
+doChoice=G.doChoice=function(i){const d=DQ;G.mWhy=d&&d.e&&d.e.t?d.e.t:'Olay';try{_doChoice(i)}finally{G.mWhy=null}renderTop()};
 /* olay açıkken üst şerit bulanmasın, kutu onun altında kalsın */
 (function(){const dl=$('#dlg');if(!dl)return;
  const upd=()=>{const on=!dl.hidden;document.body.classList.toggle('dlgOn',on);
@@ -312,6 +341,17 @@ stepDlg=G.stepDlg=function(){
 const st=document.createElement('style');
 st.textContent=`
 #kpis.m4k{grid-template-columns:repeat(3,minmax(0,1fr))}
+#top .tc.hb{text-align:center}#top .tc.hb b{color:var(--ink)}
+.pill.mt.sp .mn.neg{color:var(--neg)}
+#kpis .pill.mt{border:2px solid transparent;transition:border-color .15s}#kpis .pill.mt:hover,#kpis .pill.mt.open{border-color:var(--co)}
+.pill.mt .chv{position:absolute;right:6px;top:4px;font-size:10px;color:var(--mut);line-height:1}.pill.mt.open .chv{transform:rotate(180deg);color:var(--co)}
+#mmenu{margin:0 14px 10px;background:var(--sf);border-radius:16px;box-shadow:var(--sh1);padding:10px 14px;border:2px solid var(--co)}
+#mmenu .mmh{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}#mmenu .mmh i{font-style:normal;font-size:20px}#mmenu .mmh b{flex:1;font-size:16px}#mmenu .mmh em{font-style:normal;font-family:Unbounded,sans-serif;font-weight:700;font-size:18px}
+#mmenu .mms{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
+#mmenu .mmr{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--ln);font-size:14.5px}
+#mmenu .mmr span{flex:1}#mmenu small{display:inline}#mmenu .mmr em{font-style:normal;white-space:nowrap}#mmenu .mmr small{color:var(--mut);font-size:12px;margin-left:4px;white-space:nowrap}#mmenu .mmr b{white-space:nowrap}#mmenu .pos{color:var(--pos)}#mmenu .neg{color:var(--neg)}
+.sbig{font-size:16px;margin:4px 0 10px}.sbig b{font-family:Unbounded,sans-serif;font-size:28px}
+.sli{margin:0 0 12px;padding-left:20px;display:grid;gap:6px;font-size:15px}
 #kpis .pill.mt{display:flex;flex-direction:column;align-items:stretch;gap:1px;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;padding:6px 8px}
 .pill.mt .mh{display:flex;align-items:baseline;gap:4px;min-width:0}.pill.mt .mh i{font-style:normal;font-size:15px}
 .pill.mt .mh b{font-family:Unbounded,sans-serif;font-size:14px}.pill.mt .mh em{font-style:normal;font-size:10px;font-weight:800}
