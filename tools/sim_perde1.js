@@ -1,5 +1,5 @@
 // Kullanım: node tools/sim_perde1.js  (oyunun çekirdeğini tarayıcısız çalıştırır, botlarla Perde 1'i oynatır)
-// Deney 2: dört çubuk, asıl iş ve kenar. Botlar farklı stratejilerle oynar: SohbetGPT gününde elde ne var?
+// Deney 3: dört çubuk, kurucunun bir çift eli var. Botlar farklı stratejilerle oynar: SohbetGPT gününde elde ne var?
 const fs=require('fs'),vm=require('vm');const ROOT=require('path').join(__dirname,'..','js')+'/';
 function run(seed,strat){
  const ctx={console,Math:Object.create(Math)};ctx.globalThis=ctx;
@@ -24,7 +24,7 @@ function bot(){
  if(st.hala){s.hala=1;s.cash+=halaAmt(s)}
  const act=()=>{
   let p;while((p=readyP(s))){const first=p.kind==='model'&&s.models.length===0;release(s,p,'frem');if(first)ev('flop')}
-  if(!s.mp&&!(st.wait&&(s.deliv.length||(s.hw.rig||0)<st.gpu)&&s.models.length)){for(let i=MSIZE.length-1;i>=0;i--){const z=MSIZE[i];if(canModel(s,z)){startModel(s,z.id,'wiki');break}}}
+  if(!s.mp&&!(st.wait&&(s.deliv.length||(s.hw.rig||0)<st.gpu))){for(let i=MSIZE.length-1;i>=0;i--){const z=MSIZE[i];if(canModel(s,z)){startModel(s,z.id,'wiki');break}}}
   if(st.gpu&&!s.deliv.length&&(s.hw.rig||0)<st.gpu&&s.cash>=hwPrice(s,byId(HW,'rig'))+st.gpuBuf)buyHW(s,'rig',1);
   const offs=s.gigs.map(id=>byId(GIGS,id)).filter(g=>g&&!g.minStaff).sort((a,b)=>b.pay-a.pay);
   const train=s.mp&&s.mp.phase==='egitim';
@@ -39,19 +39,18 @@ function bot(){
 }
 const S={
  'Sadece model, kasa al':{gpu:1,gpuBuf:1500,dl:'rnd'},
- 'Her işi al':{gpu:1,gpuBuf:1500,a:'hep',k:'hep',dl:'rnd'},
- 'Asıl iş eğitimde, kenar hep':{gpu:1,gpuBuf:1500,a:'egitim',k:'hep',dl:'rnd'},
- 'Akıllı: eğitimde + aile≥40':{gpu:1,gpuBuf:1500,a:'egitim',k:40,dl:'rnd'},
- 'Akıllı, kasa yok':{gpu:0,a:'egitim',k:40,dl:'rnd'},
- 'Hala + 2 kasa + m2, akıllı':{gpu:2,gpuBuf:0,hala:1,wait:1,a:'egitim',k:40,dl:'rnd'},
+ 'Her işi al':{gpu:1,gpuBuf:1500,a:'hep',dl:'rnd'},
+ 'İş sadece eğitimde':{gpu:1,gpuBuf:1500,a:'egitim',dl:'rnd'},
+ 'Eğitimde, kasa yok':{gpu:0,a:'egitim',dl:'rnd'},
+ 'Hala + 2 kasa + m2, eğitimde iş':{gpu:2,gpuBuf:0,hala:1,wait:1,a:'egitim',dl:'rnd'},
  'Hala + 2 kasa + m2, iş yok':{gpu:2,gpuBuf:0,hala:1,wait:1,dl:'rnd'},
- '2 kasa + m2, her işi al':{gpu:2,gpuBuf:0,wait:1,a:'hep',k:'hep',dl:'rnd'},
- 'Hep ilk seçenek':{gpu:1,gpuBuf:1500,a:'egitim',k:40,dl:'ilk'},
+ '2 kasa + m2, her işi al':{gpu:2,gpuBuf:0,wait:1,a:'hep',dl:'rnd'},
+ 'Hep ilk seçenek':{gpu:1,gpuBuf:1500,a:'egitim',dl:'ilk'},
  'Hiç dokunmadan':{gpu:0,dl:'ilk'},
 };
 const SEEDS=[1,7,42,99,2024,5,13,77,3,11,21,31];
 for(const [k,st] of Object.entries(S)){const rs=SEEDS.map(sd=>run(sd,st));
  const avg=f=>(rs.reduce((a,r)=>a+f(r),0)/rs.length),A=f=>avg(r=>r.a1?f(r.a1):0);
  const sg=rs.filter(r=>r.a1);
- console.log(k.padEnd(30),`SG: q ${A(a=>a.q).toFixed(1)} kasa# ${A(a=>a.gpu).toFixed(1)} kasa ${Math.round(A(a=>a.cash))} ⚡${Math.round(A(a=>a.m4.en))} 🏠${Math.round(A(a=>a.m4.aile))} 🗣️${Math.round(A(a=>a.m4.itb))} 🔥${Math.round(A(a=>a.m4.inc))} | min ⚡${Math.round(avg(r=>r.min.en))} 🏠${Math.round(avg(r=>r.min.aile))} 🔥${Math.round(avg(r=>r.min.inc))} | işA ${avg(r=>r.gigA).toFixed(1)} işK ${avg(r=>r.gigK).toFixed(1)} ikilem ${avg(r=>r.dl).toFixed(1)} kilit ${avg(r=>r.locked).toFixed(1)} | çökme ${avg(r=>r.crash).toFixed(1)} tük ${avg(r=>r.tuk).toFixed(1)} baba ${avg(r=>r.baba).toFixed(1)} itbDip ${avg(r=>r.itbDip).toFixed(1)} dip ${avg(r=>r.dip).toFixed(1)} | son ${rs.filter(r=>r.ended).map(r=>r.ended).join(',')||'-'} SG ${sg.length}/${rs.length}`)}
+ console.log(k.padEnd(30),`SG: q ${A(a=>a.q).toFixed(1)} kasa# ${A(a=>a.gpu).toFixed(1)} kasa ${Math.round(A(a=>a.cash))} ⚡${Math.round(A(a=>a.m4.en))} 🏠${Math.round(A(a=>a.m4.aile))} 🗣️${Math.round(A(a=>a.m4.itb))} 🔥${Math.round(A(a=>a.m4.inc))} | min ⚡${Math.round(avg(r=>r.min.en))} 🏠${Math.round(avg(r=>r.min.aile))} 🔥${Math.round(avg(r=>r.min.inc))} | iş ${avg(r=>r.gigA).toFixed(1)} ikilem ${avg(r=>r.dl).toFixed(1)} kilit ${avg(r=>r.locked).toFixed(1)} | çökme ${avg(r=>r.crash).toFixed(1)} tük ${avg(r=>r.tuk).toFixed(1)} baba ${avg(r=>r.baba).toFixed(1)} itbDip ${avg(r=>r.itbDip).toFixed(1)} dip ${avg(r=>r.dip).toFixed(1)} | son ${rs.filter(r=>r.ended).map(r=>r.ended).join(',')||'-'} SG ${sg.length}/${rs.length}`)}
 if(process.argv[2]==='ev'){const r=run(+process.argv[3]||1,S[process.argv[4]||'Akıllı: eğitimde + aile≥40']);console.log(r.ev.join(' '),r.m4)}

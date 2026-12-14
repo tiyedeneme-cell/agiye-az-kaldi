@@ -57,4 +57,51 @@ Tek bir doğru strateji yok. Her yol SohbetGPT gününe farklı bir elle varıyo
 
 ### Sonuç
 
+Blok dağıtma ekranı beğenilmedi: hiçbir oyunda böyle bir şey yok, mantık iyi ama uygulama kötü.
+Asıl eksik net ana metriklerin olmaması. Seçimlerin neyi etkilediği belli değil.
+
+
+## Deney 2: dört çubuk, asıl iş ve kenar (oynanmadan bırakıldı)
+
+Dört çubuk (⚡ Enerji, 🏠 Aile, 🗣️ İtibar, 🔥 İnanç), "asıl iş" ve "kenar" şeritleri, 8 haftalık takvim,
+teklif penceresi, ikilemler.
+
+### Sonuç
+
+Beğenilmedi. En ufak bir iş için çok yazı okunuyordu, "asıl iş" ve "kenar" ne demek belli değildi.
+Mekanikler kendini anlatmıyordu, onları açıklamak için yazı eklendi. Ders: kuralı yazıyla değil,
+oynanışla ve görüntüyle anlatmak. Kod `4a8b7f3` commit'inde.
+
+## Deney 3: kurucunun bir çift eli var
+
+Tek kural. Veriyi ve testi sen hazırlarsın, eğitimi makine yapar. Yan iş de ellerini ister.
+İki iş üst üste gelirse ikisi de yarı hızda gider. Boş hafta dinlendirir, dolu hafta yorar.
+
+- Ekranda "Ellerin" kartı var: elinde ne olduğu, iki iş varsa ikisi de çizgili ve ½.
+  Eğitimde makine döner, eller boş görünür.
+- Yan iş tek dokunuşla alınır. Teklif penceresi, takvim ve akşam şeridi yok.
+- Model kartındaki süre, eller bölününce hemen uzar. Oyuncu bedeli orada görür.
+- Dört çubuk duruyor:
+  - ⚡ boş haftada +8, tek işte −1, iki işte −6.
+  - 🏠 boş haftada +4, dolu haftada −1, üst üste 6 dolu haftadan sonra −3.
+- Para baskısı: teşvik 8 bin $, madenci kasası 4 bin $. Hala ailenle aran iyiyse daha çok verir
+  (2.500 $ + aile × 50).
+
+### Simülasyon (12 tohum, SohbetGPT gününde)
+
+| Strateji | Model | Kasa | Not |
+|---|---|---|---|
+| Hala + 2 kasa + büyük model, eğitimde yan iş | **18** | 4 bin $ | En iyi model. Aile ve enerji düşük. |
+| Aynısı, yan iş yok | 15 | 3 bin $ | 12'de 4 iflas |
+| Her işi al | 12 | 12 bin $ | Tükenme |
+| Hiç dokunmadan | 13 | 15 bin $ | Rahat ama model küçük |
+
+### Oynarken dikkat edilecekler
+
+- "Eğitimdeyken iş alınır" kuralını kendin buldun mu?
+- Boş hafta geldiğinde "para mı, dinlenmek mi" diye düşündün mü?
+- Ellerin bölündüğünü fark ettin mi, yoksa açıklama aradın mı?
+
+### Sonuç
+
 _Oynadıktan sonra buraya yazılacak._
