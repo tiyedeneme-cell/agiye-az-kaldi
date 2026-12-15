@@ -313,3 +313,8 @@ Kararlar `design/is-modeli.md` dosyasında; önce `deneme/is-modeli/` tahtasınd
 ### Simülasyon
 - Küçük model, modeli öne alan bot: model 14. haftada hazır, SohbetGPT gününde ortalama 🧠 12 (forumla 15); 12 oyunun 3'ü iflas.
 - Aynı yol, yan işi öne alan bot: 🧠 12, iflas yok. Önce ağaç: iflas. Tek iş kuralı para ile model arasında gerçek bir seçim yaratıyor.
+
+### Deney 9b: iş sırası, yayın uyarısı, gizli puan
+- **İş sırası:** aynı anda tek iş; yeni iş sıranın sonuna girer, elindeki işi bölmez. Sen kartında "Şimdi" ve numaralı "Sırada" listesi, her işin bitiş haftası ve "↑ Şimdi" düğmesi. İş bitince "➡️ Sıradaki iş başladı". Kaan sırada ilk kez iki iş olunca anlatır.
+- **Yayın:** model hazır olunca Kaan ilk seferde anlatır ("yayınlamadıkça kimse kullanamaz") ve her seferinde parmağıyla 🚀 Yayınla'yı gösterir.
+- **Gizli puan:** modelin puanı ve boyutun tavanı başta görünmez (🧠 ?); yayınlayınca öğrenirsin. Ağaçta "Değerlendirme seti" (🔬 60) bitince puan yayından önce görünür.

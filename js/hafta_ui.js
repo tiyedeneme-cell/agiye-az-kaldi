@@ -24,9 +24,12 @@ const catCls=(s,k)=>' cat-'+jobCat(s,k);
 function jWho(s,kind){
  const on=(curJob(s)||{}).k===kind;
  const c=CAT[jobCat(s,kind)];
- return `<div class="jwho">${on?`<span class="jme">👤 Sen <b style="color:${c.c}">${c.ic} +${isGucu(s,kind)}/hf</b></span>`:`<span class="mut">${c.ic} +${isGucu(s,kind)}/hf</span>${btn('isSec',kind,'👤 Sen çalış','sm')}`}</div>`;
+ const pos=queue(s).findIndex(x=>x.k===kind)+1;
+ return `<div class="jwho">${on?`<span class="jme">👤 Şimdi bu işte <b style="color:${c.c}">${c.ic} +${isGucu(s,kind)}/hf</b></span>`:`<span class="mut">👤 Sırada ${pos}.</span>${btn('isSec',kind,'↑ Şimdi','sm')}`}</div>`;
 }
 G.jWho=jWho;
+/* yeni iş: şimdi mi başladı, sıraya mı girdi */
+function qToast(s,k){const Q=queue(s),i=Q.findIndex(x=>x.k===k),x=Q[i];if(!x)return;toast(i===0?`👤 Şimdi: ${x.ic} ${x.n}`:`📋 Sıraya girdi: ${x.ic} ${x.n} (${i+1}.)`)}
 G.jFlow=jFlow;
 const _renderTop=renderTop;
 /* zamanı başlat düğmesinin alt yazısı: garajda 'Ekip bekliyor' değil, şu an ne yaptığın */
@@ -47,9 +50,10 @@ function ellerCard(s){
  const U=ust(s);
  let h=`<div class="ecap"><b>Sen</b><span>🕐 ${fSaat(s)}/hf</span></div>`;
  h+=`<div class="ustr">${Object.keys(CAT).map(c=>{const u=U[c],k=CAT[c];return `<div class="ust" style="--cc:${k.c}"><b>${k.ic} ${u.l}</b><i><i style="width:${(100*u.x/ustNeed(u.l)).toFixed(0)}%"></i></i></div>`}).join('')}</div>`;
+ const Q=queue(s),D=plan(s,1).done||{},eta=k=>D[k]!=null?` · ~${D[k]} hf`:'';
  if(!J)h+=er('🙌','Boştasın','<span class="neg">saatlerin boşa gidiyor</span>','','bos');
- else h+=er(CAT[J.cat].ic,esc(J.n),`<span style="color:${CAT[J.cat].c}">+${isGucu(s,J.k)}/hf</span>`,'','on');
- for(const x of O)if(!J||x.k!==J.k)h+=er(CAT[x.cat].ic,esc(x.n),`<span class="mut">+${isGucu(s,x.k)}/hf</span>`,btn('isSec',x.k,'Çalış','sm ghost'),'bos');
+ else h+=`<div class="qh">Şimdi</div>`+er(CAT[J.cat].ic,esc(J.n),`<span style="color:${CAT[J.cat].c}">+${isGucu(s,J.k)}/hf</span>${eta(J.k)}`,'','on');
+ if(Q.length>1)h+=`<div class="qh">Sırada · biri bitince sıradaki başlar</div>`+Q.slice(1).map((x,i)=>er(`<span class="qn">${i+2}</span>`,`${CAT[x.cat].ic} ${esc(x.n)}`,`<span class="mut">${eta(x.k).replace(' · ','')}</span>`,btn('isSec',x.k,'↑ Şimdi','sm ghost'),'bos')).join('');
  h+=`<div class="tmp" role="group" aria-label="Tempo">${Object.keys(TEMPO).map(k=>{const x=TEMPO[k];return `<button class="${s.tempo===k?'on':''}" data-a="tempo" data-v="${k}" aria-pressed="${s.tempo===k}"><b>${x.n}</b><small>🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}</small></button>`}).join('')}</div>`;
  h+=`<div class="ecap"><b>Makinen</b><span>⚙️ ${num(Math.round(totalTF(s)*s.share*MK))}/hf</span></div>`;
  const mk=num(mkRate(s)),ko=kiraOn(s);
@@ -72,7 +76,7 @@ relModal=G.relModal=function(keep){
  RP={p,price:'frem',name:''};
  const Z=byId(MSIZE,p.size),P=qParts(s,p);
  modal(`<h2>🚀 Yayınla</h2><h3>${esc(projName(s,p))}${P.F.length?` ${P.F.map(f=>f.ic).join('')}`:''}</h3>
- <p class="mq">🧠 <b>${qPred(s,p)}</b>/${Z.cap}</p>
+ <p class="mq">🧠 <b>${qSee(s)?qPred(s,p)+'</b>/'+Z.cap:'?</b>'}</p>
  <div class="mrow">${btn('relBack',null,'Vazgeç','ghost')}${btn('relGo',null,'Yayınla!','pri')}</div>`,'pm',keep);
 };
 ACT.relBack=()=>{const s=S,p=readyP(s);if(p&&p.kind==='model')p.phase='cila';RP=null;closeModal();render()};
@@ -110,16 +114,17 @@ G.projCard=projCard=function(s,p){
  const R=recipe(s,p),w=Math.min(R.w,p.work*MK),Z=byId(MSIZE,p.size),q=qPred(s,p),P=qParts(s,p),cila=p.phase==='cila',mDone=p.phase!=='egitim';
  const src=[`📐 ${esc(Z.n)} ${P.boy}`,`${P.D.ic} ${esc(P.D.n)} +${P.veri}`,...P.F.map(f=>`${f.ic} ${esc(f.n)} +${Math.round(P.cap*f.q)}`)].join(' · ');
  const step=(ic,ad,pr,val,done,who)=>`<div class="ms${done?' ok':''}"><span class="msi">${done?'✓':ic}</span><span class="msn">${ad}</span><div class="tb"><i style="width:${(100*Math.min(1,pr)).toFixed(1)}%"></i></div><b class="msv">${val}</b>${who||''}</div>`;
- const who=(k,cat,done)=>{if(done)return '';const on=(curJob(s)||{}).k===k;return on?`<span class="msw" style="color:${CAT[cat].c}">👤 +${isGucu(s,k)}/hf</span>`:btn('isSec',k,'👤 Çalış','sm')};
+ const who=(k,cat,done)=>{if(done)return '';const on=(curJob(s)||{}).k===k,pos=queue(s).findIndex(x=>x.k===k)+1;return on?`<span class="msw" style="color:${CAT[cat].c}">👤 +${isGucu(s,k)}/hf</span>`:`<span class="msq">${pos}.</span>${btn('isSec',k,'↑','sm')}`};
  const kalan=[!mDone,p.r<p.R,p.e<p.E].filter(Boolean).length;
+ const see=qSee(s),src2=see?src:[`📐 ${esc(Z.n)}`,`${P.D.ic} ${esc(P.D.n)}`,...P.F.map(f=>`${f.ic} ${esc(f.n)}`)].join(' · ');
  return card('🧠 Model',`<h3>${esc(projName(s,p))}</h3>
- <div class="mhd"><div><small>Yayınlanınca</small><b>🧠 ${q}</b></div><div class="mcap"><small>${esc(Z.n)} model en fazla</small><b>${P.cap}</b></div></div>
- <p class="msrc">${src}</p>
+ ${see?`<div class="mhd"><div><small>Yayınlanınca</small><b>🧠 ${q}</b></div><div class="mcap"><small>${esc(Z.n)} model en fazla</small><b>${P.cap}</b></div></div>`:`<div class="mhd"><div><small>Yayınlanınca</small><b>🧠 ?</b></div></div>`}
+ <p class="msrc">${src2}</p>
  <div class="mlist"><small>Hazır olması için</small>
  ${step('⚙️','Makine eğitimi',w/R.w,mDone?'':`${weeksLeft(s,p)} hf`,mDone)}
  ${step('🔬','Araştırma',p.r/p.R,`${Math.round(p.r)}/${p.R}`,p.r>=p.R,who('mr','ars',p.r>=p.R))}
  ${step('🛠️','Mühendislik',p.e/p.E,`${Math.round(p.e)}/${p.E}`,p.e>=p.E,who('me','muh',p.e>=p.E))}</div>
- ${cila?btn('mRel',null,`🚀 Yayınla · 🧠 ${q}`,'pri wide'):`<button class="b wide" disabled>🚀 ${kalan} iş kaldı</button>`}`,'hl'+(cila?' rdy':''));
+ ${cila?btn('mRel',null,see?`🚀 Yayınla · 🧠 ${q}`:'🚀 Yayınla','pri wide'):`<button class="b wide" disabled>🚀 ${kalan} iş kaldı</button>`}`,'hl'+(cila?' rdy':''));
 };
 /* ---------- araştırma ağacı: her düğüm bir 🔬 işi; bitince modellerine eklenebilecek bir özellik açar ---------- */
 function treeCard(s){
@@ -132,7 +137,7 @@ function treeCard(s){
  return card('🔬 Araştırma',h,'cat-ars','treeCard');
 }
 G.treeCard=treeCard;
-ACT.trStart=v=>{const s=S;if(treeStart(s,v)){sfx('buy');toast('👤 Sen → 🧪 '+TREE.find(n=>n.id===v).n);render()}else sfx('no')};
+ACT.trStart=v=>{const s=S;if(treeStart(s,v)){sfx('buy');qToast(s,'r');render()}else sfx('no')};
 /* ---------- veri seti: kaynak + boyut = iş ---------- */
 const stars=n=>'⭐'.repeat(n);
 const dsChip=(x,on,act,i)=>`<button class="dsc${on?' on':''}"${act?` data-a="${act}" data-v="${i}"`:' disabled'}><i>${DSRC[x.src].ic}</i><b>🗂️ ${x.n}</b><small>${stars(DSRC[x.src].st)}</small></button>`;
@@ -170,7 +175,7 @@ function enLine(s,cost){const h=Math.max(1,tempo(s).h),w=Math.ceil(cost/h),J=cur
 G.enLine=enLine;
 ACT.dsNew=()=>{if(S.vjob)return;NDS=null;dsModal()};
 ACT.dsSet=v=>{const [k,x]=v.split('|');NDS[k]=x;dsModal(true)};
-ACT.dsGo=()=>{const s=S;if(dsStart(s,NDS.src,dNeed(NDS.size))){closeModal();sfx('buy');toast('👤 Sen → 🗂️ Veri seti');render();if(s.tut)pointAdvice()}else sfx('no')};
+ACT.dsGo=()=>{const s=S;if(dsStart(s,NDS.src,dNeed(NDS.size))){closeModal();sfx('buy');qToast(s,'v');render();if(s.tut)pointAdvice()}else sfx('no')};
 
 /* model aç: veri seti senden, güç makineden */
 modelModal=G.modelModal=function(keep){
@@ -180,10 +185,10 @@ modelModal=G.modelModal=function(keep){
  if(NM.set<0||!s.vsets[NM.set]||s.vsets[NM.set].n<nd)NM.set=dsFit(s,NM.size);
  const ok=NM.set>=0;
  modal(`<h2>🧠 Model eğit</h2>
- ${MSIZE.slice(0,nOk).map(z=>{const R=recipe(s,{kind:'model',size:z.id});return `<button class="pick ${NM.size===z.id?'on':''}" data-a="nmSet" data-v="size|${z.id}"><b>${esc(z.n)} <em>en fazla ${z.cap} puan</em></b><small class="rcp"><span class="${canData(s,z.id)?'pos':'neg'}">🗂️ ${R.v}</span> · ⚙️ ${num(R.w)} · 🔬 ${R.R+NM.feat.reduce((a,f)=>a+FEAT[f].ars,0)} · 🛠️ ${R.E+NM.feat.reduce((a,f)=>a+FEAT[f].muh,0)}</small></button>`}).join('')}
+ ${MSIZE.slice(0,nOk).map(z=>{const R=recipe(s,{kind:'model',size:z.id});return `<button class="pick ${NM.size===z.id?'on':''}" data-a="nmSet" data-v="size|${z.id}"><b>${esc(z.n)}${qSee(s)?` <em>en fazla ${z.cap} puan</em>`:''}</b><small class="rcp"><span class="${canData(s,z.id)?'pos':'neg'}">🗂️ ${R.v}</span> · ⚙️ ${num(R.w)} · 🔬 ${R.R+NM.feat.reduce((a,f)=>a+FEAT[f].ars,0)} · 🛠️ ${R.E+NM.feat.reduce((a,f)=>a+FEAT[f].muh,0)}</small></button>`}).join('')}
  ${nxt?`<button class="pick" disabled><b>🔒 ${esc(nxt.n)}</b><small>⚙️ ${num(nxt.minTF*MK)}/hf güç gerekir</small></button>`:''}
  <div class="dsl">${s.vsets.length?s.vsets.map((x,i)=>x.n>=nd?dsChip(x,i===NM.set,'nmSet','set|'+i):dsChip(x)).join(''):''}</div>
- ${FO.length?`<div class="fsel">${FO.map(f=>{const x=FEAT[f],on=NM.feat.includes(f);return `<button class="${on?'on':''}" data-a="nmFeat" data-v="${f}" aria-pressed="${on}"><b>${x.ic} ${x.n}</b><small>${x.ars?`🔬 +${x.ars}`:''}${x.ars&&x.muh?' · ':''}${x.muh?`🛠️ +${x.muh}`:''}${x.q?` · 🧠 +${Math.round(byId(MSIZE,NM.size).cap*x.q)}`:''}</small></button>`}).join('')}</div>`:''}
+ ${FO.length?`<div class="fsel">${FO.map(f=>{const x=FEAT[f],on=NM.feat.includes(f);return `<button class="${on?'on':''}" data-a="nmFeat" data-v="${f}" aria-pressed="${on}"><b>${x.ic} ${x.n}</b><small>${x.ars?`🔬 +${x.ars}`:''}${x.ars&&x.muh?' · ':''}${x.muh?`🛠️ +${x.muh}`:''}${x.q?(qSee(s)?` · 🧠 +${Math.round(byId(MSIZE,NM.size).cap*x.q)}`:' · 🧠 ↑'):''}</small></button>`}).join('')}</div>`:''}
  ${ok?'':`<p class="dep2"><span class="neg">🗂️ ${nd} lazım</span></p>`}
  <div class="mrow">${btn('close',null,'Vazgeç','ghost')}${ok?btn('nmGo',null,'Eğitime başla','pri'):btn('nmDs',null,'🗂️ Veri seti hazırla','pri',!!s.vjob)}</div>`,'pm',keep);
 };
@@ -214,7 +219,7 @@ function gigList(s){
 }
 G.gigList=gigList;
 ACT.gig=v=>{const s=S;if(!startGig(s,v)){sfx('no');return}
- sfx('buy');toast('👤 Sen → 💼 '+gigDef(v).n);render();if(!s.run&&s.tut)pointAdvice()};
+ sfx('buy');qToast(s,'g');render();if(!s.run&&s.tut)pointAdvice()};
 /* çubuğa dokununca: yalnızca o çubuğu şu an ne etkiliyor. Her hafta olanlar üstte, son değişenler altta */
 function mDrivers(s,k){const L=[];
  if(k==='aile'){const T=tempo(s);L.push([`🕐 Tempo: ${T.n}`,T.aile]);if(s.flags.garajKira)L.push(['🏠 Garaja kira ödüyorsun',0]);if(s.kBan>s.w)L.push([`🤝 Akşamların evde (${s.kBan-s.w} hf)`,0])}
@@ -261,11 +266,14 @@ G.BGS={
 {const _l=launch;launch=G.launch=function(){const bg=CFG.karakter&&NEW&&NEW.bg||'yaz';_l();if(!S)return;const U=ust(S),B=BGS[bg];for(const c in B.ust)U[c].l=B.ust[c];S.bg=bg;render()}}
 /* ---------- Kaan Hoca'nın önerisi ---------- */
 /* Kaan'ın parmağı eski öneride kalmasın: durum değişince öneri de değişir, öneri kalmazsa parmak kalkar */
+{const _r2=render;render=G.render=function(){_r2();if(S&&S.flags&&S.flags.relHint&&S.mp&&S.mp.phase==='cila'&&!CFG.kaanMute&&!gBlocked()){delete S.flags.relHint;point('proje','[data-a="mRel"]','Model hazır. Yayınla: yayında olmayan modeli kimse kullanamaz.');if(GP)GP.adv=1}}}
 pointAdvice=G.pointAdvice=function(soft){if(!S||CFG.kaanMute)return;const a=advice(S);if(a&&a.sel&&(!soft||S.tut)){point(a.tab,a.sel,a.t);if(GP)GP.adv=1}};
 {const _r=render;render=G.render=function(){_r();if(!S||!GP||!GP.adv)return;const a=advice(S);if(!a||!a.sel)unpoint();else if(a.t!==GP.t){point(a.tab,a.sel,a.t);if(GP)GP.adv=1}}}
 const _advice=advice;
 G.advice=advice=function(s){
  hInit(s);const a=_advice(s);
+ /* model hazırsa önce yayın: yayında olmayan modeli kimse kullanamaz */
+ if(s.mp&&s.mp.phase==='cila')return {t:'Model hazır. Yayınla: yayında olmayan modeli kimse kullanamaz.',tab:'proje',sel:'[data-a="mRel"]'};
  if(a&&(a.tone==='bad'||a.id==='hazir'))return a;
  if(!s.mp&&!s.model&&!canData(s,nextSize(s)))return s.vjob?{t:'Veri seti bitince makineye veririz.',tab:'proje',sel:'#dsCard'}:{t:'Model veriyle eğitilir. Önce bir veri seti hazırlayalım.',tab:'proje',sel:'[data-a="dsNew"]'};
  if(!a1ok(s)&&a&&a.sel&&/newProd|resOpen|newUpd|hire/.test(a.sel)){
@@ -425,6 +433,7 @@ st.textContent=`
 .mrr{display:flex;align-items:center;gap:8px;margin:6px 0}.mrr i{font-style:normal;font-size:18px;width:24px;text-align:center}.mrr .bar,.mrr>div{flex:1}.mrr span{font-weight:800;font-size:13px;white-space:nowrap}.mq{font-size:15px;margin:6px 0}.mq b{font-size:20px}
 .tmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.tmp button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--sf2);border:2px solid transparent;min-height:52px}.tmp button.on{border-color:var(--co);background:var(--sf)}.tmp small{font-size:12px;color:var(--mut);white-space:nowrap}
 .fts{font-size:16px;margin-left:4px}
+.qh{font-size:12px;font-weight:800;color:var(--mut);margin:8px 0 0}.qn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--sf2);font-size:13px;font-weight:800;font-style:normal}.msq{font-size:13px;font-weight:800;color:var(--mut)}
 .mhd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 2px}.mhd small{display:block;font-size:12.5px;color:var(--mut);font-weight:700}.mhd b{font:800 34px/1.05 Unbounded,sans-serif}.mhd .mcap{text-align:right}.mhd .mcap b{font-size:20px;color:var(--mut)}
 .msrc{font-size:13.5px;color:var(--mut);margin:4px 0 12px}
 .mlist{background:var(--sf2);border-radius:14px;padding:8px 12px;margin-bottom:12px}.mlist>small{display:block;font-size:12.5px;color:var(--mut);font-weight:700;margin-bottom:2px}
