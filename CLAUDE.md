@@ -27,6 +27,6 @@ Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` k�
 
 ## Çalışma şekli
 
-- Küçük "Deney"ler yapılır; kullanıcı oynar ve karar verir. Deney kodu `js/hafta.js` (motor) ve `js/hafta_ui.js` (arayüz). Eski oyun için adrese `?eski=1`.
+- Küçük "Deney"ler yapılır; kullanıcı oynar ve karar verir. Deney kodu `js/hafta.js` (motor) ve `js/hafta_ui.js` (arayüz). Eski oyun için adrese `?eski=1`. Sonuna kadar test için `?test=1`: iflas ve pes etme oyunu bitirmez (kasa eksiye düşse de sürer, her 3 ayda kasa krizi yeniden gelir), köşede 🧪 rozeti.
 - Her değişiklikten sonra: `node --check`, simülasyon (`node tools/sim_perde1.js`, tek oyunu izlemek için `node tools/sim_perde1.js iz <tohum> '<strateji>'`), tarayıcıda ekran görüntüsü.
 - Oyun tasarımı skilleri `.claude/skills/` altında (Claude Code Game Studios): ör. `/design-review`, `/balance-check`, `/map-systems`, `/reverse-document`. Özet değişince `design/game-brief.md` güncellenir.

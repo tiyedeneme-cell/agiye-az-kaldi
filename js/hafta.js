@@ -5,6 +5,8 @@
    Adrese ?eski=1 eklenirse deney kapanır ve oyun eski haliyle oynanır. */
 'use strict';
 G.HFT=(typeof location==='undefined')||!/[?&]eski=1/.test(location.search||'');
+/* test: adrese ?test=1 eklenirse oyun iflasla ya da pes ederek bitmez; 8. yılın sonuna kadar oynanır */
+G.TEST=typeof location!=='undefined'&&/[?&]test=1/.test(location.search||'');
 G.SG_W=20;/* SohbetGPT günü: RELS'teki çıkışla aynı hafta */
 
 /* ---------- dört çubuk ---------- */
@@ -453,7 +455,7 @@ Object.assign(EV,{
   ['nar','"Kapımız açık. Eski masan duruyor. Maaşın %30 fazlası. Pazartesi gel, kimse bir şey sormaz."'],
   ['kaan','Kararı sen vereceksin. Ama şunu bil: herkesin bir dibi olur. Benimki 1997\'deydi. Sonra en iyi makalemi yazdım.']],
   txt:'Ne diyeceksin?',
-  ch:[{t:'Kabul et',d:'Oyun biter.',fx:s=>{s.ended='pes';return ''}},
+  ch:[{t:'Kabul et',d:'Oyun biter.',req:()=>!G.TEST,fx:s=>{s.ended='pes';return ''}},
       {t:'Reddet',d:dots('inc+','aile'),fx:s=>'Telefonu kapattın. "Hayır" demek iyi geldi. Garajın ışığı biraz daha parlak.'+eff(s,{inc:35,aile:-5})},
       {t:'Reddet ama danışmanlık al',d:'🕐 160  ·  '+dots('inc+','kasa'),lock:s=>s.gig?'Elin dolu.':null,fx:s=>{startGig(s,'danis');return 'Eski şirketine akşamları danışmanlık yapacaksın. Masan değil, sadece Zoom\'un.'+eff(s,{inc:25})}}]},
  cokme:{t:'Gece 3: eğitim çöktü',scene:'garage',lines:s=>[
@@ -708,3 +710,6 @@ if(G.HFT){
   return r}}
  {const _pw=prodWeek;G.prodWeek=prodWeek=function(s,p,sv,short){const t0=p.top0||rivalTop(s),f=Math.min(1,t0/rivalTop(s)),sc=p.score;p.score=sc*f;try{_pw(s,p,sv,short)}finally{p.score=sc}}}
 }
+
+/* test modu: iflas yok, kasa eksiye düşse de oyun sürer (en dıştaki sarmal) */
+{const _wt=weekTick;G.weekTick=weekTick=function(s){const R=_wt(s);if(G.TEST&&s.ended==='iflas'){s.ended=null;s.negM=0}return R}}
