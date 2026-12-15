@@ -103,19 +103,23 @@ ACT.kiraBoz=()=>{const c=kiraBoz(S);if(c){sfx('no');toast('Sözleşme bozuldu �
 
 /* model kartı: ⚙️ makine eğitir, sen 🔬 araştırma saati biriktirirsin. Puan araştırmadan çıkar */
 const _projCard=projCard;
-/* model kartı: büyük sayı puan; çubuk puanın nereden geldiği (📐 boyut, ⭐ veri, özellikler);
-   ⚙️ yolu makinenin eğitimi; altta modelin iki işi (🔬, 🛠️). Hepsi bitince 🚀 basılır */
+/* model kartı üç soruya cevap verir:
+   1) yayınlanınca kaç puan alır, bu boyutta en fazla kaç olur  2) puan nereden geliyor  3) hazır olması için ne bekliyor */
 G.projCard=projCard=function(s,p){
  if(p.kind!=='model'||!(p.phase==='egitim'||p.phase==='bekle'||p.phase==='cila'))return _projCard(s,p);
  const R=recipe(s,p),w=Math.min(R.w,p.work*MK),Z=byId(MSIZE,p.size),q=qPred(s,p),P=qParts(s,p),cila=p.phase==='cila',mDone=p.phase!=='egitim';
- const seg=(v,c,ic)=>v>0?`<i class="${c}" style="width:${(100*v/P.cap).toFixed(1)}%">${v/P.cap>=.07?ic:''}</i>`:'';
- const wr=(k,ic,cat,il,boy)=>{const done=il>=boy,on=(curJob(s)||{}).k===k;
-  return `<div class="mw2"><span class="mwi">${ic}</span><div class="tb"><i style="width:${(100*Math.min(1,il/boy)).toFixed(1)}%;background:${CAT[cat].c}"></i></div><b>${Math.round(il)}/${boy}</b>${done?'<b class="pos">✓</b>':on?`<b class="jme" style="color:${CAT[cat].c}">👤 +${isGucu(s,k)}</b>`:btn('isSec',k,'👤','sm')}</div>`};
- return card('🧠 Model',`<h3>${esc(projName(s,p))}${P.F.length?` <span class="fts">${P.F.map(f=>f.ic).join('')}</span>`:''}</h3>
- <div class="qbig"><b>${q}</b><small>/${P.cap}</small></div>
- <div class="qb">${seg(P.boy,'s1','📐')}${seg(P.veri,'s2','⭐')}${P.F.map(f=>seg(Math.round(P.cap*f.q),'s3',f.ic)).join('')}</div>
- <div class="trk"><i>⚙️</i><div class="tb"><i style="width:${(100*Math.min(1,w/R.w)).toFixed(1)}%"></i></div><b>${mDone?'✓':`${weeksLeft(s,p)} hf`}</b><button class="rk${cila?' on':''}" data-a="mRel"${cila?'':' disabled'} aria-label="Yayınla">🚀</button></div>
- ${wr('mr','🔬','ars',p.r,p.R)}${wr('me','🛠️','muh',p.e,p.E)}`,'hl'+(cila?' rdy':''));
+ const src=[`📐 ${esc(Z.n)} ${P.boy}`,`${P.D.ic} ${esc(P.D.n)} +${P.veri}`,...P.F.map(f=>`${f.ic} ${esc(f.n)} +${Math.round(P.cap*f.q)}`)].join(' · ');
+ const step=(ic,ad,pr,val,done,who)=>`<div class="ms${done?' ok':''}"><span class="msi">${done?'✓':ic}</span><span class="msn">${ad}</span><div class="tb"><i style="width:${(100*Math.min(1,pr)).toFixed(1)}%"></i></div><b class="msv">${val}</b>${who||''}</div>`;
+ const who=(k,cat,done)=>{if(done)return '';const on=(curJob(s)||{}).k===k;return on?`<span class="msw" style="color:${CAT[cat].c}">👤 +${isGucu(s,k)}/hf</span>`:btn('isSec',k,'👤 Çalış','sm')};
+ const kalan=[!mDone,p.r<p.R,p.e<p.E].filter(Boolean).length;
+ return card('🧠 Model',`<h3>${esc(projName(s,p))}</h3>
+ <div class="mhd"><div><small>Yayınlanınca</small><b>🧠 ${q}</b></div><div class="mcap"><small>${esc(Z.n)} model en fazla</small><b>${P.cap}</b></div></div>
+ <p class="msrc">${src}</p>
+ <div class="mlist"><small>Hazır olması için</small>
+ ${step('⚙️','Makine eğitimi',w/R.w,mDone?'':`${weeksLeft(s,p)} hf`,mDone)}
+ ${step('🔬','Araştırma',p.r/p.R,`${Math.round(p.r)}/${p.R}`,p.r>=p.R,who('mr','ars',p.r>=p.R))}
+ ${step('🛠️','Mühendislik',p.e/p.E,`${Math.round(p.e)}/${p.E}`,p.e>=p.E,who('me','muh',p.e>=p.E))}</div>
+ ${cila?btn('mRel',null,`🚀 Yayınla · 🧠 ${q}`,'pri wide'):`<button class="b wide" disabled>🚀 ${kalan} iş kaldı</button>`}`,'hl'+(cila?' rdy':''));
 };
 /* ---------- araştırma ağacı: her düğüm bir 🔬 işi; bitince modellerine eklenebilecek bir özellik açar ---------- */
 function treeCard(s){
@@ -185,7 +189,7 @@ modelModal=G.modelModal=function(keep){
 };
 ACT.nmSet=v=>{const [k,x]=v.split('|');if(k==='set')NM.set=+x;else NM[k]=x;modelModal(true)};
 ACT.nmFeat=v=>{const i=NM.feat.indexOf(v);if(i<0)NM.feat.push(v);else NM.feat.splice(i,1);sfx('tap');modelModal(true)};
-ACT.nmGo=()=>{if(startModel(S,NM.size,NM.data,NM.set,NM.feat)){NM=null;closeModal();sfx('buy');toast('⚙️ Makine eğitmeye başladı');render();if(S.tut)pointAdvice()}else sfx('no')};
+ACT.nmGo=()=>{if(startModel(S,NM.size,NM.data,NM.set,NM.feat)){NM=null;closeModal();sfx('buy');toast('⚙️ Makine eğitmeye başladı');render();if(!S.seen.tutModel){S.seen.tutModel=S.w;BUSY=true;showEvent('tutModel',()=>{BUSY=false;render();if(S.tut)pointAdvice()})}else if(S.tut)pointAdvice()}else sfx('no')};
 ACT.nmDs=()=>{closeModal();NDS={src:'wiki',size:NM.size};if(dNeed(NM.size)>DSRC.wiki.max)NDS.src='forum';dsModal()};
 
 /* Ofis: sen ve makinen ikinci sütunun başına, aile grubu en sona */
@@ -421,6 +425,13 @@ st.textContent=`
 .mrr{display:flex;align-items:center;gap:8px;margin:6px 0}.mrr i{font-style:normal;font-size:18px;width:24px;text-align:center}.mrr .bar,.mrr>div{flex:1}.mrr span{font-weight:800;font-size:13px;white-space:nowrap}.mq{font-size:15px;margin:6px 0}.mq b{font-size:20px}
 .tmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.tmp button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--sf2);border:2px solid transparent;min-height:52px}.tmp button.on{border-color:var(--co);background:var(--sf)}.tmp small{font-size:12px;color:var(--mut);white-space:nowrap}
 .fts{font-size:16px;margin-left:4px}
+.mhd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 2px}.mhd small{display:block;font-size:12.5px;color:var(--mut);font-weight:700}.mhd b{font:800 34px/1.05 Unbounded,sans-serif}.mhd .mcap{text-align:right}.mhd .mcap b{font-size:20px;color:var(--mut)}
+.msrc{font-size:13.5px;color:var(--mut);margin:4px 0 12px}
+.mlist{background:var(--sf2);border-radius:14px;padding:8px 12px;margin-bottom:12px}.mlist>small{display:block;font-size:12.5px;color:var(--mut);font-weight:700;margin-bottom:2px}
+.ms{display:grid;grid-template-columns:24px 112px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--ln)}.ms:first-of-type{border-top:0}
+.ms .msi{font-size:17px;text-align:center}.ms.ok .msi{color:var(--pos);font-weight:800}.ms .msn{font-size:14px;font-weight:700}.ms.ok .msn{color:var(--mut)}
+.ms .tb{height:10px;border-radius:5px;background:var(--sf);overflow:hidden}.ms .tb i{display:block;height:100%;background:var(--bl)}.ms:nth-of-type(2) .tb i{background:#d9468f}.ms:nth-of-type(3) .tb i{background:#3d6bff}.ms.ok .tb i{background:var(--pos)}
+.ms .msv{font-size:13px;white-space:nowrap}.ms .msw{font-size:13px;font-weight:800;white-space:nowrap}.ms .b{min-height:36px;padding:4px 10px;font-size:13px}
 .bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}.bgs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:var(--sf2);border:2px solid transparent}.bgs button.on{border-color:var(--co);background:var(--sf)}.bgs small{font-size:12px;color:var(--mut);white-space:nowrap}
 .mw2{display:flex;align-items:center;gap:8px;margin-top:10px}.mw2 .mwi{font-size:18px;width:24px;text-align:center}.mw2 .tb{flex:1;height:12px;border-radius:6px;background:var(--sf2);overflow:hidden}.mw2 .tb i{display:block;height:100%}.mw2>b{font-size:13.5px;white-space:nowrap}.mw2 .b{min-height:38px;padding:4px 10px}
 .fsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.fsel button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:12px;background:var(--sf2);border:2px solid transparent;text-align:left}.fsel button.on{border-color:var(--co);background:var(--sf)}.fsel small{font-size:12.5px;color:var(--mut)}
