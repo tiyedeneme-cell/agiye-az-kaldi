@@ -331,3 +331,11 @@ Kararlar `design/is-modeli.md` dosyasında; önce `deneme/is-modeli/` tahtasınd
 | Makine kirası | Kart alıp makine ilk kez boşta kalınca |
 
 Açılmamış şey hiç görünmez (kilitli düğme olarak bile). Eski kayıtlarda 2. haftadan sonrası hepsi açık sayılır.
+
+### Deney 10b: Kaan anlatır, oynamaz
+Önce: 24 haftalık bir oyunda Kaan'ın parmağı 18 kez çıkıyordu; aynı öneriyi her modelde yineliyordu, bir kısmı eski oyundan kalmaydı ("Ürün geliştir"). Ofis'te kalıcı öneri kutusu ve uyarı kartları vardı.
+- Parmak yalnız ilk turda: 🗂️ veri seti → ▶ zaman → ⚙️ makineye ver → 🚀 yayınla. Her adım oyunda bir kez; ilk model yayınlanınca parmak biter.
+- Sonrasında Kaan yalnız yeni bir şey açılınca bir kez anlatır (`ACILIS`). Madenci kasası önerisi de buraya taşındı (Sunucu açık, kasa yok, para yetiyor).
+- Ofis'teki Kaan kutusu ve uyarı kartları kaldırıldı: çubuklar ve para üst şeritte, krizler olay olarak gelir.
+- Sonuç: aynı oyunda parmak 3 kez.
+- Sonra (Deney 10c): ustalık açılmadan çarpan yok, 🕐 40 = +40/hf.

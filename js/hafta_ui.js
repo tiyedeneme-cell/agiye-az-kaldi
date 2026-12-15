@@ -201,7 +201,7 @@ ACT.nmDs=()=>{closeModal();NDS={src:'wiki',size:NM.size};if(dNeed(NM.size)>DSRC.
 
 /* Ofis: sen ve makinen ikinci sütunun başına, aile grubu en sona */
 const _tOfis=tOfis;
-G.tOfis=tOfis=function(){const s=S;hInit(s);const h=_tOfis(),k=CL(2),i=h.indexOf(k);
+G.tOfis=tOfis=function(){const s=S;hInit(s);const h=_tOfis().replace(/<section class="adv">[\s\S]*?<\/section>/,'').replace(/<p class="mut kmute">[\s\S]*?<\/p>/,''),k=CL(2),i=h.indexOf(k);
  return (i<0?ellerCard(s)+h:h.slice(0,i)+k+ellerCard(s)+h.slice(i+k.length))+aileCard(s)};
 
 /* ---------- yan işler ---------- */
@@ -243,18 +243,6 @@ function mMenu(){
 ACT.mInfo=v=>{MOPEN=MOPEN===v?null:v;sfx('tap');mMenu()};
 document.addEventListener('click',e=>{if(MOPEN&&!e.target.closest('#mmenu')&&!e.target.closest('[data-a="mInfo"]')){MOPEN=null;mMenu()}},true);
 
-/* ---------- uyarılar ---------- */
-const _alerts=alerts;
-G.alerts=alerts=function(s){
- hInit(s);let L=_alerts(s);
- if(!a1ok(s))L=L.filter(a=>a.id!=='paralel'&&a.id!=='arastirma');
- const M=s.m4,a=(tone,t,id)=>L.push({tone,t,tab:'ofis',sel:'#eller',id});
- if(M.aile<25)a('warn','🏠 Ailen bıkmak üzere.','aile');
- if(M.inc<25)a('warn','🔥 İnancın azalıyor.','inc');
- if(M.itb<10)a('warn','🗣️ Kimse senden bahsetmiyor.','itb');
- return L;
-};
-
 /* ---------- başlangıçta karakter: geçmişin ustalığını belirler ---------- */
 G.BGS={
  yaz:{ic:'💻',n:'Yazılımcı',ust:{muh:3,ars:1,tan:1}},
@@ -267,30 +255,22 @@ G.BGS={
  r.insertAdjacentHTML('beforebegin',`<h4>Geçmişin</h4><div class="bgs">${Object.keys(BGS).map(k=>{const b=BGS[k];return `<button class="${N.bg===k?'on':''}" data-a="cSet" data-v="bg|${k}" aria-pressed="${N.bg===k}"><b>${b.ic} ${b.n}</b><small>${Object.keys(CAT).map(c=>`${CAT[c].ic} ${b.ust[c]}`).join(' · ')}</small></button>`}).join('')}</div>`)}}
 {const _se=showEnding;showEnding=G.showEnding=function(...x){const r=_se(...x);if(!CFG.karakter){CFG.karakter=1;saveCfg();setTimeout(()=>toast('🎭 Yeni oyunda geçmişini seçebilirsin: 💻 🎓 🤝'),600)}return r}}
 {const _l=launch;launch=G.launch=function(){const bg=CFG.karakter&&NEW&&NEW.bg||'yaz';_l();if(!S)return;const U=ust(S),B=BGS[bg];for(const c in B.ust)U[c].l=B.ust[c];S.bg=bg;render()}}
-/* ---------- Kaan Hoca'nın önerisi ---------- */
-/* Kaan'ın parmağı eski öneride kalmasın: durum değişince öneri de değişir, öneri kalmazsa parmak kalkar */
-{const _r2=render;render=G.render=function(){_r2();if(S&&S.flags&&S.flags.relHint&&S.mp&&S.mp.phase==='cila'&&!CFG.kaanMute&&!gBlocked()){delete S.flags.relHint;point('proje','[data-a="mRel"]','Model hazır. Yayınla: yayında olmayan modeli kimse kullanamaz.');if(GP)GP.adv=1}}}
-pointAdvice=G.pointAdvice=function(soft){if(!S||CFG.kaanMute)return;const a=advice(S);if(a&&a.sel&&(!soft||S.tut)){point(a.tab,a.sel,a.t);if(GP)GP.adv=1}};
-{const _r=render;render=G.render=function(){_r();if(!S||!GP||!GP.adv)return;const a=advice(S);if(!a||!a.sel)unpoint();else if(a.t!==GP.t){point(a.tab,a.sel,a.t);if(GP)GP.adv=1}}}
-const _advice=advice;
-G.advice=advice=function(s){
- hInit(s);const a=_advice(s);
- /* model hazırsa önce yayın: yayında olmayan modeli kimse kullanamaz */
- if(s.mp&&s.mp.phase==='cila')return {t:'Model hazır. Yayınla: yayında olmayan modeli kimse kullanamaz.',tab:'proje',sel:'[data-a="mRel"]'};
- if(a&&(a.tone==='bad'||a.id==='hazir'))return a;
- if(!s.mp&&!s.model&&!canData(s,nextSize(s)))return s.vjob?{t:'Veri seti bitince makineye veririz.',tab:'proje',sel:'#dsCard'}:{t:'Model veriyle eğitilir. Önce bir veri seti hazırlayalım.',tab:'proje',sel:'[data-a="dsNew"]'};
- if(!a1ok(s)&&a&&a.sel&&/newProd|resOpen|newUpd|hire/.test(a.sel)){
-  if(!s.mp)return canData(s,nextSize(s))?{t:'Veri seti hazır. Makineye verelim.',tab:'proje',sel:'[data-a="newModel"]'}:s.vjob?{t:'Veri seti bitince makineye veririz.',tab:'proje',sel:'#dsCard'}:{t:'Model veriyle eğitilir. Önce bir veri seti hazırlayalım.',tab:'proje',sel:'[data-a="dsNew"]'};
-  const rg=byId(HW,'rig');
-  if(!hwCount(s)&&s.cash>=hwPrice(s,rg)+3000)return {t:'Kripto çöktü, madenciler kartlarını yok pahasına satıyor. Bir madenci kasası bilgisayarından 8 kat güçlü. Ama kasadaki paranın çoğu gider. Karar senin.',tab:'sunucu',sel:'[data-a="buy"]'};
-  if(s.mp.phase==='cila')return {t:'Model hazır. Yayınla.',tab:'proje',sel:'[data-a="mRel"]'};
-  if(s.mp.R!=null&&(s.mp.r<s.mp.R||s.mp.e<s.mp.E)&&!['mr','me'].includes((curJob(s)||{}).k))return {t:'Model yalnız makineyle bitmez: 🔬 ve 🛠️ işleri de senin. Onlar bitmeden yayınlayamazsın.',tab:'proje',sel:'[data-a="isSec"][data-v="mr"],[data-a="isSec"][data-v="me"]'};
-  if(acildi(s,'agac')&&!tree(s).job&&treeOpen(s).length&&!curJob(s))return {t:'Boştasın. Araştırma ağacından bir konu seç: bitince modellerine yeni bir özellik eklersin.',tab:'proje',sel:'[data-a="trStart"]'};
-  if(s.mp.phase==='egitim'&&!s.vjob&&!s.gig)return {t:'Makine çalışıyor, sen boştasın. Sıradaki modelin verisini hazırla ya da bir yan iş al.',tab:'proje',sel:'[data-a="dsNew"]'};
-  return {t:'Bir şeyler oluyor, hissediyorum. O gün geldiğinde elimizde iyi bir model, biraz para ve bizi tanıyan birkaç kişi olsun. Ama sen de ayakta ol.',tab:'ofis',sel:'#eller'};
- }
- return a;
+/* ---------- Kaan Hoca: anlatır, oynamaz ---------- */
+/* Parmak yalnız ilk turda: veri seti → zaman → makine → yayın. Her adım bir kez gösterilir, sonra bir daha söylenmez.
+   İlk model yayınlanınca parmak biter; Kaan bundan sonra yalnız yeni açılan şeyi bir kez anlatır (ac_* olayları). */
+const KAAN1=s=>{
+ if((s.models||[]).length)return null;
+ if(s.mp)return s.mp.phase==='cila'?{id:'yayin',t:'Model hazır. Yayınla: yayında olmayan modeli kimse kullanamaz.',tab:'proje',sel:'[data-a="mRel"]'}:null;
+ if(canData(s,nextSize(s)))return {id:'makine',t:'Veri seti hazır. Makineye ver: modelin eğitimi başlar.',tab:'proje',sel:'[data-a="newModel"]'};
+ if(s.vjob)return s.run?null:{id:'zaman',t:'Zamanı başlat: haftalar akar, saatin işe gider.',tab:null,sel:'#endBtn'};
+ return {id:'veri',t:'Model veriyle eğitilir. Önce bir veri seti hazırla.',tab:'proje',sel:'[data-a="dsNew"]'};
 };
+G.advice=advice=function(s){hInit(s);return KAAN1(s)||{t:'',tab:null,sel:null}};
+pointAdvice=G.pointAdvice=function(){const s=S;if(!s||CFG.kaanMute||!s.tut||s.ended||gBlocked())return;const a=KAAN1(s);if(!a)return;s.seen=s.seen||{};if(s.seen['k_'+a.id])return;s.seen['k_'+a.id]=s.w||1;point(a.tab,a.sel,a.t);if(GP)GP.adv=a.id};
+/* durum değişince: eski adımın parmağı kalkar, görülmemiş yeni adım varsa bir kez gösterilir */
+{const _r=render;render=G.render=function(){_r();if(!S)return;if(GP&&GP.adv){const a=KAAN1(S);if(!a||a.id!==GP.adv)unpoint()}if(!GP)pointAdvice()}}
+/* Ofis'te kalıcı Kaan kutusu ve uyarı kartları yok: çubuklar ve para üst şeritte, krizler olay olarak gelir */
+G.alerts=alerts=function(){return []};
 
 /* ---------- olaylar: seçenek ne yapar, sembolle göster ---------- */
 /* seçeneği oyunun kopyasında birkaç kez dener, farkı sembol + sayı olarak yazar. Şansa bağlıysa 🎲 */

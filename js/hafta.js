@@ -76,6 +76,7 @@ G.ACILIS={
  agac:{t:'Araştırma ağacı',x:'İlk modelin çıktı. Bundan sonrası bilgi: Proje\'de araştırma ağacı var, her konu modellerine yeni bir şey katar.',k:s=>s.models.length>=1},
  forum:{t:'Yeni veri kaynağı',x:'Vikipedi\'nin ötesine geçme zamanı: forumlardan da veri toplayabilirsin. Daha iyi veri, ama yazarlar kızabilir.',k:s=>s.models.length>=1},
  ust:{t:'Ustalık',x:'Bir işte ustalaştın. Hangi işi çok yaparsan onda hızlanırsın: artık saatin her işte aynı değil. Sen kartında görürsün.',k:s=>!!s.flags.ustUp},
+ kasa:{t:'Madenci kasası',x:'Kripto çöktü, madenciler ekran kartlarını yok pahasına satıyor. Sunucu sekmesinde bir madenci kasası var: bilgisayarından 8 kat güçlü.',k:s=>!!s.unl.sunucu&&!hwCount(s)&&s.cash>=hwPrice(s,byId(HW,'rig'))+3000},
  kira:{t:'Makineyi kiraya ver',x:'Makinen boşta duruyor. İstersen kiraya verip para kazanabilirsin.',k:s=>hwCount(s)>0&&(!s.mp||s.mp.phase!=='egitim')}
 };
 function acildi(s,k){if(!G.HFT)return true;if(!s.acik){s.acik={};if(s.w>2||(s.models||[]).length)for(const x in ACILIS)s.acik[x]=1}return !!s.acik[k]}
@@ -255,7 +256,7 @@ function qPred(s,p){const P=qParts(s,p);return Math.round(clamp(P.boy+P.veri+P.f
 G.fNeed=fNeed;G.qPred=qPred;G.qParts=qParts;
 /* modelin işleri: 🔬 araştırma ve 🛠️ mühendislik, boyuta göre. Özellikler bunlara eklenir */
 function mWork(sz){const d=dNeed(sz);return {R:d*2,E:d}}
-function mCheck(s,R){const m=s.mp;if(!m||m.phase!=='bekle'||m.r<m.R||m.e<m.E)return false;m.phase='cila';s.flags.relHint=1;if(!s.seen.tutYayin&&R.ev){s.seen.tutYayin=s.w;qEv(s,R,'tutYayin')}R.notes.push('🧠 Model hazır. İstediğin zaman yayınla.');R.stop.push('cila');return true}
+function mCheck(s,R){const m=s.mp;if(!m||m.phase!=='bekle'||m.r<m.R||m.e<m.E)return false;m.phase='cila';if(!s.seen.tutYayin&&R.ev){s.seen.tutYayin=s.w;qEv(s,R,'tutYayin')}R.notes.push('🧠 Model hazır. İstediğin zaman yayınla.');R.stop.push('cila');return true}
 /* özellikler: araştırma ağacından açılır, model başlarken eklenir. İşi büyütür, modele bir şey katar */
 /* q: puana katkı, modelin tavanının payı olarak (Küçük modelde 🇹🇷 +3, 🎯 +4) */
 G.FEAT={
