@@ -36,7 +36,7 @@ const _renderTop=renderTop;
 const _renderPlay=renderPlay;
 renderPlay=G.renderPlay=function(){_renderPlay();const s=S;if(!s||s.run)return;const sm=$('#endBtn small');if(sm){const J=curJob(s);sm.textContent=`${J?J.ic+' '+J.n:'Boştasın'} · ${weekStr(s.w)}`}};
 /* saat kutusu: para gibi bir kaynak, para kutusunun yanında. Dokununca saatin ne olduğu anlatılır */
-function saatBox(s){const J=curJob(s);return `<button class="tc hb" id="saatBox" data-a="saatInfo" aria-label="Saat" style="box-shadow:inset 0 -4px 0 ${J?CAT[J.cat].c:'var(--rd)'},var(--sh1)"><b>🕐 ${fSaat(s)}/hf</b><span>${tempo(s).n}</span></button>`}
+function saatBox(s){const J=curJob(s);return `<button class="tc hb" id="saatBox" data-a="saatInfo" aria-label="Saat" style="box-shadow:inset 0 -4px 0 ${J?CAT[J.cat].c:'var(--rd)'},var(--sh1)"><b>🕐 ${fSaat(s)}/hf</b><span>${acildi(s,'tempo')?tempo(s).n:'saat'}</span></button>`}
 G.renderTop=renderTop=function(){_renderTop();const k=$('#kpis');if(k&&S){k.classList.add('m4k');k.innerHTML=metPills(S);if(MOPEN)mMenu()}
  const cb=$('#cashBox');if(cb&&S&&!$('#saatBox'))cb.insertAdjacentHTML('beforebegin',saatBox(S));
  /* para kutusu: kaç ay yeteceği değil, haftada ne kadar gittiği */
@@ -49,17 +49,17 @@ function ellerCard(s){
  const er=(ic,n,v,right,cls)=>`<div class="er${cls?' '+cls:''}"><i>${ic}</i><b>${n}</b><span>${v}</span>${right||''}</div>`;
  const U=ust(s);
  let h=`<div class="ecap"><b>Sen</b><span>🕐 ${fSaat(s)}/hf</span></div>`;
- h+=`<div class="ustr">${Object.keys(CAT).map(c=>{const u=U[c],k=CAT[c];return `<div class="ust" style="--cc:${k.c}"><b>${k.ic} ${u.l}</b><i><i style="width:${(100*u.x/ustNeed(u.l)).toFixed(0)}%"></i></i></div>`}).join('')}</div>`;
+ if(acildi(s,'ust'))h+=`<div class="ustr">${Object.keys(CAT).map(c=>{const u=U[c],k=CAT[c];return `<div class="ust" style="--cc:${k.c}"><b>${k.ic} ${u.l}</b><i><i style="width:${(100*u.x/ustNeed(u.l)).toFixed(0)}%"></i></i></div>`}).join('')}</div>`;
  const Q=queue(s),D=plan(s,1).done||{},eta=k=>D[k]!=null?` · ~${D[k]} hf`:'';
  if(!J)h+=er('🙌','Boştasın','<span class="neg">saatlerin boşa gidiyor</span>','','bos');
  else h+=`<div class="qh">Şimdi</div>`+er(CAT[J.cat].ic,esc(J.n),`<span style="color:${CAT[J.cat].c}">+${isGucu(s,J.k)}/hf</span>${eta(J.k)}`,'','on');
  if(Q.length>1)h+=`<div class="qh">Sırada · biri bitince sıradaki başlar</div>`+Q.slice(1).map((x,i)=>er(`<span class="qn">${i+2}</span>`,`${CAT[x.cat].ic} ${esc(x.n)}`,`<span class="mut">${eta(x.k).replace(' · ','')}</span>`,btn('isSec',x.k,'↑ Şimdi','sm ghost'),'bos')).join('');
- h+=`<div class="tmp" role="group" aria-label="Tempo">${Object.keys(TEMPO).map(k=>{const x=TEMPO[k];return `<button class="${s.tempo===k?'on':''}" data-a="tempo" data-v="${k}" aria-pressed="${s.tempo===k}"><b>${x.n}</b><small>🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}</small></button>`}).join('')}</div>`;
+ if(acildi(s,'tempo'))h+=`<div class="tmp" role="group" aria-label="Tempo">${Object.keys(TEMPO).map(k=>{const x=TEMPO[k];return `<button class="${s.tempo===k?'on':''}" data-a="tempo" data-v="${k}" aria-pressed="${s.tempo===k}"><b>${x.n}</b><small>🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}</small></button>`}).join('')}</div>`;
  h+=`<div class="ecap"><b>Makinen</b><span>⚙️ ${num(Math.round(totalTF(s)*s.share*MK))}/hf</span></div>`;
  const mk=num(mkRate(s)),ko=kiraOn(s);
  if(ko){const k=s.kira;h+=er('⚙️','Makine',`🔑 ${Math.ceil((k.until-s.w)/WPM)} ay · +${money(k.tf*k.rate)}/ay`,'','kir')}
  if(tr)h+=er('⚙️','Makine',`+${mk} ⚙️`,'','on')+bar(m.work*MK,recipe(s,m).w,'var(--bl)','sm');
- else if(!ko)h+=er('⚙️','Makine',`<span class="neg">boşta</span>`,kiraTF(s)>0?btn('tab','sunucu','💸 Kirala','sm ghost'):'');
+ else if(!ko)h+=er('⚙️','Makine',`<span class="neg">boşta</span>`,kiraTF(s)>0&&acildi(s,'kira')?btn('tab','sunucu','💸 Kirala','sm ghost'):'');
  return card('',h,'eller','eller');
 }
 function aileCard(s){
@@ -81,6 +81,7 @@ relModal=G.relModal=function(keep){
 };
 ACT.relBack=()=>{const s=S,p=readyP(s);if(p&&p.kind==='model')p.phase='cila';RP=null;closeModal();render()};
 ACT.isSec=v=>{const s=S;if(setJob(s,v)){sfx('tap');const j=curJob(s);toast(`👤 Sen → ${j.ic} ${j.n}`);render()}};
+function tempoBtns(s){return `<div class="tmp">${Object.keys(TEMPO).map(k=>{const x=TEMPO[k];return `<button class="${s.tempo===k?'on':''}" data-a="tempo" data-v="${k}"><b>${x.n}</b><small>🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}</small></button>`}).join('')}</div>`}
 ACT.saatInfo=()=>{const s=S,J=curJob(s);
  modal(`<h2>🕐 Saatin</h2>
  <p class="sbig"><b>${fSaat(s)}</b> saat bu hafta${J?` → ${J.ic} ${esc(J.n)}`:''}</p>
@@ -88,14 +89,15 @@ ACT.saatInfo=()=>{const s=S,J=curJob(s);
  <li>Her iş saatle ölçülür: <b>🗂️ Veri seti 80 saat</b>, yani normal tempoda 2 hafta.</li>
  <li>Aynı anda tek işte çalışırsın. Saatlerin o işe gider, diğer işler bekler.</li>
  <li>Olaylar saat alır ya da verir: <b>🕐 −8</b>.</li>
- <li>Tempoyu sen seçersin. Çok çalışırsan evdekiler seni göremez.</li></ul>
- <div class="tmp">${Object.keys(TEMPO).map(k=>{const x=TEMPO[k];return `<button class="${s.tempo===k?'on':''}" data-a="tempo" data-v="${k}"><b>${x.n}</b><small>🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}</small></button>`}).join('')}</div>
+ ${acildi(s,'tempo')?'<li>Tempoyu sen seçersin. Çok çalışırsan evdekiler seni göremez.</li>':''}</ul>
+ ${acildi(s,'tempo')?tempoBtns(s):''}
  ${btn('close',null,'Tamam','pri wide')}`)};
 ACT.tempo=v=>{const s=S;if(!TEMPO[v])return;s.tempo=v;delete s.mesai;sfx('tap');const x=TEMPO[v];toast(`${x.n}: 🕐 ${x.h} · 🏠 ${x.aile>0?'+':'−'}${Math.abs(x.aile)}/hf`);render();if($('#modal:not([hidden]) .sli'))ACT.saatInfo()};
 ACT.mRel=()=>{const s=S;if(mRelease(s)){sfx('tap');ACT.relOpen('m')}};
 
 /* makineni kiraya ver: fiyat imzada sabitlenir */
 function kiraCard(s){
+ if(!acildi(s,'kira'))return '';
  if(kiraOn(s)){const k=s.kira,ay=Math.ceil((k.until-s.w)/WPM);
   return card('⚙️ Makinen kirada',row(ICON('cash'),`${num(k.tf)} TF · ${money(k.tf*k.rate)}/ay`,`${ay} ay kaldı`,btn('kiraBoz',null,`Boz (−${money(2*k.tf*k.rate)})`,'sm ghost')))}
  const tf=kiraTF(s);
@@ -155,7 +157,7 @@ G.tProje=tProje=function(){const s=S,h=_tProje();if(s.vjob)return h;const k='<bu
  return i<0?h:h.slice(0,i)+b+h.slice(i)};
 G.dsCard=dsCard;
 const _projCards=projCards;
-G.projCards=projCards=function(s,ofis){return dsCard(s,ofis)+_projCards(s,ofis)+(ofis?'':treeCard(s))};
+G.projCards=projCards=function(s,ofis){return dsCard(s,ofis)+_projCards(s,ofis)+(ofis||!acildi(s,'agac')?'':treeCard(s))};
 let NDS=null;
 function dsModal(keep){
  const s=S;hInit(s);const Zs=dsSizes(s),nk=Zs.filter(z=>canModel(s,z));
@@ -164,7 +166,7 @@ function dsModal(keep){
  if(!dsOpen(s,NDS.src))NDS.src='wiki';
  const D=DSRC[NDS.src],n=dNeed(NDS.size),c=dsCost(s,NDS.src,n),fit=n<=D.max,ok=fit&&s.cash>=c.usd;
  modal(`<h2>🗂️ Veri seti hazırla</h2>
- <div class="opts o3">${Object.keys(DSRC).map(k=>{const x=DSRC[k],cc=dsCost(s,k,n),no=n>x.max,lk=!dsOpen(s,k);return `<button class="opt ${NDS.src===k?'on':''}" data-a="dsSet" data-v="src|${k}"${lk?' disabled':''}><b>${x.ic} ${x.n}</b><small>${stars(x.st)}</small>${lk?`<small>🔒 🗣️ ${x.itb}</small>`:no?`<small class="neg">🗂️ en çok ${x.max}</small>`:`<small><b>🕐 ${cc.el}</b></small>${cc.usd?`<small>💸 ${money(cc.usd)}</small>`:''}${x.risk?'<small>⚖️ dava riski</small>':''}`}</button>`}).join('')}</div>
+ <div class="opts ${acildi(s,'forum')?'o3':''}">${Object.keys(DSRC).filter(k=>k==='wiki'||acildi(s,'forum')).map(k=>{const x=DSRC[k],cc=dsCost(s,k,n),no=n>x.max,lk=!dsOpen(s,k);return `<button class="opt ${NDS.src===k?'on':''}" data-a="dsSet" data-v="src|${k}"${lk?' disabled':''}><b>${x.ic} ${x.n}</b><small>${stars(x.st)}</small>${lk?`<small>🔒 🗣️ ${x.itb}</small>`:no?`<small class="neg">🗂️ en çok ${x.max}</small>`:`<small><b>🕐 ${cc.el}</b></small>${cc.usd?`<small>💸 ${money(cc.usd)}</small>`:''}${x.risk?'<small>⚖️ dava riski</small>':''}`}</button>`}).join('')}</div>
  ${Zs.map((z,i)=>{const nn=dNeed(z.id);return `<button class="pick ${NDS.size===z.id?'on':''}" data-a="dsSet" data-v="size|${z.id}"><b>🗂️ ${nn}</b><small>${canModel(s,z)?'':'🚚 '}🧠 ${esc(z.n)} model için</small></button>`}).join('')}
  <div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('dsGo',null,'Başla','pri',!ok)}</div>`,'pm',keep);
 }
@@ -215,6 +217,7 @@ function gigList(s){
   const ex=(rw.itb?` · 🗣️ +${rw.itb}`:'')+(rw.inc?` · 🔥 +${rw.inc}`:'')+(rw.veri?' · ⭐':'');
   if(D.minStaff)return row(ICON('pitch'),esc(D.n),`💰 ${money(gigPay(s,D))} · 👤 ${D.wk} hf`,btn('gig',id,'Al','sm',!!s.gig));
   const c=CAT[GCAT[id]||'muh'];return row(`<span class="big">${c.ic}</span>`,esc(D.n),`💰 ${D.pay?money(gigPay(s,D)):'0'} · ${c.ic} ${D.wk*SAAT}${ex}`,btn('gig',id,'Al','sm',busy))}).join('');
+ if(!acildi(s,'yanis'))return ellerCard(s);
  return ellerCard(s)+card('💼 Yan işler',(rows||'<p class="mut">Ay sonunda yeni teklifler gelir.</p>'),'','gigCard');
 }
 G.gigList=gigList;
@@ -282,7 +285,7 @@ G.advice=advice=function(s){
   if(!hwCount(s)&&s.cash>=hwPrice(s,rg)+3000)return {t:'Kripto çöktü, madenciler kartlarını yok pahasına satıyor. Bir madenci kasası bilgisayarından 8 kat güçlü. Ama kasadaki paranın çoğu gider. Karar senin.',tab:'sunucu',sel:'[data-a="buy"]'};
   if(s.mp.phase==='cila')return {t:'Model hazır. Yayınla.',tab:'proje',sel:'[data-a="mRel"]'};
   if(s.mp.R!=null&&(s.mp.r<s.mp.R||s.mp.e<s.mp.E)&&!['mr','me'].includes((curJob(s)||{}).k))return {t:'Model yalnız makineyle bitmez: 🔬 ve 🛠️ işleri de senin. Onlar bitmeden yayınlayamazsın.',tab:'proje',sel:'[data-a="isSec"][data-v="mr"],[data-a="isSec"][data-v="me"]'};
-  if(!tree(s).job&&treeOpen(s).length&&!curJob(s))return {t:'Boştasın. Araştırma ağacından bir konu seç: bitince modellerine yeni bir özellik eklersin.',tab:'proje',sel:'[data-a="trStart"]'};
+  if(acildi(s,'agac')&&!tree(s).job&&treeOpen(s).length&&!curJob(s))return {t:'Boştasın. Araştırma ağacından bir konu seç: bitince modellerine yeni bir özellik eklersin.',tab:'proje',sel:'[data-a="trStart"]'};
   if(s.mp.phase==='egitim'&&!s.vjob&&!s.gig)return {t:'Makine çalışıyor, sen boştasın. Sıradaki modelin verisini hazırla ya da bir yan iş al.',tab:'proje',sel:'[data-a="dsNew"]'};
   return {t:'Bir şeyler oluyor, hissediyorum. O gün geldiğinde elimizde iyi bir model, biraz para ve bizi tanıyan birkaç kişi olsun. Ama sen de ayakta ol.',tab:'ofis',sel:'#eller'};
  }

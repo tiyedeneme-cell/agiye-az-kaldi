@@ -50,7 +50,7 @@ G.laneOf=laneOf;G.gigDef=gigDef;
 G.SAAT=40;G.MESAI=10;
 /* tempo: haftanın saati ile ev arasındaki takas. Tek düğme, üç kademe */
 G.TEMPO={r:{n:'Rahat',h:32,aile:3},n:{n:'Normal',h:40,aile:-1},m:{n:'Mesai',h:50,aile:-8}};
-function tempo(s){if(!s.tempo)s.tempo=s.mesai?'m':'n';return TEMPO[s.tempo]||TEMPO.n}
+function tempo(s){if(!s.tempo)s.tempo=s.mesai?'m':'n';if(s.acik&&!s.acik.tempo)return TEMPO.n;return TEMPO[s.tempo]||TEMPO.n}
 G.tempo=tempo;
 function resting(s){return false}
 /* Deney 8: işin kategorisi ve kurucunun ustalığı.
@@ -63,11 +63,23 @@ function ust(s){if(!s.ust)s.ust={muh:{l:3,x:0},ars:{l:1,x:0},tan:{l:1,x:0}};retu
 function ustMul(s,c){const u=ust(s)[c];return u?.6+.2*u.l:1}
 function ustNeed(l){return 160*l}
 /* o kategoride çalışılan saat ustalığa yazılır; seviye atlarsa haber verir */
-function ustAdd(s,c,h,R){const u=ust(s)[c];if(!u||h<=0)return;u.x+=h;while(u.x>=ustNeed(u.l)){u.x-=ustNeed(u.l);u.l++;if(R)R.notes.push(`${CAT[c].ic} ${CAT[c].n} ustalığın ${u.l} oldu: saatin artık ×${(.6+.2*u.l).toFixed(1).replace('.',',')} iş çıkarıyor.`)}}
+function ustAdd(s,c,h,R){const u=ust(s)[c];if(!u||h<=0)return;u.x+=h;while(u.x>=ustNeed(u.l)){u.x-=ustNeed(u.l);u.l++;s.flags.ustUp=1;if(R)R.notes.push(`${CAT[c].ic} ${CAT[c].n} ustalığın ${u.l} oldu: saatin artık ×${(.6+.2*u.l).toFixed(1).replace('.',',')} iş çıkarıyor.`)}}
 function jobCat(s,k){if(k==='g'&&s.gig)return GCAT[s.gig.id]||'muh';return {v:'muh',mr:'ars',me:'muh',r:'ars',p:'muh'}[k]||'muh'}
 /* bu hafta o işe giden iş: saat × ustalık */
 function isGucu(s,k){return Math.round(fSaat(s)*ustMul(s,jobCat(s,k)))}
 Object.assign(G,{ust,ustMul,ustNeed,ustAdd,jobCat,isGucu});
+/* ---------- aşamalı açılış: her mekanik ona ihtiyaç duyulduğu anda gelir ---------- */
+G.ACILIS={
+ yanis:{t:'Yan işler',x:'Kasa erimeye başladı. Para sekmesinde yan işler var: saatini verirsin, parasını alırsın.',k:s=>s.cash<=5000},
+ tempo:{t:'Tempo',x:'Ailen seni az görüyor. Ofis\'te temponu seçebilirsin: rahat çalışırsan evdekiler sevinir, mesai yaparsan işler hızlanır.',k:s=>s.m4.aile<55},
+ agac:{t:'Araştırma ağacı',x:'İlk modelin çıktı. Bundan sonrası bilgi: Proje\'de araştırma ağacı var, her konu modellerine yeni bir şey katar.',k:s=>s.models.length>=1},
+ forum:{t:'Yeni veri kaynağı',x:'Vikipedi\'nin ötesine geçme zamanı: forumlardan da veri toplayabilirsin. Daha iyi veri, ama yazarlar kızabilir.',k:s=>s.models.length>=1},
+ ust:{t:'Ustalık',x:'Bir işte ustalaştın. Hangi işi çok yaparsan onda hızlanırsın; Sen kartında görürsün.',k:s=>!!s.flags.ustUp},
+ kira:{t:'Makineyi kiraya ver',x:'Makinen boşta duruyor. İstersen kiraya verip para kazanabilirsin.',k:s=>hwCount(s)>0&&(!s.mp||s.mp.phase!=='egitim')}
+};
+function acildi(s,k){if(!G.HFT)return true;if(!s.acik){s.acik={};if(s.w>2||(s.models||[]).length)for(const x in ACILIS)s.acik[x]=1}return !!s.acik[k]}
+function acilisKontrol(s,R){acildi(s,'yanis');for(const k in ACILIS)if(!s.acik[k]&&ACILIS[k].k(s)){s.acik[k]=1;qEv(s,R,'ac_'+k)}}
+Object.assign(G,{acildi,acilisKontrol});
 /* açık işlerin; her biri saatle ölçülür. Sıra: yan iş (son tarihi var), veri seti, model araştırması */
 function openJobs(s){
  const L=[],m=s.mp,p=s.pp;
@@ -207,6 +219,7 @@ const _weekTick=weekTick;
 G.weekTick=weekTick=function(s){
  const R=_weekTick(s);delete s.wkSp;
  if(!G.HFT||s.ended)return R;
+ acilisKontrol(s,R);
  {const was=s.wkJ,O=openJobs(s);if(was&&!O.some(x=>x.k===was)){const J=curJob(s);R.notes.push(J?`➡️ Sıradaki iş başladı: ${J.ic} ${J.n}`:'🙌 Sıran boş: yeni bir iş seç.');if(!J)R.stop.push('gig')}
   if(!s.seen.tutSira&&O.length>=2){s.seen.tutSira=s.w;qEv(s,R,'tutSira')}}
  if(s.mp&&s.mp.phase==='test'){const m=s.mp;m.phase='bekle';m.tw=0;if(!mCheck(s,R))R.notes.push(`⚙️ Eğitim bitti. Model senin işini bekliyor: 🔬 ${Math.round(m.r)}/${m.R} · 🛠️ ${Math.round(m.e)}/${m.E}`);R.stop.push('cila')}
@@ -400,6 +413,7 @@ Object.assign(EV,{
   ['nar','Pazartesi sabahı alarm çaldı. Kalkamadın. Salı da kalkamadın.'],
   ['kaan','Ben de doktoramın son yılında böyle olmuştum. İki hafta tamamen ara ver. Model bekler, ekran kartı bekler. Sen beklemezsin.']],
   ch:[{t:'İki hafta dinlen',d:'😴 2 hf  ·  '+dots('inc'),fx:s=>{s.restW=s.w+2;aPost(s,'anne','Çorba getirdim, kapının önüne bıraktım. Kapıyı çalmadım, uyuyorsundur.');return 'İki hafta uyudun. Annen her gün çorba getirdi. Model bu arada hiçbir şey öğrenmedi, sen öğrendin.'+eff(s,{en:5,inc:-5})}}]},
+ ...Object.fromEntries(Object.keys(ACILIS).map(k=>['ac_'+k,{t:ACILIS[k].t,tut:1,lines:s=>[['kaan',ACILIS[k].x]],ch:[{t:'Tamam',fx:s=>''}]}])),
  tutSira:{t:'İş sırası',tut:1,lines:s=>[
   ['kaan','Elinde birden fazla iş var. Ama sen tek kişisin: aynı anda tek işe çalışırsın.'],
   ['kaan','Diğerleri sıraya girer. Şimdiki iş bitince sıradaki kendiliğinden başlar. Sırayı Ofis\'teki kartından görürsün, istediğin işi öne alabilirsin.']],
@@ -573,7 +587,7 @@ function dsStart(s,src,n){
  hInit(s);const D=DSRC[src];if(!D||s.vjob||n>D.max||!dsOpen(s,src)||!dsSizes(s).some(z=>dNeed(z.id)===n))return false;
  const c=dsCost(s,src,n);if(s.cash<c.usd)return false;s.cash-=c.usd;
  s.vjob={src,n,need:c.el,prog:0,w0:s.w};queue(s);return true}
-function dsOpen(s,src){const D=DSRC[src];return !D.itb||(s.m4&&s.m4.itb>=D.itb)}
+function dsOpen(s,src){const D=DSRC[src];if(src!=='wiki'&&!acildi(s,'forum'))return false;return !D.itb||(s.m4&&s.m4.itb>=D.itb)}
 /* veri seti ancak eğitebileceğin modeller için hazırlanır: bugünkü güç + yoldaki kartlar */
 function dsSizes(s){const f=totalTF(s)+(s.deliv||[]).reduce((a,d)=>a+byId(HW,d.id).tf*d.n,0),L=MSIZE.filter(z=>z.minTF<=f);return L.length?L:[MSIZE[0]]}
 /* model işini durdur ya da sürdür; eğitim bitince yayın senin kararın */

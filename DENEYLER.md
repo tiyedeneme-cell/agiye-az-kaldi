@@ -318,3 +318,16 @@ Kararlar `design/is-modeli.md` dosyasında; önce `deneme/is-modeli/` tahtasınd
 - **İş sırası:** aynı anda tek iş; yeni iş sıranın sonuna girer, elindeki işi bölmez. Sen kartında "Şimdi" ve numaralı "Sırada" listesi, her işin bitiş haftası ve "↑ Şimdi" düğmesi. İş bitince "➡️ Sıradaki iş başladı". Kaan sırada ilk kez iki iş olunca anlatır.
 - **Yayın:** model hazır olunca Kaan ilk seferde anlatır ("yayınlamadıkça kimse kullanamaz") ve her seferinde parmağıyla 🚀 Yayınla'yı gösterir.
 - **Gizli puan:** modelin puanı ve boyutun tavanı başta görünmez (🧠 ?); yayınlayınca öğrenirsin. Ağaçta "Değerlendirme seti" (🔬 60) bitince puan yayından önce görünür.
+
+### Deney 10: aşamalı açılış
+İlk haftada yalnızca saat, iş sırası, veri seti (yalnız Vikipedi) ve model var. Gerisi ihtiyaç duyulduğu anda açılır ve Kaan tek cümleyle söyler (`ACILIS` / `acildi()` / `acilisKontrol()`):
+
+| Ne | Ne zaman |
+|---|---|
+| 💼 Yan işler | Kasa 5 bin $'ın altına inince (~4. hafta) |
+| Tempo | 🏠 55'in altına inince (~6. hafta) |
+| 🔬 Araştırma ağacı ve 💬 forum verisi | İlk model yayınlanınca |
+| Ustalık şeridi | İlk ustalık seviyesi atlanınca |
+| Makine kirası | Kart alıp makine ilk kez boşta kalınca |
+
+Açılmamış şey hiç görünmez (kilitli düğme olarak bile). Eski kayıtlarda 2. haftadan sonrası hepsi açık sayılır.
