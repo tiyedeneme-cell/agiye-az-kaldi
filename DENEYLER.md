@@ -371,3 +371,23 @@ Açılmamış şey hiç görünmez (kilitli düğme olarak bile). Eski kayıtlar
 - **🔥:** haftalık −1 yalnız garajda ("⏳ Garajda bir hafta daha"); taşınınca durur. Para bitmek üzereyken −2 her yerde.
 
 **Yan etki:** ikilem azaldığı için garajda 🔥 daha düşük bitiyor; "1 kasa" ve "önce Minik" stratejilerinde iflas 1→3 ve 0→3 / 12.
+
+### Deney 13: her paranın bedeli (ekonomi)
+**Sorun (oyuncu):** "Rastgele bütün işleri yaparak, hiçbir karar vermeye gerek kalmadan inanılmaz para kasılıyor." Kuzen Mart 2027'de haftada 524 bin $ kazanıyordu: ücretli ürün, bütün araştırmalar, bir yayın.
+
+**Ölçüm:** `tools/sim_ekonomi.js` (yeni): botlar 2–4 yıl oynar, para kaynakları ayrı sayılır. Dört bedelsiz kazanç vardı:
+- Holdinge sunum 🕐 40 · 7,5 bin $ = 188 $/saat; öbür işler 11–16 $/saat. Ayrıca yan iş listesi her ay en iyi ödeyen işi zorla koyuyordu: sunum 2 yılda 16 kez, 108 bin $.
+- Ücretli fiyat her durumda en iyisiydi: ücretsiz+Pro kitlesinin %32'si 6 $ ödüyordu. Aynı ürünün geliri ücretsiz+Pro'nun 4,4 katı.
+- Kullanıcı başı sunucu yükü neredeyse sıfırdı; gelir büyürken gider büyümüyordu.
+- Pazar kendiliğinden ×45–147 büyüyor, ürün çıktığı günkü puanıyla para basmaya devam ediyordu.
+
+**Değişenler** (hedefler `design/balance/ekonomi.md`):
+- Yan iş: sunum 🕐 80 · 2,4 bin $, holding 4,8 bin $, banka botu 9 bin $, belediye 20 bin $, telekom 60 bin $. Saat başı 11–16 → 30 → 40–45 $. En iyi iş artık her ay garanti gelmez.
+- Ücretli ürünü ücretsiz+Pro kitlesinin %6'sı alır: iki fiyat aşağı yukarı aynı parayı getirir (Mart 2027: 70 / 84 bin $/hf). Ücretsiz+Pro 13 kat kullanıcı getirir ama 13 kat makine ister.
+- Kullanıcı başı makine yükü ×4 (bulutta ~0,25 $/👥/ay).
+- Ürünün puanı rakip ilerledikçe erir: çıktığı gün en iyi rakip 52, bugün 60 ise ×0,87. Güncelleme yeniden hizalar.
+- Model API'si kullanıcı başı 0,35 → 1,5 $.
+
+**Sonuç (4 yıl, 12 oyun):** odaklı oyuncu 13,8–22,6 Mn $ yerine 61–222 bin $; rastgele oyuncunun yarısı batıyor (önce 0–1/12). Perde 1 (ilk 24 hafta) iflasları aşağı yukarı aynı; sunum 16. haftadan sonra geldiği için SohbetGPT gününe yan işle gelenlerin kasası biraz düştü.
+
+**Simülasyon hatası:** botlar seçeneğin `req` şartına bakmıyordu ("Hala'yı ara +8 bin $" dört kez seçiliyordu). `sim_perde1.js` de düzeltildi.

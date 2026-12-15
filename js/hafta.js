@@ -681,3 +681,30 @@ function olayGecerli(s,id){const E=EV[id];if(!E)return /^(kutla:|haber)/.test(id
  if(s.evQ.length){s.flags.olayW=s.w;if(!R.stop.includes('olay'))R.stop.push('olay')}else R.stop=R.stop.filter(x=>x!=='olay');
  return R}}
 Object.assign(G,{acilOlay});
+
+/* ---------- Deney 13: her paranın bedeli (design/balance/ekonomi.md) ---------- */
+if(G.HFT){
+ /* yan iş: saat başı ücret basamaklı; iyi ödeyen iş itibar ya da model ister, her ay garanti gelmez */
+ const gs=(id,o)=>{const g=byId(GIGS,id);if(g)Object.assign(g,o)};
+ gs('sunum',{wk:2,pay:2400});   /* 🕐 80 · 30 $/saat (önce 🕐 40 · 7,5 bin = 188 $/saat) */
+ gs('holding',{pay:4800});      /* 🕐 120 · 40 $/saat (önce 150) */
+ gs('bot',{pay:9000});          /* 🕐 200 · 45 $/saat (önce 140) */
+ gs('belediye',{pay:20000});    /* 2 kişi × 6 hf: kişi-saat başı ~40 $ */
+ gs('kurum',{pay:60000});       /* 4 kişi × 8 hf: kişi-saat başı ~45 $ */
+ G.refreshGigs=refreshGigs=function(s){
+  const ok=GIGS.filter(g=>(!g.minW||s.w>=g.minW)&&(!g.minQ||(s.model&&s.model.q>=g.minQ))&&(!g.minStaff||s.staff.length>=g.minStaff));
+  s.gigs=ok.slice().sort(()=>Math.random()-.5).slice(0,3).map(g=>g.id)};
+ /* model API'si gerçek bir gelir: SohbetGPT sonrası 🧠 16 model yaşam giderinin yarısına yakın */
+ G.API_ARPU=1.5;
+ /* ücretli ürünü ücretsiz+Pro kitlesinin %6'sı alır (önce %32): aynı ürün için iki fiyat aşağı yukarı aynı parayı getirir */
+ PRICE.paid.u=.06;
+ /* kullanıcıya hizmet makine ister: kullanıcı başı yük 4 kat (bulutta ayda ~0,25 $/👥) */
+ {const _n=needTF;G.needTF=needTF=function(s){return _n(s)*4}}
+ /* rakipler ilerledikçe ürünün göreli puanı erir: çıktığı gün en iyi rakip 52 idiyse, 60 olunca puanı ×0,87 */
+ {const _r=release;G.release=release=function(s,p,price,nm){const n0=s.prods.length,kind=p&&p.kind,pid=p&&p.pid;const r=_r(s,p,price,nm);
+  if(r){if(kind==='prod'&&s.prods.length>n0)s.prods[s.prods.length-1].top0=rivalTop(s);
+   else if(kind==='upd'){const x=s.prods.find(q=>q.id===pid);if(x)x.top0=rivalTop(s)}
+   else if(kind==='model'){const d=s.prods.find(q=>q.type==='api');if(d)d.top0=rivalTop(s)}}
+  return r}}
+ {const _pw=prodWeek;G.prodWeek=prodWeek=function(s,p,sv,short){const t0=p.top0||rivalTop(s),f=Math.min(1,t0/rivalTop(s)),sc=p.score;p.score=sc*f;try{_pw(s,p,sv,short)}finally{p.score=sc}}}
+}

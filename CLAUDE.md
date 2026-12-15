@@ -22,6 +22,7 @@ Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` k�
 - Perde oyuncuya görünmez; oyuncu yalnızca kırılım anlarını hisseder.
 - Olaylarda her seçenek sonucunu sembolle gösterir (`🕐 −8 · 🏠 +10`). Şansa bağlıysa **zar**: her sonuç bir satır, `⚄⚅ → 🗣️ +6` · `⚀–⚃ → 🗣️ −15`; seçince gerçekten d6 atılır, gelen yüz sonucu belirler (ihtimaller altıda bir katları). İlk zarlı seçimde Kaan bir kez söyler. Seçince çubuklar görünür biçimde oynar; karar verirken üst şerit açık kalır.
 - Bir şeyin ne zaman açıldığı mantıklı olmalı: oyunun başında garajdaki birinin yapamayacağı şey kilitlidir (ör. lisanslı veri 🔒 🗣️ 40).
+- **Ekonomi (Deney 13, hedefler `design/balance/ekonomi.md`):** her paranın bedeli var. Yan iş saat ücreti basamaklı (11–16 → 30 → 40–45 $/saat), iyi ödeyen iş 🗣️/🧠 ister ve garanti gelmez. Fiyatta baskın seçenek yok. Kullanıcı makine ister. Ürün rakip ilerledikçe erir. Ekonomiye dokunan değişiklikten sonra `node tools/sim_ekonomi.js ozet 104` ve `F=Odaklı node tools/sim_ekonomi.js ozet 208`.
 - Yeni bir mekanik eklemeden önce mevcut birimle (🕐/⚙️/🗂️) ifade edilebiliyor mu diye bak.
 
 ## Çalışma şekli
