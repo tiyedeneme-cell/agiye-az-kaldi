@@ -637,7 +637,7 @@ ACT.vmKur=v=>{if(vmKur(S,v)){sfx('buy');toast('🏭 İnşaat başladı');render(
 @keyframes zarGel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 `;document.head.appendChild(st)}
 
-/* ---------- iPhone şakası: iPhone'dan oynayana 8. haftadan sonra bir kez sahte iflas ekranı, sonra "şaka" ---------- */
+/* ---------- iPhone şakası: iPhone'dan oynayana 6. aydan sonra bir ay sonunda bir kez sahte iflas ekranı, sonra "şaka" ---------- */
 G.IPHONE=typeof navigator!=='undefined'&&/iPhone|iPod/.test(navigator.userAgent||'');
 function sakaIflas(){const s=S,E=ENDS.iflas;stopTime();setAct(5);sfx('lose');
  const stars=[...Array(5)].map(()=>'<i>★</i>').join('');
@@ -652,4 +652,4 @@ ACT.sakaDevam=()=>{hideScreen();setAct(1);render();save()};
 {const bos=()=>!BUSY&&$('#dlg').hidden&&$('#screen').hidden&&(!$('#modal')||$('#modal').hidden);
  const bekle=s=>{if(S!==s||s.ended)return;if(!bos())return setTimeout(()=>bekle(s),400);stopTime();save();sakaIflas()};
  const _sw=stepWeek;G.stepWeek=stepWeek=function(){_sw();const s=S;
- if(G.IPHONE&&s&&!s.ended&&s.w>=8&&!(s.flags&&s.flags.ifSaka)){s.flags.ifSaka=1;stopTime();setTimeout(()=>bekle(s),300)}}}
+ if(G.IPHONE&&s&&!s.ended&&s.w>=26&&s.w%WPM===0&&!(s.flags&&s.flags.ifSaka)){s.flags.ifSaka=1;stopTime();setTimeout(()=>bekle(s),300)}}}
