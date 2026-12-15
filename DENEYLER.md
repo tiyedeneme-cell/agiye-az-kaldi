@@ -338,4 +338,4 @@ Açılmamış şey hiç görünmez (kilitli düğme olarak bile). Eski kayıtlar
 - Sonrasında Kaan yalnız yeni bir şey açılınca bir kez anlatır (`ACILIS`). Madenci kasası önerisi de buraya taşındı (Sunucu açık, kasa yok, para yetiyor).
 - Ofis'teki Kaan kutusu ve uyarı kartları kaldırıldı: çubuklar ve para üst şeritte, krizler olay olarak gelir.
 - Sonuç: aynı oyunda parmak 3 kez.
-- Sonra (Deney 10c): ustalık açılmadan çarpan yok, 🕐 40 = +40/hf.
+- Ayrıca: ustalık açılmadan çarpan yok, 🕐 40 = +40/hf.
