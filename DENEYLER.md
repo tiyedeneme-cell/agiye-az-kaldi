@@ -353,8 +353,9 @@ Açılmamış şey hiç görünmez (kilitli düğme olarak bile). Eski kayıtlar
 
 **Sonuç:** aynı strateji garajda 2 kasayla sınırlı kalıyor ve başka gelir yoksa batıyor. Normal simülasyon değişmedi; yalnız "beklerken 1 ay kira" yolu 0'dan 4/12 iflasa çıktı.
 
-**Açık konular:**
-- Kurumsal kartlar (G100) TF başına kasadan 3 kat pahalı. Artık tek işleri dar yere çok güç sığdırmak.
-- Bulut (20 TF 6,5 bin $/ay) kendi kasana göre ~5 kat pahalı.
-- Sunucu sekmesi hâlâ TF yazıyor, Sen kartı ⚙️/hf.
+**Deney 11b:**
+- Sunucu sekmesi baştan yazıldı. Güç her yerde ⚙️/hf (1 TF = haftada ⚙️ 10); ekranda TF kalmadı.
+- Sunucu payı 🧠 % / 👥 % olarak gösteriliyor, yalnız ilk yayından sonra.
+- Bulut 2,5 bin $/ay (önce 6,5). Kendi kasan kendini buluta göre ~4 ayda, kurumsal kart ~1 yılda öder.
+- Kurumsal kartlar (G100) TF başına kasadan 3 kat pahalı. Tek avantajları dar yere çok güç sığdırmak.
 

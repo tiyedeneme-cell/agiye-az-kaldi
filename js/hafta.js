@@ -634,6 +634,8 @@ Object.assign(G,{kiraOn,kiraTF,kiraRate,kiraStart,kiraBoz});
 /* ---------- yer: her mekâna ancak bu kadar makine sığar ---------- */
 /* garajda babanın sigortası 2 makine kaldırır. Ofis büyüdükçe yer artar; bir yerden sonra ofis yetmez:
    başkasının veri merkezinde kabin kiralarsın ya da kendi veri merkezini kurarsın. Oyuncunun bilgisayarı yer tutmaz. */
+/* bulut: kendi kasan kendini buluta göre ~4 ayda, kurumsal kart ~1 yılda öder (önce 6,5 bin $: 5 kat pahalıydı) */
+if(G.HFT)CLOUD.p=2500;
 G.YER=[2,6,20,60,150];
 G.KABIN={yer:4,p:3000};
 G.VMK=[

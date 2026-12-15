@@ -99,9 +99,9 @@ ACT.mRel=()=>{const s=S;if(mRelease(s)){sfx('tap');ACT.relOpen('m')}};
 function kiraCard(s){
  if(!acildi(s,'kira'))return '';
  if(kiraOn(s)){const k=s.kira,ay=Math.ceil((k.until-s.w)/WPM);
-  return card('⚙️ Makinen kirada',row(ICON('cash'),`${num(k.tf)} TF · ${money(k.tf*k.rate)}/ay`,`${ay} ay kaldı`,btn('kiraBoz',null,`Boz (−${money(2*k.tf*k.rate)})`,'sm ghost')))}
+  return card('⚙️ Makinen kirada',row(ICON('cash'),`${MKH(k.tf)} · ${money(k.tf*k.rate)}/ay`,`${ay} ay kaldı`,btn('kiraBoz',null,`Boz (−${money(2*k.tf*k.rate)})`,'sm ghost')))}
  const tf=kiraTF(s);
- return card('⚙️ Makineni kirala',tf>0?[1,6].map(ay=>row(ICON('cash'),`${ay} ay`,`<b>${money(tf*kiraRate(s,ay))}/ay</b> · ${num(tf)} TF`,btn('kira',ay,'Kirala','sm'))).join(''):'<p class="mut">Kiralanacak kart yok.</p>');
+ return card('⚙️ Makineni kirala',tf>0?[1,6].map(ay=>row(ICON('cash'),`${ay} ay`,`<b>${money(tf*kiraRate(s,ay))}/ay</b> · ${MKH(tf)}`,btn('kira',ay,'Kirala','sm'))).join(''):'<p class="mut">Kiralanacak kart yok.</p>');
 }
 G.kiraCard=kiraCard;
 ACT.kira=v=>{if(kiraStart(S,+v)){sfx('cash');toast('⚙️ Makinen kirada');render()}else sfx('no')};
@@ -522,18 +522,32 @@ body.dlgOn #dlg{top:var(--hdrH,0px);border-radius:0}body.dlgOn #dlg.cut .db{max-
 document.head.appendChild(st);
 }
 
-/* ---------- Sunucu: yer ---------- */
-/* 🗄️ kullanılan / toplam yer. Yer yetmeyen sipariş düğmesi kapalı. Veri merkezi kartı ofis dolunca açılır */
+/* ---------- Sunucu: tek birim ⚙️/hf ---------- */
+/* güç her yerde ⚙️/hf (1 TF = haftada 10 ⚙️). Yer 🗄️ kullanılan/toplam. Yer ya da para yetmeyen sipariş düğmesi kapalı */
+const MKH=tf=>`⚙️ ${num(Math.round(tf*MK))}/hf`;
+G.MKH=MKH;
 {const _ts=tSunucu;G.tSunucu=tSunucu=function(){const s=S;if(!G.HFT)return _ts();
- const bos=yerBos(s);
- /* barındırma satırı kabini de içersin */
- let h=_ts().replace(/<button class="b ([^"]*)" data-a="buy" data-v="(\w+):(\d+)"( disabled)?/g,(m,c,id,n,d)=>`<button class="b ${c}" data-a="buy" data-v="${id}:${n}"${d||+n>bos?' disabled':''}`);
+ const bos=yerBos(s),u=users(s),need=needTF(s),sv=svc(s);let h='';
+ /* güç */
+ let g=`<div class="kv"><div><span>Toplam</span><b>${MKH(totalTF(s))}</b></div>${u?`<div><span>👥 ${num(u)}</span><b>${MKH(need)}</b></div>`:''}</div>`;
+ if(u)g+=bar(sv,1,sv<.97?'var(--rd)':'var(--gr)','lg');
+ if(s.models&&s.models.length)g+=`<div class="seg s3">${SHARES.map(x=>`<button class="${s.share===x.v?'on':''}" data-a="share" data-v="${x.v}">🧠 %${Math.round(x.v*100)}<small>👥 %${Math.round((1-x.v)*100)}</small></button>`).join('')}</div>`;
+ h+=CL(1)+card('⚙️ Güç',g,sv<.97&&u>300?'hl':'');
+ /* yer */
  const O=OFFICES[s.office],parca=[`${esc(O.n)} ${yerOfis(s)}`];
  if(s.kabin)parca.push(`🗄️ Kabin ×${s.kabin} ${s.kabin*KABIN.yer}`);
  for(const id of s.vmD||[]){const v=byId(VMK,id);parca.push(`🏭 ${esc(v.n)} ${v.yer}`)}
- const yer=card('',`<div class="yerb"><b>🗄️ ${yerKul(s)}/${yerTop(s)}</b><span>${parca.join(' · ')}</span></div>`,'yerc');
- h=h.replace(/(<section class="card [^"]*"[^>]*><h2>GPU satın al)/,yer+'$1');
- h=h.replace(/(Barındırma ve elektrik<\/span><b class="">)[^<]*/,(m,x)=>x+money(monthCost(s).host)+'/ay');
+ h+=CL(2)+card('',`<div class="yerb"><b>🗄️ ${yerKul(s)}/${yerTop(s)}</b><span>${parca.join(' · ')}</span></div>`,'yerc');
+ /* makine al */
+ h+=card('🖥️ Makine al',hwAvail(s).map(x=>{const pr=hwPrice(s,x),ns=BUYN.filter(n=>n*pr<=Math.max(s.cash,pr)&&n<=Math.max(bos,1)).slice(-3);
+  return row(ICON('gpu'),esc(x.n),`${MKH(x.tf)} · ${money(pr)} · 🚚 ${x.wk} hf · ${money(x.host)}/ay`,`<div class="stp wrap">${ns.map(n=>btn('buy',x.id+':'+n,'+'+n,'sm',s.cash<n*pr||n>bos)).join('')}</div>`)}).join('')+
+  (s.deliv.length?s.deliv.map(d=>ln(`🚚 ${d.n} × ${esc(byId(HW,d.id).n)}`,`${d.left} hf`)).join(''):''),'','buyCard');
+ /* bulut: yer tutmaz, ay ay ödenir */
+ h+=card('☁️ Bulut',row(ICON('cloud'),`${MKH(CLOUD.tf)}`,`${money(CLOUD.p)}/ay · ×${s.cloud}`,`<div class="stp">${btn('cloud','-1','−','sm ghost',s.cloud<=0)}${btn('cloud','1','+1','sm',s.cash<CLOUD.p)}</div>`));
+ h+=CL(3)+kiraCard(s);
+ /* sahip olduğun */
+ const own=HW.filter(x=>s.hw[x.id]).map(x=>ln(`${esc(x.n)} ×${num(s.hw[x.id])}`,MKH(s.hw[x.id]*x.tf))).join('');
+ h+=card('Makinelerin',own+ln('Barındırma ve elektrik',money(monthCost(s).host)+'/ay'));
  if(acildi(s,'vm')){
   const kab=row('🗄️','Kolokasyon kabini',`🗄️ +${KABIN.yer} · ${money(KABIN.p)}/ay · ×${s.kabin||0}`,`<div class="stp">${btn('kabin','-1','−','sm ghost',!(s.kabin>0)||yerTop(s)-KABIN.yer<yerKul(s))}${btn('kabin','1','+1','sm',s.cash<KABIN.p)}</div>`);
   const vm=VMK.map(v=>{const ok=(s.vmD||[]).includes(v.id),j=s.vmJ&&s.vmJ.id===v.id;
