@@ -636,3 +636,20 @@ ACT.vmKur=v=>{if(vmKur(S,v)){sfx('buy');toast('🏭 İnşaat başladı');render(
 @keyframes zarKaz{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1.1)}}
 @keyframes zarGel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 `;document.head.appendChild(st)}
+
+/* ---------- iPhone şakası: iPhone'dan oynayana 8. haftadan sonra bir kez sahte iflas ekranı, sonra "şaka" ---------- */
+G.IPHONE=typeof navigator!=='undefined'&&/iPhone|iPod/.test(navigator.userAgent||'');
+function sakaIflas(){const s=S,E=ENDS.iflas;stopTime();setAct(5);sfx('lose');
+ const stars=[...Array(5)].map(()=>'<i>★</i>').join('');
+ showScreen(`<div class="end"><div class="pp big">${avatar(s.f.look,{mood:'sad',logo:s.co.logo})}</div><span class="tag">${dateStr(s.w)} · ${Math.floor(s.w/4)}. ay</span><h1>${esc(E.t)}</h1><div class="stars">${stars}</div><p>${esc(E.x(s))}</p>
+ <div class="kv"><div><span>En iyi model</span><b>${Math.max(0,...s.models.map(m=>m.q))||'yok'}</b></div><div><span>Kullanıcı</span><b>${num(users(s))}</b></div><div><span>Ekip</span><b>${s.staff.length+1}</b></div></div>
+ <div class="mrow">${btn('sakaBit',null,'Sonucu kopyala','ghost')}${btn('sakaBit',null,'Yeniden kur','pri')}</div>${btn('sakaBit',null,'Ana menü','ghost wide')}</div>`,'ending')}
+ACT.sakaBit=()=>{sfx('win');if(typeof confetti==='function')confetti(80);
+ showScreen(`<div class="end"><div class="pp big">${avatar(S.f.look,{mood:'grin',logo:S.co.logo})}</div><h1>📱 Şaka!</h1><p>iPhone'dan oynayanlara özel. Şirketin yerinde, kasan yerinde.</p>
+ <div class="kv"><div><span>Kasa</span><b>💰 ${money(S.cash)}</b></div><div><span>Hafta</span><b>${S.w}</b></div></div>${btn('sakaDevam',null,'Devam','pri wide')}</div>`,'ending')};
+ACT.sakaDevam=()=>{hideScreen();setAct(1);render();save()};
+/* hafta bitince sırada olay ya da pencere varsa onlar kapanana kadar bekler */
+{const bos=()=>!BUSY&&$('#dlg').hidden&&$('#screen').hidden&&(!$('#modal')||$('#modal').hidden);
+ const bekle=s=>{if(S!==s||s.ended)return;if(!bos())return setTimeout(()=>bekle(s),400);stopTime();save();sakaIflas()};
+ const _sw=stepWeek;G.stepWeek=stepWeek=function(){_sw();const s=S;
+ if(G.IPHONE&&s&&!s.ended&&s.w>=8&&!(s.flags&&s.flags.ifSaka)){s.flags.ifSaka=1;stopTime();setTimeout(()=>bekle(s),300)}}}
