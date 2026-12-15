@@ -1,6 +1,6 @@
 # AGI'ye Az Kaldı
 
-Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` kökte, kod `js/` altında. `main`'e her push GitHub Pages'i günceller.
+Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` kökte, kod `js/` altında. GitHub Pages `main`'i değil `gh-pages` dalını yayınlar: yayına almak için `gh-pages`'i `main`'e ileri sar (`git push origin origin/main:gh-pages`, yalnız kullanıcı isteyince).
 
 ## Her oturumda önce oku
 
