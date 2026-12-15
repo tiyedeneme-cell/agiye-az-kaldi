@@ -226,7 +226,7 @@ ACT.gig=v=>{const s=S;if(!startGig(s,v)){sfx('no');return}
 /* çubuğa dokununca: yalnızca o çubuğu şu an ne etkiliyor. Her hafta olanlar üstte, son değişenler altta */
 function mDrivers(s,k){const L=[];
  if(k==='aile'){const T=tempo(s);L.push([`🕐 Tempo: ${T.n}`,T.aile]);if(s.flags.garajKira)L.push(['🏠 Garaja kira ödüyorsun',0]);if(s.kBan>s.w)L.push([`🤝 Akşamların evde (${s.kBan-s.w} hf)`,0])}
- if(k==='inc'){L.push(['⏳ Garajda bir hafta daha',-1]);if(runway(s)<2&&s.cash<4000)L.push(['💸 Para bitiyor',-2])}
+ if(k==='inc'){if(!s.office)L.push(['⏳ Garajda bir hafta daha',-1]);if(runway(s)<2&&s.cash<4000)L.push(['💸 Para bitiyor',-2])}
  return L}
 let MOPEN=null;
 function mMenu(){
@@ -274,12 +274,14 @@ G.alerts=alerts=function(){return []};
 
 /* ---------- olaylar: seçenek ne yapar, sembolle göster ---------- */
 /* seçeneği oyunun kopyasında birkaç kez dener, farkı sembol + sayı olarak yazar. Şansa bağlıysa 🎲 */
+/* zar mekaniğin kendisi: f yüzü gelince olaydaki her Math.random() aynı değeri verir; yüksek yüz = küçük sayı = genelde iyi sonuç */
+const zarR=f=>()=>(6-f+.5)/6;
 function fxTry(c){
  const keep={TAB:typeof TAB!=='undefined'?TAB:null},stub=['toast','sfx','render','renderTop','pointAdvice','blip'],old={};
  for(const k of stub)if(typeof G[k]==='function'){old[k]=G[k];G[k]=()=>{}}
  const runs=[];
- try{for(let i=0;i<8;i++){let k;try{k=structuredClone(S)}catch(e){break}
-  try{c.fx(k)}catch(e){}runs.push(k)}}
+ try{for(let i=0;i<6;i++){let k;try{k=structuredClone(S)}catch(e){break}
+  const R0=Math.random;Math.random=zarR(6-i);try{c.fx(k)}catch(e){}finally{Math.random=R0}k.__y=6-i;runs.push(k)}}
  finally{for(const k in old)G[k]=old[k];if(keep.TAB!=null)TAB=keep.TAB}
  return runs;
 }
@@ -299,17 +301,28 @@ function fxDiff(a,b){
  return o;
 }
 const sg=v=>v===0?'0':(v>0?'+':'−')+num(Math.abs(v));
+/* tek bir sonucun çipleri */
+function fxOne(d){const out=[],ch=(k,ic,f)=>{const v=d[k];if(v)out.push(`<i class="fxc ${v>0?'pos':'neg'}">${ic} ${f(v)}</i>`)};
+ if(d.saat)out.push(`<i class="fxc ${d.saat>0?'pos':'neg'}">🕐 ${sg(d.saat)}</i>`);
+ for(const m of MET)ch(m.id,m.ic,sg);
+ ch('kasa','💰',v=>(v>0?'+':'−')+money(Math.abs(v)));
+ ch('fk','🔬',sg);ch('jv','🗂️',sg);ch('jg','💼',sg);ch('mk','⚙️',sg);ch('q','🧠',sg);
+ return out.join('')}
+const fxKey=d=>['saat','aile','itb','inc','kasa','fk','jv','jg','mk','q'].map(k=>d[k]||0).join(',');
+/* şansa bağlı seçenek: ihtimaller ayrı ayrı, oranıyla. Aynı sonuçlar birleşir */
+const fxPuan=d=>['aile','itb','inc'].reduce((a,k)=>a+(d[k]||0),0)+(d.kasa||0)/500+(d.saat||0)/4;
+function fxZar(D,Y){const G0={};D.forEach((d,i)=>{const k=fxKey(d);(G0[k]=G0[k]||{d,y:[],key:k}).y.push(Y[i])});
+ const L=Object.values(G0);L.forEach(g=>g.y.sort((a,b)=>a-b));return L.sort((a,b)=>b.y[b.y.length-1]-a.y[a.y.length-1])}
+/* yüzler: ⚀ ⚁ ya da ardışık 3+ ise ⚀–⚃ */
+const zMini=f=>zYuz(f-1).replace('class="zy"','class="zy m"');
+function zYuzler(y){const ard=y.length>=3&&y.every((v,i)=>!i||v===y[i-1]+1);return ard?zMini(y[0])+'<em>–</em>'+zMini(y[y.length-1]):y.map(zMini).join('')}
 function fxChips(c){
  const runs=fxTry(c);if(!runs.length)return null;
- const D=runs.map(r=>fxDiff(S,r)),out=[];
- const rng=(k,ic,f)=>{const L=D.map(d=>d[k]);const lo=Math.min(...L),hi=Math.max(...L);if(!lo&&!hi)return;
-  const cls=hi<=0?'neg':lo>=0?'pos':'mix';
-  out.push(`<i class="fxc ${cls}">${ic} ${lo===hi?f(lo):'🎲 '+f(lo)+'…'+f(hi)}</i>`)};
+ const D=runs.map(r=>fxDiff(S,r)),Y=runs.map(r=>r.__y),out=[];
  const g=D.find(d=>d.gig);if(g){const Dg=gigDef(g.gig);const rw=GRW[g.gig]||{};out.push(`<i class="fxc">💼 🕐 ${Dg.wk*SAAT}${Dg.pay?' · 💰 '+money(gigPay(S,Dg)):''}${rw.itb?' · 🗣️ +'+rw.itb:''}${rw.inc?' · 🔥 +'+rw.inc:''}</i>`)}
- {const L=D.map(d=>d.saat),v=L[0];if(v&&L.every(x=>x===v)){out.push(`<i class="fxc ${v>0?'pos':'neg'}">🕐 ${sg(v)}</i>`)}}
- for(const m of MET)rng(m.id,m.ic,sg);
- rng('kasa','💰',v=>v===0?'0':(v>0?'+':'−')+money(Math.abs(v)));
- rng('fk','🔬',sg);rng('jv','🗂️',sg);rng('jg','💼',sg);rng('mk','⚙️',sg);rng('q','🧠',sg);
+ const Z=fxZar(D,Y);c.__zar=Z.length>1?Z:null;
+ if(Z.length>1)out.push(`<span class="zarL">${Z.map(z=>`<span class="zarG"><span class="zyz">${zYuzler(z.y)}</span><em class="zok">→</em>${fxOne(z.d)||'<i class="fxc">—</i>'}</span>`).join('')}</span>`);
+ else out.push(fxOne(D[0]));
  const b=D.find(d=>d.ban);if(b)out.push(`<i class="fxc neg">🚫💼 ${b.ban} hf</i>`);
  const k=D.find(d=>d.kira);if(k)out.push(`<i class="fxc neg">💸 ${money(k.kira)}/ay</i>`);
  return out.join('');
@@ -322,6 +335,10 @@ stepDlg=G.stepDlg=function(){
   document.querySelectorAll('#dlg .ch[data-a="dch"]').forEach(el=>{const c=d.chs[+el.dataset.v];if(!c||!c.fx)return;
    const h=fxChips(c);if(h==null)return;let sm=el.querySelector('small');if(!sm){sm=document.createElement('small');el.appendChild(sm)}
    sm.className='fxs';sm.innerHTML=h||'<i class="fxc">—</i>'});
+  /* ilk zarlı seçimde Kaan bir kez söyler */
+  const zc=d.chs.some(c=>c&&c.__zar);S.seen=S.seen||{};
+  if(zc&&!S.seen.k_zar){S.seen.k_zar=S.w||1;const ilk=document.querySelector('#dlg .ch[data-a="dch"]');
+   if(ilk)ilk.insertAdjacentHTML('beforebegin',`<div class="kaan zarK">${P('kaan',S,'grin')}<p>🎲 Bazı seçimlerde zar atılır. Gelen yüz hangi satırdaysa o olur.</p></div>`)}
  }
  if(d.phase==='result'&&d.res){const p=document.querySelector('#dlg .cbx.nar p');const i=d.res.lastIndexOf(' → ');
   if(p&&i>=0){p.textContent=d.res.slice(0,i);const parts=d.res.slice(i+3).split(' · ');
@@ -329,7 +346,38 @@ stepDlg=G.stepDlg=function(){
 };
 /* seçim yapılınca çubuklar hemen oynasın */
 const _doChoice=doChoice;
-doChoice=G.doChoice=function(i){const d=DQ;G.mWhy=d&&d.e&&d.e.t?d.e.t:'Olay';try{_doChoice(i)}finally{G.mWhy=null}renderTop()};
+doChoice=G.doChoice=function(i){const d=DQ;G.mWhy=d&&d.e&&d.e.t?d.e.t:'Olay';
+ const c=d&&d.chs&&d.chs[i],Z=c&&c.__zar;let once=null,f=0,f0=null;
+ if(Z){try{once=structuredClone(S)}catch(e){}f=1+Math.floor(Math.random()*6);f0=c.fx;c.fx=s=>{const R0=Math.random;Math.random=zarR(f);try{return f0(s)}finally{Math.random=R0}}}
+ if(d)d.zar=null;
+ try{_doChoice(i)}finally{G.mWhy=null;if(f0)c.fx=f0}
+ if(Z&&once&&DQ===d&&d.phase==='result'){const k=fxKey(fxDiff(once,S));let hit=Z.findIndex(z=>z.key===k);if(hit<0)hit=Z.findIndex(z=>z.y.includes(f));d.zar={Z,hit,f:Z[hit]&&Z[hit].y.includes(f)?f:(Z[hit]?Z[hit].y[0]:f)};stepDlg()}
+ renderTop()};
+/* zar: yüzler döner, durur; sonra çıkan ihtimal ve sonucu */
+/* zar: noktalı 3B zar takla atar, ışık sonuçlar arasında gezip yavaşlayarak birinde durur; anlatı zar durunca gelir */
+const ZPIP=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const zYuz=n=>`<span class="zy">${[...Array(9)].map((_,i)=>`<i${ZPIP[n].includes(i)?' class="on"':''}></i>`).join('')}</span>`;
+function zarAt(d){const box=document.querySelector('#dlg .db');if(!box)return;
+ const z=d.zar,Z=z.Z,hit=z.hit,nar=box.querySelector('.cbx.nar'),fx=box.querySelector('.fxr'),btn=box.querySelector('[data-a="dnext"]');
+ const h=Z[hit],iyi=h?fxPuan(h.d)>=0:true;
+ const el=document.createElement('div');el.className='zarA';
+ el.innerHTML=`<div class="zsah"><span class="die">${zYuz(0)}</span><span class="zgol"></span></div><div class="zsec">${Z.map((o,i)=>`<div class="zo" data-i="${i}"><span class="zyz">${zYuzler(o.y)}</span><em class="zok">→</em>${fxOne(o.d)||'<i class="fxc">—</i>'}</div>`).join('')}</div>`;
+ const tp=nar&&nar.querySelector('p');if(nar)nar.prepend(el);else btn.before(el);[tp,fx].forEach(x=>x&&x.classList.add('gizli'));if(btn)btn.classList.add('bekle');
+ const die=el.querySelector('.die'),rows=[...el.querySelectorAll('.zo')],yak=i=>rows.forEach((r,j)=>r.classList.toggle('yan',j===i));
+ let bitti=false;const tm=[];
+ const son=()=>{if(bitti||!el.isConnected)return;bitti=true;tm.forEach(clearTimeout);
+  die.classList.remove('roll');die.innerHTML=zYuz(z.f-1);el.classList.add(iyi?'iyi':'kotu');
+  rows.forEach((r,j)=>{r.classList.remove('yan');r.classList.add(j===hit?'kaz':'son')});
+  sfx(iyi?'coin':'no');if(!h&&fx)fx.classList.remove('gizli');
+  tm.push(setTimeout(()=>{if(tp)tp.classList.remove('gizli');if(btn)btn.classList.remove('bekle')},450))};
+ if(hit<0||(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){son();return}
+ /* yavaşlayan tıklar; son tık isabetli sonuçta biter */
+ const N=Z.length>1?16:10,L=Z.length;let t=0;
+ die.classList.add('roll');el.addEventListener('click',son);
+ for(let k=0;k<N;k++){t+=40*Math.pow(1.13,k);const i=((hit-(N-1-k))%L+L)%L;
+  tm.push(setTimeout(()=>{if(!el.isConnected)return;const yy=Z[i].y;die.innerHTML=zYuz(yy[(Math.random()*yy.length)|0]-1);if(L>1)yak(i);sfx('tap')},t))}
+ tm.push(setTimeout(son,t+380))}
+{const _sd=stepDlg;stepDlg=G.stepDlg=function(){_sd();const d=DQ;if(d&&d.phase==='result'&&d.zar&&!d.zarOk){d.zarOk=1;zarAt(d)}}}
 /* olay açıkken üst şerit bulanmasın, kutu onun altında kalsın */
 (function(){const dl=$('#dlg');if(!dl)return;
  const upd=()=>{const on=!dl.hidden;document.body.classList.toggle('dlgOn',on);
@@ -560,3 +608,31 @@ ACT.buy=v=>{const s=S,[id,n]=v.split(':');if(+n>yerBos(s)){sfx('no');toast(`🗄
 ACT.kabin=v=>{if(kabinAl(S,+v)){sfx('tap');render()}else sfx('no')};
 ACT.vmKur=v=>{if(vmKur(S,v)){sfx('buy');toast('🏭 İnşaat başladı');render()}else sfx('no')};
 {const st=document.createElement('style');st.textContent=`.yerc{padding:12px 16px}.yerb{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.yerb b{font-size:20px}.yerb span{color:var(--mut,#777);font-size:13px}`;document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent=`
+.zarL{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%}
+.zok{font-style:normal;opacity:.55;font-weight:800;margin:0 2px}
+.zarK{margin:0 0 8px}
+.zyz{display:inline-flex;align-items:center;gap:2px;margin-right:2px}.zyz em{font-style:normal;opacity:.6;font-size:11px}
+.zy.m{width:17px;height:17px;padding:3px;gap:1px;border-radius:4px;box-shadow:inset 0 -1.5px 0 #d9d4e8,0 0 0 1px rgba(43,33,64,.25)}
+.zarG{display:inline-flex;align-items:center;gap:3px;padding:2px 4px 2px 6px;border-radius:12px;background:rgba(127,127,160,.08)}
+.zarA{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 10px;cursor:pointer}
+.zarA .zsah{perspective:300px;height:74px;display:flex;align-items:flex-end}
+.zarA .die{display:inline-block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.zy{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:54px;height:54px;padding:8px;box-sizing:border-box;background:#fff;border-radius:12px;box-shadow:inset 0 -4px 0 #d9d4e8}
+.zy i{border-radius:50%}.zy i.on{background:#2b2140}
+.zarA .die.roll{animation:zarTakla .42s cubic-bezier(.3,.6,.4,1) infinite}
+.zarA.iyi .die{animation:zarDur .55s cubic-bezier(.2,1.6,.4,1) both}.zarA.kotu .die{animation:zarDur .55s cubic-bezier(.2,1.6,.4,1) both,zarSars .35s .5s}
+.zarA.iyi .die .zy{box-shadow:inset 0 -4px 0 #d9d4e8,0 0 0 4px var(--pos),0 0 22px var(--pos)}.zarA.kotu .die .zy{box-shadow:inset 0 -4px 0 #d9d4e8,0 0 0 4px var(--neg),0 0 22px var(--neg)}
+.zarA.iyi .die .zy i.on{background:var(--pos)}.zarA.kotu .die .zy i.on{background:var(--neg)}
+.zarA .zsec{display:flex;flex-direction:column;align-items:center;gap:6px}
+.zarA .zo{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:14px;border:2px dashed rgba(255,255,255,.25);transition:transform .12s,opacity .3s,border-color .12s,background .12s}
+.zarA .zo.yan{border:2px solid #ffc23c;background:rgba(255,194,60,.16);transform:scale(1.06)}
+.zarA .zo.kaz{border:2px solid #ffc23c;background:rgba(255,194,60,.22);animation:zarKaz .5s cubic-bezier(.2,1.6,.4,1) both}
+.zarA .zo.son{opacity:.28;transform:scale(.92);filter:grayscale(1)}
+.bekle{visibility:hidden}.gizli{display:none!important}.zarA~p,[data-a="dnext"]{animation:zarGel .35s ease-out}
+@keyframes zarTakla{0%{transform:translateY(0) rotateX(0) rotateZ(0)}30%{transform:translateY(-26px) rotateX(160deg) rotateZ(40deg)}60%{transform:translateY(-8px) rotateX(300deg) rotateZ(80deg)}100%{transform:translateY(0) rotateX(360deg) rotateZ(90deg)}}
+@keyframes zarDur{0%{transform:translateY(-20px) scale(1.25) rotate(-20deg)}55%{transform:translateY(0) scale(.9) rotate(6deg)}100%{transform:none}}
+@keyframes zarSars{0%,100%{translate:0}25%{translate:-6px}50%{translate:5px}75%{translate:-3px}}
+@keyframes zarKaz{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1.1)}}
+@keyframes zarGel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+`;document.head.appendChild(st)}

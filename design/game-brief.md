@@ -89,7 +89,8 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. Haftada 40 saatin var ve ayn�
 - [x] Yan işler 🕐 saatli (`js/hafta.js:121`)
 - [x] Makineyi 1 ya da 6 aylığına kiraya verme, fiyat imzada sabit (`js/hafta.js:496`)
 - [x] Aile WhatsApp grubu ve SohbetGPT günü kırılımı (`js/hafta.js:217`, `js/hafta.js:339`)
-- [x] Olay seçenekleri sonucu sembolle gösterir (şansa bağlıysa 🎲), seçince çubuklar oynar (`js/hafta_ui.js` `fxChips`)
+- [x] Olay seçenekleri sonucu sembolle gösterir; şansa bağlıysa zar yüzleri → sonuç satırları, seçince d6 atılır ve gelen yüz sonucu belirler; seçince çubuklar oynar (`js/hafta_ui.js` `fxChips`, `zarAt`)
+- [x] Olay temposu: acil olaylar hemen, gerisi sırada; haftada en çok bir konuşma (`js/hafta.js` en dıştaki `weekTick` sarmalı)
 - [ ] Ürün geliştirme ve ürün güncelleme de aynı 🕐 diline geçsin *(you said: "50 farklı iş var. ürün geliştirme, ürün güncelleme vs gibi")*
 
 ## Your systems

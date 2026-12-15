@@ -359,3 +359,15 @@ Açılmamış şey hiç görünmez (kilitli düğme olarak bile). Eski kayıtlar
 - Bulut 2,5 bin $/ay (önce 6,5). Kendi kasan kendini buluta göre ~4 ayda, kurumsal kart ~1 yılda öder.
 - Kurumsal kartlar (G100) TF başına kasadan 3 kat pahalı. Tek avantajları dar yere çok güç sığdırmak.
 
+
+### Deney 12: aile, olay temposu, zar
+**Sorun (oyuncu):** "Aile çok darlıyor. Olaylar oyunun başında üst üste geliyor ve çok kesiyor. 3–4 saatlik cezalar bir şey katmıyor. Zar atma kısmı anlaşılmıyor." Ayrıca "garajdan taşındık, 🔥 neden hâlâ −1?"
+
+**Değişenler:**
+- **🏠 Aile:** Normal tempo 🏠 −1 → 0 (yalnız mesai yorar). Ret seçenekleri daha az acıtır (ör. "Baba, şu an olmaz" −9 → −6, "Sonra arasam" −6 → −3). Garajda 24 haftada en düşük 🏠 26–35 → 51–57.
+- **Saat:** olaylarda 🕐 8'den küçük etki kalmadı. Ya bir gün alır (🕐 −8) ya hiç almaz (kahvaltı, doğum günü artık yalnız 🏠).
+- **Olay temposu:** en dışta yeni bir `weekTick` sarmalı. Kriz, kurtarma, yayın ve açılış olayları hemen gelir. Gerisi sıraya (`evB`) girer ve ancak iki hafta sessiz geçince biri gelir. Aynı hafta açılan şeyler Kaan'ın tek konuşmasında. İkilemler 3. haftadan başlar, en az 3 hafta arayla. Önceden kaybolan açılış notları (iş sırası, tempo) artık görünüyor. Sonuç: 24 haftada ~14–16 konuşma, haftada en çok bir.
+- **Zar:** şansa bağlı seçenekte her sonuç bir satır: `⚄⚅ → 🗣️ +6 🔥 +4`, `⚀–⚃ → 🗣️ −15 🔥 −4`. Seçince gerçekten bir d6 atılır ve sonucu gelen yüz belirler (önizleme altı yüzü tek tek dener). İhtimaller altıda birin katlarına yuvarlandı (%60 → 4/6, %40 → 2/6). Animasyon: zar takla atar, ışık satırlar arasında gezip yavaşlar ve gelen yüzün satırında durur, sonra hikâye gelir (~2 sn, dokununca atlanır). İlk zarlı seçimde Kaan bir kez söyler.
+- **🔥:** haftalık −1 yalnız garajda ("⏳ Garajda bir hafta daha"); taşınınca durur. Para bitmek üzereyken −2 her yerde.
+
+**Yan etki:** ikilem azaldığı için garajda 🔥 daha düşük bitiyor; "1 kasa" ve "önce Minik" stratejilerinde iflas 1→3 ve 0→3 / 12.
