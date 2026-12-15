@@ -122,6 +122,7 @@ Yaşam gideri ayda 1.200 $ ve kasa birkaç aylık. Haftada 40 saatin var ve ayn�
 - Haftayı blok blok elle doldurmak *(you said: "hafta eforlandırma kısmı bence hiç güzel değil")*
 - Gün gün akış *(you said: "temposu inanılmaz yavaşlar")*
 - Çorba metrikler; para bir metrik değil *(you said)*
+- Emeksiz, sınırsız para makinesi: kasa al → kirala → yine kasa al; garaja 500 TF yığmak *(you said: "garaja 500 TF yığabilmek çok saçma")*
 - Kaan'ın oyuna müdahale etmesi: aynı öneriyi tekrar tekrar söylemek, ne yapacağını dikte etmek; Kaan anlatır, oynamaz *(you said: "oyunu anlatmıyor, oyuna sürekli müdahale ediyor")*
 - Oyunun başında açık olmaması gereken şeylere erişim (kaliteli veri, eğitemediğin modelin verisi) *(you said)*
 - Sonucu belli olmayan olay seçenekleri; her seçenek ne olacağını sembol ve sayıyla gösterir *(you said)*

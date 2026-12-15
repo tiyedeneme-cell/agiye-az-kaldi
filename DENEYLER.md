@@ -339,3 +339,22 @@ Açılmamış şey hiç görünmez (kilitli düğme olarak bile). Eski kayıtlar
 - Ofis'teki Kaan kutusu ve uyarı kartları kaldırıldı: çubuklar ve para üst şeritte, krizler olay olarak gelir.
 - Sonuç: aynı oyunda parmak 3 kez.
 - Ayrıca: ustalık açılmadan çarpan yok, 🕐 40 = +40/hf.
+
+### Deney 11: yer, veri merkezi, kira hesabı
+**Sorun:** bir oyuncu SohbetGPT gününden sonra yalnız "kasa al → 6 ay kirala → yine kasa al" yaparak 20 bin $'dan 1,5 yılda 321 TF'ye çıktı (garajda 40 kasa) ve büyüme katlanarak sürüyordu. Kasa kendini ~3 ayda ödüyordu; yer sınırı yoktu.
+
+**Gerçek hesap (2022, yaklaşık):** 8 kartlı ikinci el kasa ~4–5 bin $, ~2,5 kW çeker. Türkiye'de konut elektriği ~2,6 TL/kWh (Eylül 2022) ≈ 0,14 $ → ~250 $/ay. RTX 3080/3090 kirası ~0,10–0,30 $/saat, doluluk ~%50, pazar yeri payı ~%15 → kasa başına ~350 $/ay. Net ~100 $/ay: kasa kendini 3 yılda zor öder.
+
+**Değişenler:**
+- **🗄️ Yer:** garaj 2 makine (babanın sigortası), Kadıköy 6, Maslak 20, Teknopark 60, Kampüs 150. Yer yetmeyen sipariş düğmesi kapalı. Sunucu sekmesinde `🗄️ 1/2 · Babanın garajı 2`.
+- **🏭 Veri merkezi** (ofis dolunca açılır, Kaan bir kez söyler): kolokasyon kabini 🗄️ +4 · 3 bin $/ay (barındırma giderine eklenir); Depo veri merkezi 🗄️ +200 · 4 Mn $ · 16 hf; Veri merkezi kampüsü 🗄️ +2000 · 30 Mn $ · 30 hf.
+- **Kira:** 1 ay 25, 6 ay 30 $/TF/ay (önce 50/65). SohbetGPT gününden sonra ×1,5 (önce ×3). Kasa kendini önce ~22, sonra ~18 ayda öder.
+- **Madenci kasası notu** Sunucu sekmesini de açar. Deney 10b parmağı kaldırınca ilk yayından önce Sunucu'ya giden yol kapanmıştı.
+
+**Sonuç:** aynı strateji garajda 2 kasayla sınırlı kalıyor ve başka gelir yoksa batıyor. Normal simülasyon değişmedi; yalnız "beklerken 1 ay kira" yolu 0'dan 4/12 iflasa çıktı.
+
+**Açık konular:**
+- Kurumsal kartlar (G100) TF başına kasadan 3 kat pahalı. Artık tek işleri dar yere çok güç sığdırmak.
+- Bulut (20 TF 6,5 bin $/ay) kendi kasana göre ~5 kat pahalı.
+- Sunucu sekmesi hâlâ TF yazıyor, Sen kartı ⚙️/hf.
+

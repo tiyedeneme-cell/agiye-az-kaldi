@@ -521,3 +521,28 @@ body.dlgOn #dlg{top:var(--hdrH,0px);border-radius:0}body.dlgOn #dlg.cut .db{max-
 `;
 document.head.appendChild(st);
 }
+
+/* ---------- Sunucu: yer ---------- */
+/* 🗄️ kullanılan / toplam yer. Yer yetmeyen sipariş düğmesi kapalı. Veri merkezi kartı ofis dolunca açılır */
+{const _ts=tSunucu;G.tSunucu=tSunucu=function(){const s=S;if(!G.HFT)return _ts();
+ const bos=yerBos(s);
+ /* barındırma satırı kabini de içersin */
+ let h=_ts().replace(/<button class="b ([^"]*)" data-a="buy" data-v="(\w+):(\d+)"( disabled)?/g,(m,c,id,n,d)=>`<button class="b ${c}" data-a="buy" data-v="${id}:${n}"${d||+n>bos?' disabled':''}`);
+ const O=OFFICES[s.office],parca=[`${esc(O.n)} ${yerOfis(s)}`];
+ if(s.kabin)parca.push(`🗄️ Kabin ×${s.kabin} ${s.kabin*KABIN.yer}`);
+ for(const id of s.vmD||[]){const v=byId(VMK,id);parca.push(`🏭 ${esc(v.n)} ${v.yer}`)}
+ const yer=card('',`<div class="yerb"><b>🗄️ ${yerKul(s)}/${yerTop(s)}</b><span>${parca.join(' · ')}</span></div>`,'yerc');
+ h=h.replace(/(<section class="card [^"]*"[^>]*><h2>GPU satın al)/,yer+'$1');
+ h=h.replace(/(Barındırma ve elektrik<\/span><b class="">)[^<]*/,(m,x)=>x+money(monthCost(s).host)+'/ay');
+ if(acildi(s,'vm')){
+  const kab=row('🗄️','Kolokasyon kabini',`🗄️ +${KABIN.yer} · ${money(KABIN.p)}/ay · ×${s.kabin||0}`,`<div class="stp">${btn('kabin','-1','−','sm ghost',!(s.kabin>0)||yerTop(s)-KABIN.yer<yerKul(s))}${btn('kabin','1','+1','sm',s.cash<KABIN.p)}</div>`);
+  const vm=VMK.map(v=>{const ok=(s.vmD||[]).includes(v.id),j=s.vmJ&&s.vmJ.id===v.id;
+   return row('🏭',esc(v.n),`🗄️ +${v.yer} · ${money(v.p)} · ⏱️ ${v.wk} hf`,ok?'<b class="pos">✓</b>':j?`<span class="mut">${s.vmJ.until-s.w} hf</span>`:btn('vmKur',v.id,'Kur','sm',!!s.vmJ||s.cash<v.p))}).join('');
+  h+=card('🏭 Veri merkezi',kab+vm);
+ }
+ return h}}
+ACT.buy=v=>{const s=S,[id,n]=v.split(':');if(+n>yerBos(s)){sfx('no');toast(`🗄️ Yer yok: ${yerKul(s)}/${yerTop(s)}`);return}
+ if(buyHW(s,id,+n)){sfx('buy');toast(`🚚 ${n} × ${byId(HW,id).n} sipariş edildi. Kargo yolda.`);save()}else{sfx('no');toast('Para yetmiyor.')}render()};
+ACT.kabin=v=>{if(kabinAl(S,+v)){sfx('tap');render()}else sfx('no')};
+ACT.vmKur=v=>{if(vmKur(S,v)){sfx('buy');toast('🏭 İnşaat başladı');render()}else sfx('no')};
+{const st=document.createElement('style');st.textContent=`.yerc{padding:12px 16px}.yerb{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.yerb b{font-size:20px}.yerb span{color:var(--mut,#777);font-size:13px}`;document.head.appendChild(st)}

@@ -18,6 +18,7 @@ Türkçe, mizahi bir yapay zekâ şirketi tycoon'u. Statik site: `index.html` k�
 - **Üst şerit:** 🕐 saat ve 💰 para kaynaktır, çubuk değildir; para kutusunun yanında aynı biçimde durur (`🕐 40/hf` · `6 bin $ −300 $/hf`). Çubuklara dokununca yalnızca o çubuğu şu an neyin etkilediği açılır (her hafta olanlar, son değişenler). Birimler sembolle yazılır: `/hf`, "haftada" değil.
 - **Hedef ayakta kalıp büyümek.** Bir sonraki adımda ne olacağı gösterilmez: puan eşiği, açılacak kapı, rakip çizgisi yok; oyuncu oynarken keşfeder.
 - **Kaan anlatır, oynamaz (Deney 10b):** parmak yalnız ilk turda (veri seti → zaman → makine → yayın), her adım bir kez. Sonra Kaan yalnız yeni açılan şeyi bir kez anlatır. Kalıcı öneri kutusu, uyarı kartı, tekrar eden öneri yok.
+- **Yer ve veri merkezi (Deney 11):** her mekâna ancak bu kadar makine sığar (🗄️ garaj 2, Kadıköy 6, Maslak 20, Teknopark 60, Kampüs 150; oyuncunun bilgisayarı sayılmaz). Fazlası için kolokasyon kabini (🗄️ +4, ayda 3 bin $) ya da kendi veri merkezin. Makine kirası pasif para makinesi değildir: kasa kendini ~2 yılda öder.
 - Perde oyuncuya görünmez; oyuncu yalnızca kırılım anlarını hisseder.
 - Olaylarda her seçenek sonucunu sembolle gösterir (`🕐 −4 · 🏠 +14`, şansa bağlıysa 🎲). Seçince çubuklar görünür biçimde oynar; karar verirken üst şerit açık kalır.
 - Bir şeyin ne zaman açıldığı mantıklı olmalı: oyunun başında garajdaki birinin yapamayacağı şey kilitlidir (ör. lisanslı veri 🔒 🗣️ 40).

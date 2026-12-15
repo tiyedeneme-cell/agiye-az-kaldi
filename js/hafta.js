@@ -76,11 +76,12 @@ G.ACILIS={
  agac:{t:'Araştırma ağacı',x:'İlk modelin çıktı. Bundan sonrası bilgi: Proje\'de araştırma ağacı var, her konu modellerine yeni bir şey katar.',k:s=>s.models.length>=1},
  forum:{t:'Yeni veri kaynağı',x:'Vikipedi\'nin ötesine geçme zamanı: forumlardan da veri toplayabilirsin. Daha iyi veri, ama yazarlar kızabilir.',k:s=>s.models.length>=1},
  ust:{t:'Ustalık',x:'Bir işte ustalaştın. Hangi işi çok yaparsan onda hızlanırsın: artık saatin her işte aynı değil. Sen kartında görürsün.',k:s=>!!s.flags.ustUp},
- kasa:{t:'Madenci kasası',x:'Kripto çöktü, madenciler ekran kartlarını yok pahasına satıyor. Sunucu sekmesinde bir madenci kasası var: bilgisayarından 8 kat güçlü.',k:s=>!!s.unl.sunucu&&!hwCount(s)&&s.cash>=hwPrice(s,byId(HW,'rig'))+3000},
- kira:{t:'Makineyi kiraya ver',x:'Makinen boşta duruyor. İstersen kiraya verip para kazanabilirsin.',k:s=>hwCount(s)>0&&(!s.mp||s.mp.phase!=='egitim')}
+ kasa:{t:'Madenci kasası',x:'Kripto çöktü, madenciler kartlarını ucuza satıyor: Sunucu\'da bir madenci kasası bilgisayarından 8 kat güçlü. Garaja en fazla 2 makine sığar, babanın sigortası fazlasını kaldırmaz.',k:s=>!hwCount(s)&&!!(s.mp||(s.models||[]).length)&&s.cash>=hwPrice(s,byId(HW,'rig'))+3000,on:s=>{s.unl.sunucu=1}},
+ kira:{t:'Makineyi kiraya ver',x:'Makinen boşta duruyor. İstersen kiraya verip para kazanabilirsin.',k:s=>hwCount(s)>0&&(!s.mp||s.mp.phase!=='egitim')},
+ vm:{t:'Veri merkezi',x:'Bu mekâna daha fazla makine sığmıyor. Bundan sonrası veri merkezi: Sunucu\'da başkasının merkezinde kabin kiralarsın ya da kendininkini kurarsın.',k:s=>s.office>=1&&yerKul(s)>=yerOfis(s)}
 };
 function acildi(s,k){if(!G.HFT)return true;if(!s.acik){s.acik={};if(s.w>2||(s.models||[]).length)for(const x in ACILIS)s.acik[x]=1}return !!s.acik[k]}
-function acilisKontrol(s,R){acildi(s,'yanis');for(const k in ACILIS)if(!s.acik[k]&&ACILIS[k].k(s)){s.acik[k]=1;qEv(s,R,'ac_'+k)}}
+function acilisKontrol(s,R){acildi(s,'yanis');for(const k in ACILIS)if(!s.acik[k]&&ACILIS[k].k(s)){s.acik[k]=1;if(ACILIS[k].on)ACILIS[k].on(s);qEv(s,R,'ac_'+k)}}
 Object.assign(G,{acildi,acilisKontrol});
 /* açık işlerin; her biri saatle ölçülür. Sıra: yan iş (son tarihi var), veri seti, model araştırması */
 function openJobs(s){
@@ -481,7 +482,7 @@ Object.assign(EV,{
    else rep.push('Yayında modelin yoktu: ilk dalgayı kaçırdın.'+eff(s,{inc:-15}));
    if(M.itb>=35){s.aware=clamp(s.aware+3,0,100);rep.push('Gazete dosyasına girdin: bilinirlik +3.'+eff(s,{itb:5}))}
    s.gpuDisc*=1.35;s.dlvMul*=1.5;
-   if(kiraOn(s))rep.push(`Makinen hâlâ eski fiyattan kirada. Kira piyasası üç katına çıktı.`);
+   if(kiraOn(s))rep.push(`Makinen hâlâ eski fiyattan kirada. Kira piyasası %50 arttı.`);
    rep.push(g?'Donanımını önceden almıştın. Bundan sonrakiler %35 daha pahalı ve kargo yavaş.':'Ekran kartın yoktu. Artık %35 daha pahalılar ve kargo yavaş.');
    if(m&&M.aile>=55)rep.push('Baban gururlu.'+eff(s,{aile:15}));
    else if(M.aile<55&&!m)rep.push('Baban ikna olmadı.'+eff(s,{aile:-10}));
@@ -622,9 +623,34 @@ const _ownTF=ownTF;
 G.ownTF=ownTF=function(s){const t=_ownTF(s);return G.HFT&&kiraOn(s)?Math.max(0,t-s.kira.tf):t};
 function kiraTF(s){return Math.max(0,_ownTF(s)-(s.hw.pc||0)*byId(HW,'pc').tf)}
 /* 2022: kripto çöktü, piyasada kart bol, kira ucuz. SohbetGPT gününden sonra herkes kart arıyor. */
-function kiraRate(s,ay){const m=s.flags&&s.flags.sgDone?3:1;return Math.round((ay>=6?65:50)*m)}
+/* gerçekte madenci kasasını kiraya vermek zar zor kâr eder: kasa kendini ~2 yılda öder. SohbetGPT gününden sonra kira %50 artar */
+function kiraRate(s,ay){const m=s.flags&&s.flags.sgDone?1.5:1;return Math.round((ay>=6?30:25)*m)}
 function kiraStart(s,ay){if(kiraOn(s))return false;const tf=kiraTF(s);if(tf<=0)return false;s.kira={tf,rate:kiraRate(s,ay),until:s.w+ay*WPM,ay};return true}
 function kiraBoz(s){if(!kiraOn(s))return 0;const c=2*s.kira.tf*s.kira.rate;s.cash-=c;mAdd(s,'itb',-8,'⚙️ Kira sözleşmesini bozdun');s.kira=null;return c}
 const _monthRev=monthRev;
 G.monthRev=monthRev=function(s){let r=_monthRev(s);if(G.HFT&&kiraOn(s))r+=s.kira.tf*s.kira.rate;return r};
 Object.assign(G,{kiraOn,kiraTF,kiraRate,kiraStart,kiraBoz});
+
+/* ---------- yer: her mekâna ancak bu kadar makine sığar ---------- */
+/* garajda babanın sigortası 2 makine kaldırır. Ofis büyüdükçe yer artar; bir yerden sonra ofis yetmez:
+   başkasının veri merkezinde kabin kiralarsın ya da kendi veri merkezini kurarsın. Oyuncunun bilgisayarı yer tutmaz. */
+G.YER=[2,6,20,60,150];
+G.KABIN={yer:4,p:3000};
+G.VMK=[
+ {id:'vm1',n:'Depo veri merkezi',yer:200,p:4e6,wk:16,d:'Bir depo, çok fan, biraz umut.'},
+ {id:'vm2',n:'Veri merkezi kampüsü',yer:2000,p:30e6,wk:30,d:'Kendi trafosu, kendi soğutma kulesi.'}
+];
+function yerOfis(s){return YER[Math.min(s.office|0,YER.length-1)]}
+function yerTop(s){return yerOfis(s)+(s.kabin||0)*KABIN.yer+(s.vmD||[]).reduce((a,id)=>a+byId(VMK,id).yer,0)}
+function yerKul(s){return hwCount(s)+(s.deliv||[]).reduce((a,d)=>a+d.n,0)}
+function yerBos(s){return Math.max(0,yerTop(s)-yerKul(s))}
+{const _b=buyHW;G.buyHW=buyHW=function(s,id,n){if(G.HFT&&n>yerBos(s))return false;return _b(s,id,n)}}
+/* kabin: ay ay ödenir (barındırma giderine eklenir), içi boşsa bırakılır */
+function kabinAl(s,d){if(d>0){if(s.cash<KABIN.p)return false;s.kabin=(s.kabin||0)+1;return true}
+ if(!(s.kabin>0)||yerTop(s)-KABIN.yer<yerKul(s))return false;s.kabin--;return true}
+function vmKur(s,id){const v=byId(VMK,id);if(!v||s.vmJ||(s.vmD||[]).includes(id)||s.cash<v.p)return false;s.cash-=v.p;s.vmJ={id,until:s.w+v.wk};return true}
+{const _mc=monthCost;G.monthCost=monthCost=function(s){const o=_mc(s);if(G.HFT&&s.kabin){const k=s.kabin*KABIN.p;o.host+=k;o.total+=k}return o}}
+{const _wt=weekTick;G.weekTick=weekTick=function(s){const R=_wt(s);
+ if(G.HFT&&!s.ended&&s.vmJ&&s.w>=s.vmJ.until){const v=byId(VMK,s.vmJ.id);(s.vmD=s.vmD||[]).push(v.id);s.vmJ=null;R.notes.push(`🏭 ${v.n} hazır: 🗄️ +${v.yer}`);R.stop.push('gig')}
+ return R}}
+Object.assign(G,{yerOfis,yerTop,yerKul,yerBos,kabinAl,vmKur});
