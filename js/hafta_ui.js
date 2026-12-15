@@ -636,5 +636,3 @@ ACT.vmKur=v=>{if(vmKur(S,v)){sfx('buy');toast('🏭 İnşaat başladı');render(
 @keyframes zarKaz{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1.1)}}
 @keyframes zarGel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 `;document.head.appendChild(st)}
-/* test modu rozeti */
-if(G.TEST)document.addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='🧪 test';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;font:700 11px/1 system-ui;padding:5px 8px;border-radius:10px;background:#2b2140;color:#fff;opacity:.75;pointer-events:none';document.body.appendChild(b)});
