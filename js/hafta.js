@@ -60,7 +60,8 @@ function resting(s){return false}
 G.CAT={muh:{ic:'🛠️',n:'Mühendislik',c:'#3d6bff'},ars:{ic:'🔬',n:'Araştırma',c:'#d9468f'},tan:{ic:'📣',n:'Tanıtım',c:'#f08a24'}};
 G.GCAT={web:'muh',ders:'tan',etiket:'muh',cevir:'muh',sunum:'tan',bot:'muh',holding:'tan',evrak:'muh',demo:'tan',danis:'tan',sube:'muh'};
 function ust(s){if(!s.ust)s.ust={muh:{l:3,x:0},ars:{l:1,x:0},tan:{l:1,x:0}};return s.ust}
-function ustMul(s,c){const u=ust(s)[c];return u?.6+.2*u.l:1}
+/* ustalık açılmadan çarpan yok: ekranda görünmeyen bir şey işi değiştirmesin */
+function ustMul(s,c){if(s.acik&&!s.acik.ust)return 1;const u=ust(s)[c];return u?.6+.2*u.l:1}
 function ustNeed(l){return 160*l}
 /* o kategoride çalışılan saat ustalığa yazılır; seviye atlarsa haber verir */
 function ustAdd(s,c,h,R){const u=ust(s)[c];if(!u||h<=0)return;u.x+=h;while(u.x>=ustNeed(u.l)){u.x-=ustNeed(u.l);u.l++;s.flags.ustUp=1;if(R)R.notes.push(`${CAT[c].ic} ${CAT[c].n} ustalığın ${u.l} oldu: saatin artık ×${(.6+.2*u.l).toFixed(1).replace('.',',')} iş çıkarıyor.`)}}
@@ -74,7 +75,7 @@ G.ACILIS={
  tempo:{t:'Tempo',x:'Ailen seni az görüyor. Ofis\'te temponu seçebilirsin: rahat çalışırsan evdekiler sevinir, mesai yaparsan işler hızlanır.',k:s=>s.m4.aile<55},
  agac:{t:'Araştırma ağacı',x:'İlk modelin çıktı. Bundan sonrası bilgi: Proje\'de araştırma ağacı var, her konu modellerine yeni bir şey katar.',k:s=>s.models.length>=1},
  forum:{t:'Yeni veri kaynağı',x:'Vikipedi\'nin ötesine geçme zamanı: forumlardan da veri toplayabilirsin. Daha iyi veri, ama yazarlar kızabilir.',k:s=>s.models.length>=1},
- ust:{t:'Ustalık',x:'Bir işte ustalaştın. Hangi işi çok yaparsan onda hızlanırsın; Sen kartında görürsün.',k:s=>!!s.flags.ustUp},
+ ust:{t:'Ustalık',x:'Bir işte ustalaştın. Hangi işi çok yaparsan onda hızlanırsın: artık saatin her işte aynı değil. Sen kartında görürsün.',k:s=>!!s.flags.ustUp},
  kira:{t:'Makineyi kiraya ver',x:'Makinen boşta duruyor. İstersen kiraya verip para kazanabilirsin.',k:s=>hwCount(s)>0&&(!s.mp||s.mp.phase!=='egitim')}
 };
 function acildi(s,k){if(!G.HFT)return true;if(!s.acik){s.acik={};if(s.w>2||(s.models||[]).length)for(const x in ACILIS)s.acik[x]=1}return !!s.acik[k]}
