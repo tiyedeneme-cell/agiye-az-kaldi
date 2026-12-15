@@ -31,7 +31,7 @@ function renderTop(){
  const s=S,dl=s.deliv.reduce((a,d)=>a+d.n,0),nx=s.deliv.slice().sort((a,b)=>a.left-b.left)[0];
  const rw=runway(s);
  $('#top').innerHTML=`<div class="lg">${logo(s.co.logo,s.co.name)}</div><div class="tn"><b>${esc(s.co.name)}</b><span>${weekStr(s.w)}</span></div>
- ${s.models.length?`<button class="truck rsc" data-a="rpop" aria-label="Araştırma">🔬<em>${s.res.cur?pct(s.res.acc/rNode(s.res.cur).c):'!'}</em></button>`:''}${dl?`<button class="truck dlv" data-a="dpop" aria-label="Yoldaki kargolar">🚚<em>${num(dl)}</em><small>${nx.left} hf</small></button>`:''}<button class="tc ${s.cash<0?'neg':''}" id="cashBox" data-a="tab" data-v="para" aria-label="Para"><b>${money(s.cash)}</b><span class="${rw<3?'warn':''}">${rw>=99?'kârdasın':'paran '+months(rw)+' yeter'}</span></button>
+ ${s.models.length&&a1ok(s)?`<button class="truck rsc" data-a="rpop" aria-label="Araştırma">🔬<em>${s.res.cur?pct(s.res.acc/rNode(s.res.cur).c):'!'}</em></button>`:''}${dl?`<button class="truck dlv" data-a="dpop" aria-label="Yoldaki kargolar">🚚<em>${num(dl)}</em><small>${nx.left} hf</small></button>`:''}<button class="tc ${s.cash<0?'neg':''}" id="cashBox" data-a="tab" data-v="para" aria-label="Para"><b>${money(s.cash)}</b><span class="${rw<3?'warn':''}">${rw>=99?'kârdasın':'paran '+months(rw)+' yeter'}</span></button>
  <button class="b ico" data-a="menu" aria-label="Menü"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`;
  const u=users(s);
  $('#kpis').innerHTML=`<div class="pill"><i>👥</i><b>${num(u)}</b><span>Kullanıcı</span></div><div class="pill"><i>⭐</i><b>${awTxt(s.aware)}</b><span>Bilinirlik</span></div><div class="pill ${s.model&&s.model.q<rivalTop(s)*.6?'lo':''}"><i>🧠</i><b>${s.model?s.model.q:'–'}<small>/${Math.round(rivalTop(s))}</small></b><span>Model puanı</span></div>`;
@@ -168,7 +168,7 @@ function projCards(s,ofis){
  let h='';
  if(s.mp)h+=projCard(s,s.mp);
  if(s.pp)h+=projCard(s,s.pp);
- if(s.gig)h+=gigCard(s);
+ if(s.gig||(G.HFT&&s.kgig))h+=gigCard(s);
  if(ofis&&!s.mp&&!s.pp)h+=card('Proje',`<p class="mut">Şu an bir proje yok. Ekip ve bilgisayar boşta bekliyor.</p>${btn('tab','proje','Yeni proje başlat','pri wide')}`,'hl');
  return h;
 }
@@ -179,12 +179,12 @@ function tProje(){
  h+=CL(2)+projCards(s,false);
  const picks=[];
  if(!s.mp)picks.push(`<button class="pick" data-a="newModel"><b>🧠 Model eğit</b><small>Bilgisayar çalışır</small></button>`);
- if(!s.pp){picks.push(`<button class="pick" data-a="newProd" ${s.model?'':'disabled'}><b>📦 Ürün geliştir</b><small>${s.model?'Ekip çalışır':'🔒 Önce bir model'}</small></button>`);
+ if(!s.pp){picks.push(!a1ok(s)?`<button class="pick" disabled><b>📦 Ürün geliştir</b><small>🔒 Şimdilik kimse yapay zekâ ürünü almıyor. Dünya bir gün değişecek.</small></button>`:`<button class="pick" data-a="newProd" ${s.model?'':'disabled'}><b>📦 Ürün geliştir</b><small>${s.model?'Ekip çalışır':'🔒 Önce bir model'}</small></button>`);
   if(s.prods.some(p=>p.type!=='api'))picks.push(`<button class="pick" data-a="newUpd"><b>🔧 Ürünü güncelle</b><small>Yeni modele taşı</small></button>`)}
  h+=CL(1);if(picks.length)h+=card((s.mp||s.pp?'Bir proje daha':'Yeni proje')+ib('par'),`${it('par','Model eğitimi ve ürün geliştirme aynı anda sürebilir: modeli bilgisayar eğitir, ürünü ekip yapar.')}${picks.join('')}`,s.mp||s.pp?'':'hl');
  /* araştırma */
  const r=s.res,cur=r.cur&&rNode(r.cur);
- h+=CL(3);if(s.models.length)h+=card('🔬 Araştırma',(cur?`<h3>${RBRANCH[cur.b].ic} ${esc(cur.n)}</h3>${bar(r.acc,cur.c,'var(--bl)','lg')}<p class="eta">⏱️ ~${resWk(s,cur)} hafta</p>`:`<p class="mut">Araştırma seçilmedi.</p>`)+btn('resOpen',null,cur?'Ağaç':'Araştırma seç',cur?'ghost wide':'pri wide'));
+ h+=CL(3);if(s.models.length&&a1ok(s))h+=card('🔬 Araştırma',(cur?`<h3>${RBRANCH[cur.b].ic} ${esc(cur.n)}</h3>${bar(r.acc,cur.c,'var(--bl)','lg')}<p class="eta">⏱️ ~${resWk(s,cur)} hafta</p>`:`<p class="mut">Araştırma seçilmedi.</p>`)+btn('resOpen',null,cur?'Ağaç':'Araştırma seç',cur?'ghost wide':'pri wide'));
  h+=CL(1);if(s.models.length){const tr=topRival(s);h+=card('Modellerin',s.models.slice().reverse().map(m=>row(`<span class="big">🧠</span>`,`${esc(m.n)}${s.model&&s.model.v===m.v?' <em>kullanımda</em>':''}`,`${byId(MSIZE,m.size).n} · ${dateStr(m.w)}`,`<b class="scr">${m.q}</b>`)).join('')+`<p class="mut">En iyi rakip: ${esc(tr.n)} ${esc(tr.model)} (${Math.round(tr.q)}).</p>`)}
  const ps=s.prods;
  h+=CL(3);if(ps.length)h+=card('Ürünlerin'+ib('urn'),it('urn','Model tek başına para kazanmaz: API ile başka şirketlere satılır ya da üstüne ürün yaparsın. Her ürün yapıldığı modelle çalışır, güncelleyince yeni modele geçer.')+ps.map(p=>{const T=ptOf(p);return row(`<span class="big">${T.ic}</span>`,esc(p.n),`👥 ${num(p.users)} · ${money(prodRev(s,p))}/ay${p.appeal<.6?' · <span class="warn">eskiyor</span>':''}`,`<b class="scr ${p.score>=7?'pos':p.score<4.5?'neg':''}">${sc1(p.score)}</b>`)}).join(''));
@@ -221,7 +221,7 @@ function tSunucu(){
  h+=CL(2)+card('GPU satın al'+ib('gpu'),it('gpu','GPU kalıcıdır ama kargo ile gelir. Her GPU ayda barındırma ve elektrik parası ister.')+hwAvail(s).map(x=>{const pr=hwPrice(s,x);const ns=BUYN.filter(n=>n*pr<=Math.max(s.cash,pr)).slice(-3);return row(ICON('gpu'),esc(x.n),`${x.tf} TF · ${money(pr)} · kargo ~${x.wk} hafta · ${money(x.host)}/ay barındırma`,`<div class="stp wrap">${ns.map(n=>btn('buy',x.id+':'+n,'+'+n,'sm',s.cash<n*pr)).join('')}</div>`)}).join('')+
   (s.deliv.length?`<h4>🚚 Yoldaki kargolar</h4>`+s.deliv.map(d=>ln(`${d.n} × ${byId(HW,d.id).n}`,`${d.left} hafta`)).join(''):''),'',"buyCard");
  h+=card('Bulut kirala'+ib('bul'),`${it('bul','Hemen gelir, ay ay ödenir, istediğin an bırakırsın. Ama pahalı.')}${row(ICON('cloud'),'Bulut paketi',`${CLOUD.tf} TF · ${money(CLOUD.p)}/ay · Şu an ${s.cloud} paket`,`<div class="stp">${btn('cloud','-1','−','sm ghost',s.cloud<=0)}${btn('cloud','1','+1','sm',s.cash<CLOUD.p)}</div>`)}`);
- h+=CL(3)+card('Boştaki gücü kirala',row(ICON('cash'),'Boş GPU\'ları kiraya ver',`Kullanıcıya ve eğitime gitmeyen güç başka şirketlere kiralanır: ${money(RENT_TF)}/TF/ay. Şu an boşta ~${num(idleTF(s))} TF.`,btn('rentOut',null,s.rentOut?'Açık':'Kapalı','sm '+(s.rentOut?'':'ghost'))));
+ h+=CL(3)+(G.HFT?kiraCard(s):'')+(G.HFT?'':card('Boştaki gücü kirala',row(ICON('cash'),'Boş GPU\'ları kiraya ver',`Kullanıcıya ve eğitime gitmeyen güç başka şirketlere kiralanır: ${money(RENT_TF)}/TF/ay. Şu an boşta ~${num(idleTF(s))} TF.`,btn('rentOut',null,s.rentOut?'Açık':'Kapalı','sm '+(s.rentOut?'':'ghost')))));
  const own=HW.filter(x=>s.hw[x.id]).map(x=>ln(esc(x.n),`${num(s.hw[x.id])} adet · ${num(s.hw[x.id]*x.tf)} TF`)).join('');
  h+=card('Sahip olduğun donanım',own+ln('Barındırma ve elektrik',money(hostCost(s))+'/ay'));
  return h;
@@ -243,10 +243,10 @@ function tPara(){
  const rv=s.prods.filter(p=>p.users>0).map(p=>ln(esc(p.n),money(prodRev(s,p)))).join('')+(s.rentOut?ln('GPU kirası',money(idleTF(s)*RENT_TF)):'')+(s.grants.tf&&s.grants.tf.on?ln('TEKNOFON desteği',money(4000)):'')+(s.shady.veri?ln('Veri satışı 🤫',money(veriIncome(s))):'');
  h+=card('Bu ayın hesabı',`<h4>Gelir</h4>${rv||'<p class="mut">Henüz gelir yok.</p>'}<h4>Gider</h4>${ln('Geçimin',money(c.live))}${c.sal?ln(`Maaşlar (${s.staff.length} kişi)`,money(c.sal)):''}${c.rent?ln('Ofis kirası',money(c.rent)):''}${c.host?ln('GPU barındırma ve elektrik',money(c.host)):''}${c.cloud?ln('Bulut',money(c.cloud)):''}${c.loan?ln('Kredi faizi',money(c.loan)):''}
  `);
- h+=CL(2)+(s.gig?gigCard(s):'')+card('💼 Yan işler'+ib('gig'),it('gig','Projeler sürerken ek iş alıp para kazanabilirsin. Aynı anda bir yan iş.')+s.gigs.map(id=>{const g=byId(GIGS,id);return row(ICON('pitch'),esc(g.n),`<b>${money(gigPay(s,g))}</b> · ${g.wk} hafta · ${g.minStaff?'bir çalışan gider':'sen yarı hızdasın'}`,btn('gig',id,'Al','sm',!!s.gig))}).join(''),'',"gigCard");
+ h+=CL(2)+(s.gig||(G.HFT&&s.kgig)?gigCard(s):'')+(G.HFT?gigList(s):card('💼 Yan işler'+ib('gig'),it('gig','Projeler sürerken ek iş alıp para kazanabilirsin. Aynı anda bir yan iş.')+s.gigs.map(id=>{const g=byId(GIGS,id);return row(ICON('pitch'),esc(g.n),`<b>${money(gigPay(s,g))}</b> · ${g.wk} hafta · ${g.minStaff?'bir çalışan gider':'sen yarı hızdasın'}`,btn('gig',id,'Al','sm',!!s.gig))}).join(''),'',"gigCard"));
  if(s.prods.some(p=>p.type!=='api'))h+=shadyCard(s);
  let f='';
- f+=row(P('hala',s),'Nermin Hala',s.hala?'Hala bir kez yardım etti. Bir daha istemek ayıp.':'Bir kez, 8 bin $. Karşılığında her ay arayacaksın.',btn('halaAsk',null,'İste','sm ghost',!!s.hala||!s.seen.intro));
+ f+=row(P('hala',s),'Nermin Hala',s.hala?'Hala bir kez yardım etti. Bir daha istemek ayıp.':`Bir kez, ${money(halaAmt(s))}${G.HFT?' (ailenle aran ne kadar iyiyse o kadar)':''}. Karşılığında her ay arayacaksın.${G.HFT&&s.m4&&s.m4.aile<25&&!s.hala?' 🔒 Ailenle aran kötü, halan da duydu.':''}`,btn('halaAsk',null,'İste','sm ghost',!!s.hala||!s.seen.intro||(G.HFT&&s.m4&&s.m4.aile<25)));
  if(s.seen.tesvik!=null)f+=row(ICON('lobby'),'Yerli YZ Hamlesi',s.grants.yzh?(s.grants.yzh.wait>0?`Başvuru değerlendiriliyor: ${s.grants.yzh.wait} hafta`:'Teşvik alındı. Şart: 6 ayda en az 1 çalışan.'):'Başvurmadın.','');
  f+=row(ICON('lobby'),'TEKNOFON Ar-Ge desteği','12 ay boyunca ayda 4 bin $. Şart: en az 1 çalışan ve 6 aylık şirket.',s.grants.tf?`<span class="tag">${s.grants.tf.wait>0?s.grants.tf.wait+' hf':s.grants.tf.on?s.grants.tf.left+' ay':'bitti'}</span>`:btn('tfApply',null,'Başvur','sm',s.staff.length<1||s.w<24));
  f+=row(ICON('loan'),'Banka kredisi',`Aylık %3 faiz. Borç: ${money(s.loan)}. Çekebileceğin: ${money(loanCap(s))}`,`<div class="stp">${btn('loan',null,'Çek','sm ghost',loanCap(s)<=0)}${btn('repay',null,'Öde','sm ghost',s.loan<=0||s.cash<s.loan)}</div>`);

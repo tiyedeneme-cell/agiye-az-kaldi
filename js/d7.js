@@ -206,4 +206,5 @@ G.NEWS_ME={
  users:'{co} {n} kullanıcıya ulaştı. Kurucu "bu daha başlangıç" dedi, herkes gibi.',
  round:'{co} {r} kapsamında {m} yatırım aldı.'
 };
+G.YZH=40000;/* Yerli YZ Hamlesi teşviki */
 G.KUTLA=[1000,10000,100000,1e6,1e7,1e8];

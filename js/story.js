@@ -14,6 +14,7 @@ const EV={
   ['kaan','Ben Kaan. Otuz yıl üniversitede yapay zekâ anlattım, şimdi emekliyim ve canım sıkılıyor. Sana yardım edeceğim.'],
   ['kaan','Önce şunu bil: yapay zekâ modeli, çok büyük bir metin yığınını okuyup bir sonraki kelimeyi tahmin etmeyi öğrenen bir programdır. Buna "eğitim" diyoruz.'],
   ['kaan','Eğitim için hesaplama gücü lazım. Senin elinde tek bir oyuncu ekran kartı var. Bununla ancak minik bir model çıkar. Ama başlamak lazım.'],
+  ...(G.HFT?[['kaan','Bir de şunu bil: haftada 40 saatin var. Her iş saatle ölçülür; veri seti hazırlamak 80 saat, yani iki hafta. Aynı anda tek işe bakabilirsin. Saatini en üstte görürsün.']]:[]),
   ['kaan','Ben her adımda parmağımla göstereceğim. Hadi, ilk modelini eğitelim.']],
   ch:[{t:'Başlayalım',fx:s=>{s.unl.para=1;return ''}}]},
  tutShare:{t:'Sunucu payı nedir?',tut:1,lines:s=>[
@@ -37,16 +38,16 @@ const EV={
   ['memur','Yerli ve milli yapay zekâ teşviki için mi geldiniz? Formun 14 sayfası var. Islak imza, iki fotoğraf, bir de ikametgâh.'],
   ['sen','Yapay zekâ şirketi için ikametgâh mı?'],
   ['memur','Model nerede oturuyor, onu soruyoruz. Şaka şaka. Ama form öyle.'],
-  ['memur','Onaylanırsa 40 bin dolar destek. Şartı var: 6 ay içinde en az bir kişiyi işe alacaksınız. Almazsanız yarısını geri ödersiniz.']],
+  ['memur',`Onaylanırsa ${money(YZH)} destek. Şartı var: 6 ay içinde en az bir kişiyi işe alacaksınız. Almazsanız yarısını geri ödersiniz.`]],
   txt:'Başvuracak mısın? Evrak işleri 3 hafta sürer, o sürede sen biraz yavaşlarsın.',
-  ch:[{t:'Başvur',d:'6 hafta sonra 40 bin $. Şart: 6 ayda 1 kişi işe al.',fx:s=>{s.grants.yzh={wait:6};if(!s.gig)s.gig={id:'evrak',left:3,staff:false};return 'Formu doldurdun. Memur dosyayı yığının en üstüne koydu. Sonra yığını çevirdi.'}},
+  ch:[{t:'Başvur',d:s=>`6 hafta sonra ${money(YZH)}. Şart: 6 ayda 1 kişi işe al.`,fx:s=>{s.grants.yzh={wait:6};if(!s.gig)s.gig={id:'evrak',left:3,staff:false};return 'Formu doldurdun. Memur dosyayı yığının en üstüne koydu. Sonra yığını çevirdi.'}},
       {t:'Uğraşamam',d:'Para yok, evrak da yok.',fx:s=>'Kapıdan çıkarken sıradaki adam "bana da ChatGPT yazsın formu" diyordu.'}]},
  hala:{t:'Hala geldi',scene:'garage',who:'hala',cond:s=>s.cash<2500&&!s.hala&&s.w>=6,lines:s=>[
   ['hala','Garajda ne yapıyorsun sen? Annen her şeyi anlattı. Şu yapay zekâ işi.'],
-  ['hala','Al bakalım, bir tencere dolma. Bir de bu zarf. 8 bin dolar. Bana her ay yazacaksın.'],
+  ['hala',`Al bakalım, bir tencere dolma. Bir de bu zarf. ${money(halaAmt(s))}. Bana her ay yazacaksın.`],
   ['sen','Hala, bu çok...'],
   ['hala','Bir de şu yapay zekân bana dolma tarifi versin. Kendiminkinden iyi olursa hayır.']],
-  ch:[{t:'Teşekkür et ve al',d:'+8 bin $',fx:s=>{s.hala=1;s.cash+=8000;return 'Zarfı aldın. Dolma yarım saatte bitti.'}},
+  ch:[{t:'Teşekkür et ve al',d:s=>'+'+money(halaAmt(s)),fx:s=>{s.hala=1;s.cash+=halaAmt(s);return 'Zarfı aldın. Dolma yarım saatte bitti.'}},
       {t:'Gururun izin vermiyor',d:'Moral -5',fx:s=>{s.hala=1;s.morale=clamp(s.morale-5,0,100);return 'Hala dolmaları bıraktı, zarfı geri götürdü. "Bilirsin nerede oturduğumu" dedi.'}}]},
  ilkIs:{t:'İlk çalışan',cond:s=>s.staff.length>=1,tut:1,lines:s=>{const p=s.staff[0];return [
   ['nar',`${p.n} bugün işe başladı. Garajda ikinci bir masa kuruldu. Masa, eski bir kapı ve iki kasadan oluşuyor.`],

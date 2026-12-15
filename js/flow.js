@@ -35,7 +35,7 @@ function stepDlg(){
   if(chs.length===1&&!txt&&d.lines.length){box.innerHTML=box.innerHTML.replace(/<button class="b pri wide" data-a="dnext">Devam<\/button>/,'')+`<button class="b pri wide" data-a="dch" data-v="0">${esc(chs[0].t)}</button>`;return}
   const v=dispWho(w);$('#dlg').classList.add('cut');
   box.innerHTML=`<div class="dh"><span>${esc(e.t)}</span></div>`+cutStage(d,s,txt?(w==='nar'?'nar':v):'sen',txt?lineMood(txt,v):'n')+(txt?(w==='nar'?`<div class="cbx nar"><p>${esc(txt)}</p></div>`:`<div class="cbx ${d.cast&&d.cast[1]===v?'rt':''}" style="--cc:${PORT_BG[v]||'#ffc23c'}"><b>${esc(nm(v))}<small>${esc(rl(v))}</small></b><p>${esc(txt)}</p></div>`):'')+
-  `<div class="chs">${chs.map((c,i)=>{const dd=typeof c.d==='function'?c.d(s):c.d;return `<button class="ch" data-a="dch" data-v="${i}"><b>${esc(c.t)}</b>${dd?`<small>${esc(dd)}</small>`:''}</button>`}).join('')}</div>`;
+  `<div class="chs">${chs.map((c,i)=>{const dd=typeof c.d==='function'?c.d(s):c.d;let lk=null;try{lk=c.lock?c.lock(s):null}catch(x){}return lk?`<button class="ch lk" disabled><b>🔒 ${esc(c.t)}</b><small>${esc(lk)}</small></button>`:`<button class="ch" data-a="dch" data-v="${i}"><b>${esc(c.t)}</b>${dd?`<small>${esc(dd)}</small>`:''}</button>`}).join('')}</div>`;
   return;
  }
  if(d.phase==='result'){
@@ -248,7 +248,7 @@ const ACT={
  cloud:v=>{const s=S;if(+v>0){if(s.cash<CLOUD.p){sfx('no');return}s.cloud++;}else s.cloud=Math.max(0,s.cloud-1);sfx('tap');render()},
  rentOut:()=>{S.rentOut=!S.rentOut;sfx('tap');render()},
  gig:v=>{if(startGig(S,v)){sfx('buy');toast('Yan iş başladı.');render();if(!S.run&&S.tut)pointAdvice()}},
- halaAsk:()=>{if(S.hala)return;S.hala=1;S.cash+=8000;sfx('cash');toast('Hala 8 bin $ gönderdi. Bir de dolma.');render()},
+ halaAsk:()=>{if(S.hala)return;S.hala=1;const z=halaAmt(S);S.cash+=z;sfx('cash');toast(`Hala ${money(z)} gönderdi. Bir de dolma.`);render()},
  tfApply:()=>{S.grants.tf={wait:8};sfx('sign');toast('TEKNOFON başvurusu yapıldı. 8 hafta sürer.');render()},
  loan:()=>{const c=loanCap(S);if(c<=0)return;S.loan+=c;S.cash+=c;sfx('coin');toast(money(c)+' kredi çekildi. Faiz aylık %3.');render()},
  repay:()=>{if(S.cash<S.loan)return;S.cash-=S.loan;S.loan=0;sfx('cash');render()},
