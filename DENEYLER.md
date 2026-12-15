@@ -305,7 +305,7 @@ Kararlar `design/is-modeli.md` dosyasında; önce `deneme/is-modeli/` tahtasınd
 
 - **Kategoriler** (tek set, hem iş hem ustalık): 🛠️ Mühendislik, 🔬 Araştırma, 📣 Tanıtım. Saat tek; kategori işin üstünde. Kart kenarı ve saat kutusunun alt çizgisi kategorinin renginde.
 - **Ustalık:** saat × (0,6 + 0,2 × seviye) işe gider (1: ×0,8 · 3: ×1,2). O kategoride çalıştıkça büyür (sonraki seviye 160 × seviye saat).
-- **Karakter:** başta geçmişini seçersin. 💻 Yazılımcı 🛠️3 · 🔬1 · 📣1, 🎓 Akademisyen 🔬3, 🤝 Satışçı 📣3.
+- **Karakter:** ilk oyunda herkes Yazılımcı. Oyunu bir kez bitirince (herhangi bir son) yeni oyunda geçmişini seçersin. 💻 Yazılımcı 🛠️3 · 🔬1 · 📣1, 🎓 Akademisyen 🔬3, 🤝 Satışçı 📣3.
 - **Model:** makine eğitimi (⚙️) ve modelin iki işi (🔬 araştırma, 🛠️ mühendislik) bitince hazır olur. Makine biterse model senin işini bekler. Puan = 📐 boyut (tavanın %45'i) + ⭐ veri + özellikler. Rakip çizgisi ve eşik yok.
 - **Araştırma ağacı:** her düğüm bir 🔬 işi; yalnızca önkoşulu biten görünür. Türkçe tokenizer → 🇹🇷, Prompt hijacking güvenliği → 🛡️, İnce ayar → 🎯, Karışık hassasiyet → ⚙️ −25%, RLHF (SohbetGPT gününden sonra) → 🙋.
 - **Özellikler:** model başlarken eklenir, işi büyütür: 🇹🇷 🔬 +30 · 🧠 +, 🛡️ 🛠️ +30, 🎯 🔬 +40 🛠️ +10 · 🧠 +. Güvenliksiz model yayından 2–4 hafta sonra %60 ihtimalle skandal çıkarır.

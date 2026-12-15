@@ -249,10 +249,12 @@ G.BGS={
  aka:{ic:'🎓',n:'Akademisyen',ust:{muh:1,ars:3,tan:1}},
  sat:{ic:'🤝',n:'Satışçı',ust:{muh:1,ars:1,tan:3}}
 };
-{const _rc=renderCreate;renderCreate=G.renderCreate=function(keep){_rc(keep);const N=NEW;if(!N||N.step!==0)return;if(!N.bg)N.bg='yaz';
+/* ilk oyunda karakter yok: herkes Yazılımcı başlar. Oyunu bir kez bitirince (herhangi bir son) seçim açılır */
+{const _rc=renderCreate;renderCreate=G.renderCreate=function(keep){_rc(keep);const N=NEW;if(!N||N.step!==0)return;if(!N.bg)N.bg='yaz';if(!CFG.karakter)return;
  const r=document.querySelector('#screen [data-a="cRand"]');if(!r)return;
  r.insertAdjacentHTML('beforebegin',`<h4>Geçmişin</h4><div class="bgs">${Object.keys(BGS).map(k=>{const b=BGS[k];return `<button class="${N.bg===k?'on':''}" data-a="cSet" data-v="bg|${k}" aria-pressed="${N.bg===k}"><b>${b.ic} ${b.n}</b><small>${Object.keys(CAT).map(c=>`${CAT[c].ic} ${b.ust[c]}`).join(' · ')}</small></button>`}).join('')}</div>`)}}
-{const _l=launch;launch=G.launch=function(){const bg=NEW&&NEW.bg||'yaz';_l();if(!S)return;const U=ust(S),B=BGS[bg];for(const c in B.ust)U[c].l=B.ust[c];S.bg=bg;render()}}
+{const _se=showEnding;showEnding=G.showEnding=function(...x){const r=_se(...x);if(!CFG.karakter){CFG.karakter=1;saveCfg();setTimeout(()=>toast('🎭 Yeni oyunda geçmişini seçebilirsin: 💻 🎓 🤝'),600)}return r}}
+{const _l=launch;launch=G.launch=function(){const bg=CFG.karakter&&NEW&&NEW.bg||'yaz';_l();if(!S)return;const U=ust(S),B=BGS[bg];for(const c in B.ust)U[c].l=B.ust[c];S.bg=bg;render()}}
 /* ---------- Kaan Hoca'nın önerisi ---------- */
 /* Kaan'ın parmağı eski öneride kalmasın: durum değişince öneri de değişir, öneri kalmazsa parmak kalkar */
 pointAdvice=G.pointAdvice=function(soft){if(!S||CFG.kaanMute)return;const a=advice(S);if(a&&a.sel&&(!soft||S.tut)){point(a.tab,a.sel,a.t);if(GP)GP.adv=1}};
