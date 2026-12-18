@@ -331,7 +331,7 @@ function release(s,p,price,nameIn){
   if(p.bench)q=Math.min(Z.cap+6,q+5);
   const m={v:p.v,q,size:p.size,w:s.w,n:`${s.co.name} v${p.v}`,bench:p.bench};s.models.push(m);
   const prev=s.model;if(!prev||q>=prev.q)s.model=m;
-  let score=modelScore(s,q)+rnd(-.4,.4);if(s.models.length===1)score=Math.min(score,2.8);
+  let score=modelScore(s,q)+rnd(-.4,.4);if(s.models.length===1&&q<10)score=Math.min(score,3.8);/* P1-06: ilk modelde tavan yalnız zayıf modelde */
   score=clamp(Math.round(score*10)/10,1,10);
   /* model kendi başına para kazanmaz: API ile başka şirketlere satılır */
   let d=s.prods.find(x=>x.type==='api');

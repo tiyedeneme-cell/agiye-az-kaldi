@@ -75,7 +75,7 @@ function loop(){if(!S||!S.run){stopTime();return}if(blocked())return;stepWeek()}
 function stepWeek(){
  const s=S,R=weekTick(s);
  if(R.mon){sfx('month');if(R.rep)repBanner(R.rep)}
- if(R.notes.length){toast(R.notes[R.notes.length-1]+(R.notes.length>1?` (+${R.notes.length-1} kayıt, ay raporunda)`:''),'good');if(R.stop.includes('teslimat'))sfx('cash');else sfx('coin')}
+ if(R.notes.length&&!(R.mon&&R.rep)){toast(R.notes[R.notes.length-1]+(R.notes.length>1?` (+${R.notes.length-1} kayıt, ay raporunda)`:''),'good');if(R.stop.includes('teslimat'))sfx('cash');else sfx('coin')}
  if(R.phase&&s.models.length===0)sfx('ping');
  if(s.ended){stopTime();render();setTimeout(showEnding,300);return}
  if(R.stop.length){
@@ -195,7 +195,8 @@ function reviewScreen(rep,next){
  ${rep.kind==='prod'?`<p class="lrn">🎓 ${FOC_IC[rep.f1]} ${esc(FOCI[rep.f1].n)} ${STARS(IMP[rep.type][rep.f1])||'✕'}${rep.f2?` · ${FOC_IC[rep.f2]} ${esc(FOCI[rep.f2].n)} ${STARS(IMP[rep.type][rep.f2])||'✕'}`:''}</p>`:''}
  ${rep.unl&&rep.unl.length||rep.f2new?`<p class="unl">🔓 ${[rep.f2new?'Yan odak':'',...(rep.unl||[]).map(f=>FOC_IC[f]+' '+FOCI[f].n)].filter(Boolean).join(' · ')} açıldı</p>`:''}
  <div class="rvs">${cards}</div>
- <div class="avg ${tone}" style="animation-delay:${.4+rep.reviews.length*.55}s"><span>Oyun puanı</span><b>${sc1(avg)}</b><small>${avg>=8?'Muhteşem!':avg>=7?'Çok iyi!':avg>=5.5?'Fena değil':avg>=4?'Zayıf':'Rezalet'}</small></div>
+ <div class="avg ${tone}" style="animation-delay:${.4+rep.reviews.length*.55}s"><span>Oyun puanı</span><b>${sc1(avg)}<i class="of"> / 10</i></b><small>${avg>=8?'Muhteşem!':avg>=7?'Çok iyi!':avg>=5.5?'Fena değil':avg>=4?'Zayıf':'Rezalet'}</small></div>
+ ${rep.reviews.length?`<p class="mut ravg">Yorum ortalaması <b>${sc1(rep.reviews.reduce((t,r)=>t+r.sc,0)/rep.reviews.length)}</b> · Oyun puanı yorumlardan ayrı hesaplanır: model kalitesi ve rakipler de sayılır.</p>`:''}
  ${rep.hint?`<div class="kaan" style="animation-delay:${.6+rep.reviews.length*.55}s">${P('kaan',s,avg>=7?'grin':'n')}<p>${esc(rep.hint)}</p></div>`:''}
  ${ys?`<h4>Y'de tepkiler</h4>${ys}`:''}
  ${btn('close',null,'Devam','pri wide')}</div>`,'relm',next);
@@ -348,7 +349,7 @@ function showTitle(){
  showScreen(`<div class="ttl"><div class="tsc">${scene(0,'AGI\'YE AZ KALDI',{sy:'l_brain',c1:'#ff5a3c'})}</div>
  <h1>AGI'ye<br>Az Kaldı</h1><p class="sub">Babanın garajında, tek bir ekran kartıyla bir yapay zekâ şirketi kur. Model eğit, ürün çıkar, Ultman'ı geç.</p>
  <div class="tb">${g?btn('tContinue',null,`Devam et<small>${esc(g.co.name)} · ${dateStr(g.w)}</small>`,'pri wide'):''}${btn('tNew',null,'Yeni şirket kur',g?'wide':'pri wide')}${btn('help',null,'Nasıl oynanır','ghost wide')}</div>
- <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.10.1</p></div>`,'title');
+ <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.10.2</p></div>`,'title');
 }
 let NEW=null;
 const LOOK_BG={f1:'#ffd36e',f2:'#bcd2ff',f3:'#c9f2d6',f4:'#ffd0dc',f5:'#e3d7ff',f6:'#ffe0b8'};

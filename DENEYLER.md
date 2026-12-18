@@ -421,3 +421,21 @@ Deney 13'ün üstüne eklendi. Deney 12'nin aile, olay temposu ve zarı, Deney 1
 **Sonuç:** `tools/sim_perde1.js` ve `tools/sim_ekonomi.js` önceki sürümle aynı aralıkta (rastgelelik farkı kadar). life.js ve mgmt.js yüklü ek simülasyonda iflas sayısı garaja dönüş yüzünden azaldı.
 
 **Yapılmayanlar:** raporun P2-14 önerisi (iPhone şakasını "Banka uygulaması bakımda" gibi geri alınabilir bir şakayla değiştirmek) uygulanmadı; Siyabend'in şakası kaldı. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.
+
+### Deney 15: arayüz taslağı oyunun görünümü oldu (v0.10.2, 18.12.2026)
+
+Tiyee: "Ama görünümü vs hiç değişmemiş", "Belgedeki şeyleri tamamen yap". AGI-Arayuz.html'in görünümü oyuna taşındı, mekanik ve hikâye Deney'in aynısı.
+
+- Yeni dosya `js/taslak.js`, en son yüklenir. `?eski=1` eski görünümü açar. Siyabend'in dosyalarından hiçbiri silinmedi.
+- Üst çubuk: mor eğik logo, şirket adı ve tarih, kasa ve aylık fark (`/ay`, raporun 5. sayfası), zil (gelen kutusu ve aile grubu tek pencerede).
+- Aile, İtibar, İnanç tek beyaz şeritte, kalp, yıldız, ateş simgeleriyle.
+- Beş sekme, çizgi simgeler: Ofis, Proje, Ekip, Kasa, Dünya. Sunucu kartları Proje'nin içinde (raporun 10. sayfası).
+- Kartlar taslaktaki beyaz kutular, başlıklar küçük büyük harf etiket. Mor ana düğme. Kararlar alttan açılan sayfa.
+- Garajdayken ofis sahnesi taslağın gün batımı çizimi, "Babanın garajı" etiketiyle.
+- Yerleşim: telefonda tek sütun, 620 px üstünde iki sütun (1,15 / 1), 1000 px üstünde menü solda, yatay telefonda menü solda ve hafta düğmesi sağ üstte.
+- Kasa sekmesinde "Kullanılabilir para", son ayların kasası ve sonraki hesap kesimi. Proje'de talep, hizmet alan ve kapasite.
+- Doğum günü sahnesi raporun 22. sayfasındaki metinle, dört hafta sonra babadan mesaj, yedek anahtar sahnesi o kararı hatırlar.
+- iPhone şakası (P2-14): sahte iflas yerine "Banka uygulaması bakımda", geri alınabilir.
+- P1-06: ilk model tavanı yalnız kalite 10'un altındaysa, 3,8. Yayın ekranında "Yorum ortalaması" ayrı satır.
+- P1-12: ay raporu çıkarken haftalık not ayrı bildirim olarak gösterilmez.
+- index.html'deki bütün js ve css bağlantılarına `?v=0.10.2`: tarayıcı eski dosyayı tutmaz.

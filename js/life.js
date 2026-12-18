@@ -127,6 +127,18 @@ function restart(s){
  s.acc={rev:0,br:{}};lifeMsg(s,'baba','Anahtar yerinde.');addNews(s,`${s.co.name} küçüldü, garaja geri döndü. Kurucu: “Işık hâlâ yanıyor.”`);
 }
 G.restartEra=restart;
+/* Deney 15: tasarım raporu sayfa 22, "Pasta, anahtar ve boş garaj". Doğum günü sahnesi rapordaki metinle, dört hafta sonra babadan mesaj */
+if(EV.d_dogum){const D=EV.d_dogum,BF=['Pastadan bir dilim sakladım. Sunumu dinledim. Sondaki alkışta ben de vardım.','O fotoğrafı çerçevelettim. Annen “sen hep garaja bakmışsın” diyor.'];
+ const pick=(s,i)=>{lifeInit(s);s.flags.bday=i;s.lq.pend.push({at:s.w+4,who:'baba',t:BF[i],fx:{}})};
+ D.t='İki davet, bir akşam';D.who='anne';
+ D.lines=s=>[['anne','Baban altmış oluyor. Mumları tek tek saydı. Seni saymadı, kesin gelir dedi.'],['nar','Kadıköy’deki etkinlikte boş bir konuşma yeri var. Aynı akşam, aynı saat.']];
+ D.txt='Cuma akşamı nerdesin?';
+ D.ch=[{t:'Kadıköy’de konuş',fx:s=>{pick(s,0);return 'Sahneden inince üç kartvizit ve annenden bir fotoğraf geldi. Pastanın kenarında hâlâ senin adın yazıyor.'+eff(s,{itb:9,aile:-8})}},
+  {t:'Doğum gününe git',fx:s=>{pick(s,1);return 'Baban pastayı kesti. “Şirketin ilk kârı bu,” dedi. En büyük dilimi sana verdi.'+eff(s,{aile:10,inc:3})}}];}
+/* yedek anahtar sahnesi doğum günü kararını hatırlar (rapor: "ilk anahtar sahnesini ona bağlar") */
+if(EV.ms_anahtar){const _l=EV.ms_anahtar.lines;EV.ms_anahtar.lines=s=>{const L=_l(s);lifeInit(s);const b=s.flags&&s.flags.bday;
+ if(b!=null&&s.lq.mem.anahtar==null){const t=b===1?'Doğum günümde garaj boşalsın diye dilek tuttum. Şimdi boşalır diye yedek anahtar yaptırıyorum.':'Pasta bitti sanmışsın. Bir dilimini buzluğa koydum. Şu anahtarı al, gelince çıkarırsın.';const i=L.findIndex(x=>x[0]==='baba');if(i>=0)L[i]=['baba',t]}
+ return L}}
 /* Deney 12 olay temposu: garaja dönüş beklemez, hemen gelir */
 if(G.ACIL)ACIL.add('yeniden');
 
