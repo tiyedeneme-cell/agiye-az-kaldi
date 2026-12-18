@@ -455,3 +455,21 @@ Tiyee: "Benim belgedeki ilettiklerim daha farklı ve orada garaj veya ofis gör�
 **Taslaktan farklar:** altı sekme (Sunucu Tiyee isteğiyle ayrı); ana düğme oyunda zamanı başlatır ve durdurur, taslaktaki gibi haftayı tek tek ilerletmez; "Haftanın sorusu" kutusu yok, oyunda kararlar olay olarak gelir; ölçüler yalnız Ofis'te görünür (taslaktaki gibi).
 
 **Sonuç:** qc12 (qc11'in 6 sekmeli hali) 37/37 geçti, jsdom'da altı sekme 360, 800, 1200 px'te hatasız çizildi. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.
+
+### Deney 17: sonsuz oyun, dünya akışı, Cem CTO, ikinci bölüm (v0.11.0, 18.12.2026)
+
+Tiyee: "karakterlerin yorumları, haberler … yorum haber havuzunu yap", "oyun çok uzun sürsün sonsuz gibi", "cem cto yeni ofis ona göre görünüm", "oyun hiçbir türlü bitmesin … güvenlik, vergiler, özerklik … 2. parkında AGI'yi geliştirdikten sonra menü UI tamamen değişsin". Hikaye planı: `design/hikaye-uzun.md`. Görünüm v0.10.3'ün aynısı; Siyabend'in dosyalarından hiçbiri silinmedi.
+
+- Yeni dosyalar: `js/dunya_veri.js` (havuz), `js/dunya.js` (motor), `js/perde2.js` (ikinci bölüm motoru) mgmt.js'ten sonra; `js/ofis_ciz.js`, `js/akis.js`, `js/perde2_ui.js`, `js/erisim.js` arayuz.js'ten sonra.
+- Çağlar 2022–2029, sonra sonsuz mevsimler (çılgınlık, düzeltme, kış, bahar; her turda bir şok). Çağa göre haber havuzu, 117 sabit ve 27 üretilen Y paylaşımı, 10 şok, 12 haber şablonu, oyuncunun hamlelerine tepki (tur, taşınma, yönetici, kullanıcı eşikleri, kriz, rakip sürümü).
+- Yeni parodi kişiler (Berk, Nurten, Vesta, Bakan, Ahmet, Teyze) ve herkese profil: kısa biyografi, üç özellik, söz. Gerçek ad ve fotoğraf yok.
+- Dünya sekmesi akış oldu: akşam bülteni (Pelin Manşet), süzgeçler (Hepsi, Haberler, Y, Aile, Mesajlar, Sen), beğeni ve paylaşım sayıları, "Kim kimdir" şeridi, kişi kartı. Zil sayıyı gösterir; Gelen kutusu aile, mesaj, senden bahsedenler ve önemli haberler.
+- Cem CTO: ofise geçince ya da ekip büyüyünce "Balkonda bir teklif" sahnesi. Kabul edersen Cem CTO koltuğunda, kendi yüzüyle.
+- Ofis çizimleri: Kadıköy (tuğla duvar, vapur), Maslak (cam cephe), Teknopark (sunucu odası), Kampüs (avlu, asma kat, LED duvar). Masalar çalışan sayısıyla dolar, sunucu ışıkları makine sayısıyla yanar, tahtadaki yazı çağa göre değişir. Sahnenin altında yönetim koltukları: CEO sen, CTO, COO, CPO, CMO, İK.
+- İkinci bölüm: model 2029'dan sonra 55, ya da 65 puana gelince AGI ilanı. Menü tamamen değişir (Merkez, Güvenlik, Devlet, Yerleşke, Şirket, Dünya), renkler buz beyazı ve camgöbeği. Güvenlik bütçesi ve saldırılar, %24 vergi (öde, pazarlık, ertele; borç, faiz, haciz), bağış ve halkla ilişkiler, yerleşke (Karadeniz, Konya, yörünge; 4 aşama), özerklik (ambargo, tanınma), bitmeyen büyüme (12 tesis, sonra evreler), AGI'nin istekleri. `?perde2=1` doğrudan ikinci bölümü açar.
+- Ekonomi: geç oyunda bulut tek seferde ihtiyaç kadar alınır (COO da öyle), fiyat endeksi 2029'dan sonra düşer, 20 milyon kullanıcıdan sonra pazar doyar, destek ve altyapı gideri, düzenleme harcı, yatırımcı payı, ikinci bölümde güvenlik, vergi, faiz ve yerleşke hizmetleri. Kasa sekmesi bu kalemleri gösterir.
+- Belgeden: duygusal sahnede puan sesi ve kutlama yok; pencere kapanınca odak açan düğmeye döner; Esc pencereyi kapatır; boşluk tuşu haftayı yalnız pencere ve konuşma kapalıyken ilerletir.
+
+**Sonuç:** `tools/sim_uzun.js yil 1040` ile 22 yıllık oyunlar (tohum 1, 7, 99, 5) hatasız, NaN yok, ikinci bölüm 2032–2035 arası açılıyor, oyun 2044'e kadar sürüyor. 22 yılda 735 haberin 490'ı, 1300 Y paylaşımının 560'ı farklı. İflas oranı Deney 16'yla yakın. jsdom'da qc17 (yeni) ve qc12 hatasız. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.
+
+**Yapılmadı:** belgedeki ilk ekranda üç hedef, Kaan'ın tek ipucu kuralı ve sayfa 27 önerileri.

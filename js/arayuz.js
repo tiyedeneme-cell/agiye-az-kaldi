@@ -39,9 +39,9 @@ const FAM=['baba','anne','hala','eniste','ozan','cem'];
 
 /* garaj ya da ofis: taslaktaki sahne. Garajda taslağın gün batımı çizimi, sonraki ofislerde oyunun ofis çizimi aynı çerçevede */
 function hero(s){const O=OFFICES[s.office]||{n:'Garaj'};
- const art=s.office===0?TKSTUDIO():`<div class="tkoff">${office(s)}</div>`;
+ const art=s.office===0?TKSTUDIO():(G.ofisSahne?G.ofisSahne(s):`<div class="tkoff">${office(s)}</div>`);
  const ppl=s.staff.length?` · ${s.staff.length+1} kişi`:'';
- return `<div class="pic">${art}<span class="loc">${esc(s.office===0?'Babanın garajı':O.n)}${ppl}</span></div>`}
+ return `<div class="pic">${art}<span class="loc">${esc(s.office===0?'Babanın garajı':O.n)}${ppl}</span>${G.ofisYonetim?G.ofisYonetim(s):''}</div>`}
 /* proje kutusu: taslaktaki "İlk modelin · Kıvılcım v1" kutusu, oyunun gerçek projesiyle */
 function step(done,label,val){return done?`<span class="step">${ic('ok',16)} ${label}</span>`:`<span class="step todo">${label}${val?' '+val:''}</span>`}
 const detay=`<button data-a="tab" data-v="proje" class="badge" style="padding:4px 10px">Ayrıntı</button>`;
@@ -123,7 +123,7 @@ G.tOfis=tOfis=function(){const s=S;hInit(s);
  const H=(s.hist||[]).slice(-5).map(x=>({c:x.cash,m:x.m})).concat([{c:s.cash,m:null}]),mx=Math.max(1,...H.map(x=>Math.abs(x.c)));
  const lg=`<div class="ledger">${H.map(x=>`<div><i style="height:${Math.max(2,Math.round(62*Math.max(0,x.c)/mx))}px"></i>${x.m==null?'Şimdi':esc(AYLAR[x.m%12].slice(0,3))}</div>`).join('')}</div>`;
  const neg=v=>'−'+money(Math.abs(v));
- const a=box(`<div class="cap">Kullanılabilir para</div>${row(`<span class="metric">${money(s.cash)}</span>`,chip(runTxt(s),net>=0?'ok':''))}${lg}<div class="rule"></div>${kv('Gelir',money(r))}${kv('Yaşam gideri',neg(c.live))}${c.sal?kv('Maaş',neg(c.sal)):''}${c.rent?kv('Ofis kirası',neg(c.rent)):''}${c.host?kv('Barındırma ve elektrik',neg(c.host)):''}${c.cloud?kv('Bulut',neg(c.cloud)):''}${c.loan?kv('Kredi faizi',neg(c.loan)):''}${kv('Aylık fark',`<span class="${net<0?'minus':'plus'}">${net<0?'−':'+'}${money(Math.abs(net))}</span>`)}`,'tkcash');
+ const a=box(`<div class="cap">Kullanılabilir para</div>${row(`<span class="metric">${money(s.cash)}</span>`,chip(runTxt(s),net>=0?'ok':''))}${lg}<div class="rule"></div>${kv('Gelir',money(r))}${kv('Yaşam gideri',neg(c.live))}${c.sal?kv('Maaş',neg(c.sal)):''}${c.rent?kv('Ofis kirası',neg(c.rent)):''}${c.host?kv('Barındırma ve elektrik',neg(c.host)):''}${c.cloud?kv('Bulut',neg(c.cloud)):''}${c.loan?kv('Kredi faizi',neg(c.loan)):''}${c.olcek?kv('Destek ve altyapı',neg(c.olcek)):''}${c.reg?kv('Düzenleme harcı',neg(c.reg)):''}${c.pay?kv('Yatırımcı payı',neg(c.pay)):''}${c.guv?kv('Güvenlik',neg(c.guv)):''}${c.vergi?kv('Vergi',neg(c.vergi)):''}${c.faiz?kv('Vergi borcu faizi',neg(c.faiz)):''}${c.ord?kv('Yerleşke hizmetleri',neg(c.ord)):''}${kv('Aylık fark',`<span class="${net<0?'minus':'plus'}">${net<0?'−':'+'}${money(Math.abs(net))}</span>`)}`,'tkcash');
  const b=box(`<div class="cap">Sonraki hesap kesimi</div><h2>${bi.k} hafta sonra</h2>${kv('Beklenen kasa',money(Math.round(bi.after)))}<div class="rule"></div><p class="sub">Düzenli gelir ve giderler sabit varsayıldı. Yan iş teslimi ve tek seferlik alımlar hariç.</p>`,'tkcut');
  const o=_t().replace(/<div class="msum">(?:<div>[\s\S]*?<\/div>){3}<\/div>/,'');
  return title('Aylık görünüm','Kasa')+a+CL(2)+b+side(s)+tile('tab','ekip','team','İşe alımın etkisi','Maaş ve kalan süreyi karşılaştır.')+o}}
