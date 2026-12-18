@@ -473,3 +473,26 @@ Tiyee: "karakterlerin yorumları, haberler … yorum haber havuzunu yap", "oyun 
 **Sonuç:** `tools/sim_uzun.js yil 1040` ile 22 yıllık oyunlar (tohum 1, 7, 99, 5) hatasız, NaN yok, ikinci bölüm 2032–2035 arası açılıyor, oyun 2044'e kadar sürüyor. 22 yılda 735 haberin 490'ı, 1300 Y paylaşımının 560'ı farklı. İflas oranı Deney 16'yla yakın. jsdom'da qc17 (yeni) ve qc12 hatasız. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.
 
 **Yapılmadı:** belgedeki ilk ekranda üç hedef, Kaan'ın tek ipucu kuralı ve sayfa 27 önerileri.
+
+### Deney 18: yeniden test raporu, meclis ve yeni kurulum (v0.12.0, 19.12.2026)
+
+Tiyee üç dosya gönderdi: AGI-Yeniden-Test.pdf (17 sayfa), AGI-Meclis.html, AGI-Kurulum.html. "Bunlara göre düzenle, detaylıca bak." Görünüm v0.11'in aynısı; Siyabend'in dosyalarından hiçbiri silinmedi.
+
+- Yeni dosyalar: `js/meclis.js`, `js/deney18.js` (perde2.js'ten sonra), `js/deney18_ui.js`, `js/kurulum.js` (erisim.js'ten sonra).
+- P0 Kurulum (sayfa 01–05): AGI-Kurulum.html'deki kurulum oyuna alındı. Açılış ekranında baba "Arabayı nereye park edeyim?". İki adım: kurucu (6 karakter, 6 ten, ad) ve şirket (8 logo, 8 renk 4 × 2 ızgarada, canlı önizleme). Geri dönünce seçimler korunur. Oyunu bir kez bitirene geçmiş seçimi de orada.
+- P0 Vergi (sayfa 10): vergi her hafta aynı matrahla birikir. Ertelenen pay haftalık birikip ay kapanışında bir kez borca yazılır; ay içinde politika değişse de toplam anapara aynı (ÖÖÖÖ, EEEÖ, ÖEEE, EEEE hepsi aynı). Güvenlik matrahı düşürmez.
+- P0 Yeniden başlama (sayfa 12): garaja dönüşte ikinci bölüm kapanır, eski yerleşke bağımsız komşu olur, yeni şirket eski faturayı taşımaz. İkinci ve sonraki iflasta oyun bitmez: eski şirket arşive yazılır (ad, aile/itibar/inanç, çözülmemiş bir söz), yeni adla sıfırdan kurulur. 8 hafta sonra eski yerleşke hizmet almak ister.
+- P1 Tempo (sayfa 06): öğretici notlar zamanı durdurmaz, Ofis'te "Yeni açılanlar" kartında bekler. İlk 20 haftada sıradan olaylar en az 4 hafta arayla gelir, çeyrek bülten durdurmaz. İş bitişi, araştırma ve teslimat sıradaki iş başladıysa durdurmaz; model hazır yalnız ilk modelde durdurur. 100 başlangıçta duran hafta ortalaması 16,0'dan 8,0'a indi (rastgele oyuncu), odaklı oyuncuda 4,2.
+- Metin (sayfa 07): Kaan'ın ilk konuşması 2 replik, 106 karakter. İlk model, ilk kötü yorum ve heyet metinleri rapordaki gibi.
+- Bildirim (sayfa 07): aynı konudaki not 4 hafta içinde yeniden açılır pencere olmaz; karar penceresi açılırken sıradan notlar bekler, sonra tek özet gelir.
+- Ses (sayfa 08): yazı tek seferde, harf başına bip yok. Seçim 494 Hz, sahne girişi 587 ve 880 Hz, uyarı 330 ve 247 Hz. Duygusal sahnede müzik kısılır, kapanınca geri gelir.
+- AGI sonrası (sayfa 09, 11, 12): Devlet'te "Bu ay beklenen nakit" kartı (güvenlik, vergi, diğer gider). Güvenlik seçimlerinde "Bu ay bütçen X azalır"; iki ay kalede kalınca kademe düşürme önerisi. Özerklikte üç aylık tahmin (bugünkü gibi, özerk, özerk ve ambargolu). Özerklik vergi borcunu silmez, 6 aylık ayrılık taksiti olur. İnşaat ve büyüme haftalık biter (14 hafta 14 haftada). Ambargo "ay" olarak yazar. Bakanın portresi 54 px.
+- AGI açıklaması gerçek bir tercih: "AGI'ye ulaştık" ilk müşteri sözleşmesi getirir; "Henüz değil" 4 hafta bağımsız test, bir hata bulunur, puan +1.
+- Meclis (AGI-Meclis.html, sayfa 14–16): ikinci bölümde 8 haftada bir yerleşke meclisi. Altı sahne (Bakan Yardımcısı, Vesta, Anne, AGI, Baba, Belediye), üçer seçenek, bedel önceden görünür, sonuç 8 hafta sonra mesaj olarak gelir. İlk iki sahne tanışma sırası, torba bitmeden aynı sahne gelmez, son iki sahne yeni turda dışarıda. Halk 35 altında Belediye, güvenlik 35 altında Vesta öncelikli. Olağanüstü yetki 4 hafta sonra geri gelir (devret, tazmin et, hesap ver). Merkez'de meclis tutanakları. Yeni kişiler: AGI (ışıklı çekirdek yüzü), Belediye temsilcisi.
+- Karakter rehberi (sayfa 15): Baba "Giriş kartı almışsın. Benim anahtar artık neyi açıyor?" yerleşke bitince. Kaan AGI'de "Kırk yıl bekledim. Şimdi kırmızı kalemi kime vereceğiz?". Bakan'ın denetimini kabul edersen 4 hafta sonra kartviziti yan masada. AGI önce adını, sonra söz hakkını, en son kendi kaydını silme hakkını sorar.
+- Seçenek önizlemesi ikinci bölümde 👥 🛡️ 🏛️ çiplerini de gösterir (hafta_ui.js fxDiff/fxOne).
+- Sunucu sekmesinde dört cümle: talep, "her 100 isteğin kaçına yetiştik", ayrılan, işletme.
+
+**Sonuç:** qc18 (yeni, 27 madde), qc17 ve qc12 jsdom'da hatasız. sim_uzun yil 1040 tohum 1, 7, 99 hatasız, NaN yok. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.
+
+**Yapılmadı:** bekleme listesi büyüme kuralı (rapor da "test etmeden ekleme" diyor), markalar için çizgi simgeler, video ve WAV ses paketi (raporla gelmedi), uzun vadede dönem kişilerinin değişmesi.

@@ -5,7 +5,7 @@ function run(seed,strat){
  const ctx={console,Math:Object.create(Math)};ctx.globalThis=ctx;
  let x=seed;ctx.Math.random=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648};
  vm.createContext(ctx);vm.runInContext('var TOONS={},PORT_BG={},VOICE={},SCN_WHO={};',ctx);
- for(const f of ['data.js','d7.js','d8.js','core.js','story.js','hafta.js','life.js','mgmt.js','dunya_veri.js','dunya.js','perde2.js'])vm.runInContext(fs.readFileSync(ROOT+f,'utf8'),ctx,{filename:f});
+ for(const f of ['data.js','d7.js','d8.js','core.js','story.js','hafta.js','life.js','mgmt.js','dunya_veri.js','dunya.js','perde2.js','meclis.js','deney18.js'])vm.runInContext(fs.readFileSync(ROOT+f,'utf8'),ctx,{filename:f});
  vm.runInContext("var DY_FE=s=>fiyatEndeks(s).toFixed(2);var nm=id=>(NPC[id]?NPC[id].n:id);",ctx);ctx.STRAT=strat;ctx.SEED=seed;
  return vm.runInContext(`(${bot.toString()})()`,ctx);
 }
@@ -79,6 +79,7 @@ function bot(){
  let ayEv=0,ayDiger=0,topEv=0,topDiger=0,topNet=0;const evd=()=>(log.para||[]).reduce((a,x)=>a+(+x.split(' ').pop()),0);
  while(s.w<W&&!s.ended){const cb=s.cash,e0=evd();let R;try{R=weekTick(s)}catch(e){errs++;if(errs<4)console.error('weekTick',s.w,e.stack.split('\n').slice(0,3).join(' | '));R={notes:[],ev:[],stop:[]}}
   if(!isFinite(s.cash)&&nanW==null)nanW=s.w;
+  if(s.w<=20){log.stW=log.stW||{n:0,r:{}};if(R.stop&&R.stop.length){log.stW.n++;for(const x of R.stop)log.stW.r[x]=(log.stW.r[x]||0)+1;for(const x of R.ev||[])log.stW.r['ev:'+x]=(log.stW.r['ev:'+x]||0)+1}}
   {const y=yearOf(s.w);if(y!==lastY){lastY=y;const D=s.dny||{};yl.push({y,cash:Math.round(s.cash),q:s.model?Math.round(s.model.q):0,u:users(s),off:s.office,st:s.staff.length,ex:'sv'+Math.round(svc(s)*100)+' e'+(s.a2?s.a2.emb:0)+' fe'+(DY_FE(s)),mev:D.mev||'',news:s.news.length,fc:D.fc||0,a2:s.a2?('g'+Math.round(s.a2.guv)+'d'+Math.round(s.a2.dev)+'h'+Math.round(s.a2.halk)+'y'+s.a2.ast+(s.a2.ozerk?'Ö':'')+'t'+s.a2.tanin+'L'+(s.a2.gl||0)+'s'+(s.a2.nK||0)+'/'+(s.a2.nS||0)+'b'+Math.round(s.a2.borc)):'',rev:Math.round(s.lastRev||0),cost:Math.round(s.lastCost||0),br:JSON.stringify(s.lastBr||{}),pr:s.prods.map(p=>p.type+':'+Math.round(p.users/1000)+'k@'+p.price+'/'+Math.round(prodRev(s,p)/1000)+'k').join(' ')})}}
   for(const n of R.notes||[]){const m=/Yan iş bitti.*\+([\d.,]+)/.exec(n);}
   for(const n of R.notes||[])if(/[+−-]\s?[\d.,]+ (bin )?\$|\$/.test(n)&&/💼|🏛️|💸|kira|Kira/.test(n))(log.not=log.not||[]).push('w'+s.w+' '+n.slice(0,70));
@@ -90,7 +91,7 @@ function bot(){
   {const k=s._wk,ed=evd()-k.e0,top=s.cash-k.cb;const ca=s.cash;act();p2act();const al=s.cash-ca;ayEv+=ed;ayDiger+=top-ed-k.mn;s.alim=(s.alim||0)+al;topEv+=ed;topDiger+=top-ed-k.mn;topNet+=k.mn;
    if(k.mon){const c=s.lastBr||{};s.ekon.push({w:s.w,cash:Math.round(s.cash),rev:Math.round(s.lastRev),cost:Math.round(s.lastCost),ev:Math.round(ayEv),dig:Math.round(ayDiger),alim:Math.round(s.alim),u:users(s),q:s.model?s.model.q:0,hw:hwCount(s),kira:kiraOn(s)?s.kira.tf*s.kira.rate:0});ayEv=0;ayDiger=0;s.alim=0}}if(s.a1&&!a1)a1=s.a1
   if(st.iz){const m=s.mp;console.log('w'+s.w,'🗂️'+s.vsets.map(x=>x.n).join('+')+(s.vjob?'['+Math.round(s.vjob.prog)+'/'+s.vjob.need+(s.vjob.off?'⏸':'')+']':''),(m?m.size+'/'+m.phase+(m.phase==='egitim'?' '+Math.round(m.work)+'/'+Math.round(workOf(s,byId(MSIZE,m.size))):''):'-').padEnd(18),'$'+Math.round(s.cash),'🕐'+(s.isim||'-'),'🏠'+Math.round(s.m4.aile),'🔥'+Math.round(s.m4.inc),'el:'+asilItems(s).map(x=>x.k).join(''),s.gig?s.gig.id:'',kiraOn(s)?'KİRA':'',R.stop.join(','),log.ev.slice(-2).join(' '))}}
- return {NC,YC,yl,errs,nanW,a2:s.a2?1:0,evs:log.ev,newsT:s.news.map(n=>n.t),sc:s.prods.map(p=>+p.score.toFixed(1)+'|'+Math.round(p.users)+'|'+p.price+'|'+(p.size||'')).join(' '),aw:+s.aware.toFixed(1),seg:(typeof segSize==='function'?Math.round(segSize(s,'genel')):0),gp:log.gp||{},w:s.w,revTop:s.ekon.reduce((a,e)=>a+e.rev,0),uMax:Math.max(0,...s.ekon.map(e=>e.u)),qMax:Math.max(0,...s.models.map(m=>m.q||0)),top:{ev:topEv,dig:topDiger,net:topNet},para:log.para||[],not:log.not||[],ekon:s.ekon,a1,depo:s.vsets.length,ended:s.ended,cash:Math.round(s.cash),q:s.model?s.model.q:0,models:s.models.length,m4:s.m4,gpu:hwCount(s),...log};
+ return {stW:log.stW,NC,YC,yl,errs,nanW,a2:s.a2?1:0,evs:log.ev,newsT:s.news.map(n=>n.t),sc:s.prods.map(p=>+p.score.toFixed(1)+'|'+Math.round(p.users)+'|'+p.price+'|'+(p.size||'')).join(' '),aw:+s.aware.toFixed(1),seg:(typeof segSize==='function'?Math.round(segSize(s,'genel')):0),gp:log.gp||{},w:s.w,revTop:s.ekon.reduce((a,e)=>a+e.rev,0),uMax:Math.max(0,...s.ekon.map(e=>e.u)),qMax:Math.max(0,...s.models.map(m=>m.q||0)),top:{ev:topEv,dig:topDiger,net:topNet},para:log.para||[],not:log.not||[],ekon:s.ekon,a1,depo:s.vsets.length,ended:s.ended,cash:Math.round(s.cash),q:s.model?s.model.q:0,models:s.models.length,m4:s.m4,gpu:hwCount(s),...log};
 }
 const S={
  'Vikipedi, iş yok':{gpu:0,dl:'rnd'},
@@ -118,10 +119,12 @@ const S={
  'Rastgele, yan iş yok':{gpu:1,gpuBuf:1500,dl:'rnd',uzun:1,fiyat:'rnd'},
 };
 
+if(process.argv[2]==='tempo'){const N=+process.argv[3]||100;const k=process.env.ST||'Rastgele her şey';let tot=0;const R={};for(let sd=1;sd<=N;sd++){const r=run(sd,Object.assign({},S[k],{W:21}));const z=r.stW||{n:0,r:{}};tot+=z.n;for(const [a,b] of Object.entries(z.r))R[a]=(R[a]||0)+b}
+ console.log('duran hafta (1-20) ort',(tot/N).toFixed(2));console.log(Object.entries(R).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([a,b])=>a+' '+(b/N).toFixed(2)).join('\n'));process.exit(0)}
 if(process.argv[2]==='yil'){const W=+process.argv[3]||780;const SE=(process.env.SE||'1,7,42').split(',').map(Number);const k=process.env.ST||'Odaklı: sohbet, doğru odak, ücretli, yatırımcı';
  for(const sd of SE){const t0=Date.now();const r=run(sd,Object.assign({},S[k],{W,vergi:process.env.VG}));console.log(`== tohum ${sd} · ${k} · son ${r.ended||'-'} hafta ${r.w} · hata ${r.errs} · NaN ${r.nanW} · ${((Date.now()-t0)/1000).toFixed(0)} sn`);
   for(const y of r.yl)console.log(`${y.y} 💰${String(y.cash).padStart(11)} gelir ${String(y.rev).padStart(10)} gider ${String(y.cost).padStart(10)} 🧠${y.q} 👥${y.u} ofis${y.off} kişi${y.st} ${y.ex} ${y.mev} akış${y.fc} ${y.a2}`+(process.env.BR?'\n    '+y.br+' '+y.pr:''));
-  const rep=o=>{const v=Object.values(o),tot=v.reduce((a,b)=>a+b,0);const top=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>n+'× '+t.slice(0,50));return `${Object.keys(o).length} farklı / ${tot} toplam · en çok: ${top.join(' | ')}`};console.log('haber',rep(r.NC));console.log('Y',rep(r.YC));const cnt={};for(const e of r.evs)if(/^(p2|cem|agi)/.test(e))cnt[e]=(cnt[e]||0)+1;console.log('olaylar',JSON.stringify(cnt))}
+  const rep=o=>{const v=Object.values(o),tot=v.reduce((a,b)=>a+b,0);const top=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>n+'× '+t.slice(0,50));return `${Object.keys(o).length} farklı / ${tot} toplam · en çok: ${top.join(' | ')}`};console.log('haber',rep(r.NC));console.log('Y',rep(r.YC));const cnt={};for(const e of r.evs)if(/^(p2|cem|agi|meclis|mc_|yeniden|komsu)/.test(e))cnt[e]=(cnt[e]||0)+1;console.log('olaylar',JSON.stringify(cnt))}
  process.exit(0)}
 if(process.argv[2]==='ozet'){const W=+process.argv[3]||104;const SE=[1,7,42,99,2024,5,13,77,3,11,21,31];
  for(const [k,st0] of Object.entries(S)){if(process.env.F&&!k.startsWith(process.env.F))continue;const rs=SE.map(sd=>run(sd,Object.assign({},st0,{W})));const av=f=>rs.reduce((a,r)=>a+f(r),0)/rs.length;
