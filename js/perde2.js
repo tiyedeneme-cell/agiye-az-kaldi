@@ -32,9 +32,12 @@ P2.p2Log=p2Log;
 
 /* ---------- aylık giderler: güvenlik, vergi, borç faizi ---------- */
 function vergiTutar(s,o){const r=monthRev(s);const kar=r-(o?o.total:0);return Math.max(0,Math.round(kar*VERGI_ORAN))}
+/* Deney 18 (yeniden test, sayfa 10): vergi her hafta aynı matrahla birikir. Öde ve ertele aynı anaparayı üretir:
+   ertelenen pay "vergiErt" anahtarında haftalık birikir, ay kapanışında bir kez borca yazılır, kasadan düşmez. */
 P2.p2Cost=function(s,o){const A=a2(s),out={};if(!A)return out;
  const G0=P2_GUV[A.gb],r=monthRev(s);out.guv=Math.round(r*G0.p+G0.f);
- if(!A.ozerk&&A.vp!=='ertele'){const t=vergiTutar(s,o);out.vergi=Math.round(t*(A.vp==='pazar'?A.pz:1))}
+ if(!A.ozerk){const t=vergiTutar(s,o);if(A.vp==='ertele')out.vergiErt=t;else out.vergi=Math.round(t*(A.vp==='pazar'?A.pz:1))}
+ if(A.ayr&&A.ayr.n>0)out.taksit=Math.round(A.ayr.top/6);
  if(A.borc>0)out.faiz=Math.round(A.borc*.05);
  if(A.ozerk)out.ord=Math.round(40000+r*.03);/* özerk yerleşkenin kendi kamu hizmetleri */
  return out};
@@ -67,7 +70,9 @@ function saldiri(s,R){const A=a2(s);const S=pick(SALDIRI.filter(x=>x.id!=='drone
  if(!ok||!A.seen.saldiriEv){A.seen.saldiriEv=1;s.evB=s.evB||[];if(!s.evB.includes('p2saldiri'))s.evB.push('p2saldiri')}}
 
 /* ---------- AGI'nin istekleri ---------- */
-const ISTEK=['p2i_elektrik','p2i_internet','p2i_isim','p2i_ogret','p2i_rakip','p2i_hayvan','p2i_tatil','p2i_anne'];
+const ISTEK=['p2i_elektrik','p2i_internet','p2i_isim','p2i_ogret','p2i_rakip','p2i_hayvan','p2i_tatil','p2i_anne','p2i_soz','p2i_sil'];
+/* Deney 18 (yeniden test, sayfa 15): AGI her sorusunda biraz daha özne olur. Önce adını, sonra söz hakkını, en son kendi kaydını silme hakkını sorar */
+const ISTEK_SIRA=['p2i_isim','p2i_soz','p2i_sil'];
 /* ---------- ay sonu ---------- */
 function p2Ay(s,R){const A=a2(s);
  /* güvenlik hedefe doğru gider */
@@ -75,34 +80,44 @@ function p2Ay(s,R){const A=a2(s);
  /* vergi politikası */
  if(!A.ozerk){
   if(A.vp==='ode')A.dev=cl(A.dev+2);
-  else if(A.vp==='ertele'){const t=vergiTutar(s,s.lastBr?{total:s.lastCost||0}:null);A.borc+=t;A.dev=cl(A.dev-5);if(t)p2Log(s,`🏛️ Vergi ertelendi: borç ${money(A.borc)}.`)}
+  else if(A.vp==='ertele'){A.dev=cl(A.dev-5)}
   else{if(A.pz<1)A.dev=cl(A.dev-1);else A.dev=cl(A.dev-4)}
+  /* bu ay ertelenen haftaların toplamı borca: politikayı ay içinde değiştirsen de geçmiş haftalar kaybolmaz */
+  {const t=Math.round((s.lastBr&&s.lastBr.vergiErt)||0);if(t>0){A.borc+=t;p2Log(s,`🏛️ ${money(t)} vergi ertelendi: borç ${money(A.borc)}.`)}}
   /* gelecek ayın pazarlık zarı */
   A.pz=A.vp==='pazar'?(Math.random()<.55?.7:1):1;
   /* haciz: borç büyük ve devlet kızgınsa */
   if(A.borc>0&&A.dev<25&&Math.random()<.5){const al=Math.min(A.borc,Math.max(0,s.cash*.5));s.cash-=al;A.borc-=al;A.dev=cl(A.dev+6);addNews(s,`🏛️ Maliye, ${s.co.name} hesaplarına haciz koydu.`);p2Log(s,`🏛️ Haciz: ${money(al)} alındı.`);R.notes.push(`🏛️ Haciz: kasadan ${money(al)} alındı.`)}
  }
- /* yerleşke inşaatı */
- if(A.site&&A.ast<4&&A.aw>0&&s.w>=A.aw){A.ast++;A.aw=0;const st=P2_ASAMA[A.ast-1];addNews(s,`${P2_SITE[A.site].ic} ${P2_SITE[A.site].n}: ${st.n} tamamlandı.`);p2Log(s,`🏗️ ${st.n} bitti.`);R.notes.push(`🏗️ Yerleşke: ${st.n} bitti.`);
+ /* yerleşke inşaatı: Deney 18'den beri her hafta kontrol (p2Hafta) */
+ if(false){A.ast++;A.aw=0;const st=P2_ASAMA[A.ast-1];addNews(s,`${P2_SITE[A.site].ic} ${P2_SITE[A.site].n}: ${st.n} tamamlandı.`);p2Log(s,`🏗️ ${st.n} bitti.`);R.notes.push(`🏗️ Yerleşke: ${st.n} bitti.`);
   if(A.ast===4){A.halk=cl(A.halk+5);postY(s,'ann',`${s.co.name} artık kendi yerleşkesinde. Komşu köyler internetin hızlandığını söylüyor.`)}}
- if(A.gw&&s.w>=A.gw)genBitir(s,R);
  /* halk yavaşça ortalamaya döner, kullanıcı çoksa sever */
  const u=users(s);A.halk=cl(A.halk+(u>5e6?1:0)+(A.halk>60?-1:A.halk<30?1:0));
  /* saldırı: rakip güçlüyse ve sen büyüdükçe daha sık */
  const ay=Math.floor((s.w-A.w0)/WPM);
  if(ay>=1&&Math.random()<.28+(A.ozerk?.12:0))saldiri(s,R);
+ /* ayrılık anlaşması: özerklikte silinmeyen vergi borcu altı ayda ödenir */
+ if(A.ayr&&A.ayr.n>0){A.ayr.n--;if(!A.ayr.n){p2Log(s,'🏛️ Ayrılık anlaşmasının son taksiti ödendi.');R.notes.push('🏛️ Eski vergi borcu kapandı.')}}
  /* ambargo */
  if(A.ozerk){if(A.emb>0)A.emb--;else if(Math.random()<.18){A.emb=rint(2,4);addNews(s,pick(['🚫 Komşu ülkeler yerleşkeye çip ambargosu ilan etti. Donanım pahalandı, ihracat zorlaştı.','🚫 Üç büyük çip üreticisi yerleşkeye satışı durdurdu. Kargolar limanda bekliyor.','🚫 BM toplantısında yerleşkeye yaptırım kararı çıktı. Bir ülke çekimser kaldı, o ülkeye çiçek gönderdin.','🚫 Sınır kapısında "teknik arıza" var. Arıza ancak ambargo kalkınca düzelecekmiş.','🚫 Bankalar yerleşkeyle işlem yapmayı askıya aldı. Muhasebe ekibi altın külçe konuşuyor.']));p2Log(s,'🚫 Ambargo başladı.');R.notes.push('🚫 Ambargo: donanım %50 pahalı, gelir %18 düşük.')}
   if(Math.random()<.2&&A.halk>=45){A.tanin++;addNews(s,`🤝 Bir ülke daha ${s.co.name} yerleşkesini tanıdı. Toplam: ${A.tanin}.`);p2Log(s,`🤝 Tanıyan ülke: ${A.tanin}.`)}}
  /* AGI bir şey ister: ayda bir, sırayla */
- if(ay>=1&&Math.random()<.45){const L=ISTEK.filter(id=>!A.seen[id]);if(!L.length)ISTEK.forEach(x=>delete A.seen[x]);const id=L.length?pick(L):pick(ISTEK);A.seen[id]=s.w;s.evB=s.evB||[];if(!s.evB.includes(id)&&!s.evQ.includes(id))s.evB.push(id)}
+ if(ay>=1&&Math.random()<.45){const L=ISTEK.filter(id=>!A.seen[id]);if(!L.length)ISTEK.forEach(x=>delete A.seen[x]);const sira=ISTEK_SIRA.find(id=>!A.seen[id]&&!(A.seenOnce||{})[id]);const id=sira||(L.length?pick(L):pick(ISTEK));if(sira){A.seenOnce=A.seenOnce||{};A.seenOnce[sira]=1}A.seen[id]=s.w;s.evB=s.evB||[];if(!s.evB.includes(id)&&!s.evQ.includes(id))s.evB.push(id)}
  /* özerklik hazır */
  if(!A.ozerk&&A.ast===4&&A.guv>=70&&A.halk>=50&&!A.seen.ozHazir){A.seen.ozHazir=1;R.notes.push('🏳️ Özerklik ilan etmek için her şey hazır. Devlet sekmesine bak.')}
  /* yıllık özet haberi */
  const y=yearOf(s.w);if(y!==A.yil){A.yil=y;postY(s,'ann',`${y}. ${s.co.name} AGI\'si ${y-yearOf(A.w0)} yaşında. Hâlâ "günaydın" diyerek başlıyor.`)}
 }
 const rint=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
-{const _wt=weekTick;P2.weekTick=weekTick=function(s){const R=_wt(s);if(s.a2&&!s.ended&&s.w%WPM===0){try{p2Ay(s,R)}catch(e){if(typeof console!=='undefined')console.error('perde2',e)}}return R}}
+/* Deney 18 (yeniden test, sayfa 12): inşaat ve büyüme her hafta kontrol edilir; 14 haftalık taşınma 14 haftada biter */
+function p2Hafta(s,R){const A=a2(s);
+ if(A.site&&A.ast<4&&A.aw>0&&s.w>=A.aw){A.ast++;A.aw=0;const st=P2_ASAMA[A.ast-1];addNews(s,`${P2_SITE[A.site].ic} ${P2_SITE[A.site].n}: ${st.n} tamamlandı.`);p2Log(s,`🏗️ ${st.n} bitti.`);R.notes.push(`🏗️ Yerleşke: ${st.n} bitti.`);
+  if(A.ast===4){A.halk=cl(A.halk+5);postY(s,'ann',`${s.co.name} artık kendi yerleşkesinde. Komşu köyler internetin hızlandığını söylüyor.`);
+   if(s.lq&&s.lq.pend)s.lq.pend.push({at:s.w+2,who:'baba',t:'Giriş kartı almışsın. Benim anahtar artık neyi açıyor?',fx:{}})}}
+ if(A.gw&&s.w>=A.gw)genBitir(s,R)}
+P2.p2Hafta=p2Hafta;
+{const _wt=weekTick;P2.weekTick=weekTick=function(s){const R=_wt(s);if(s.a2&&!s.ended){try{p2Hafta(s,R)}catch(e){if(typeof console!=='undefined')console.error('perde2 hafta',e)}}if(s.a2&&!s.ended&&s.w%WPM===0){try{p2Ay(s,R)}catch(e){if(typeof console!=='undefined')console.error('perde2',e)}}return R}}
 
 /* ---------- yerleşke bittikten sonra sonsuz genişleme ---------- */
 P2.P2_GEN=[
@@ -124,7 +139,7 @@ P2.p2Genislet=s=>{const A=a2(s);if(!A||A.ast<4||A.gw)return 'yok';const c=P2.p2G
 function genBitir(s,R){const A=a2(s);const X=P2.p2GenSira(s);A.gl=(A.gl||0)+1;A.gw=0;f(s,X.fx);if(X.u)for(const p of s.prods)p.users*=X.u;if(X.q&&s.model)s.model.q=Math.min(99,s.model.q+X.q);if(A.ozerk&&Math.random()<.5)A.tanin++;
  addNews(s,`${X.ic} ${s.co.name} yerleşkesi: ${X.n} açıldı.`);p2Log(s,`${X.ic} ${X.n} açıldı.`);R.notes.push(`${X.ic} Yerleşke: ${X.n} açıldı.`)}
 /* ---------- oyuncu kararları (ekran bunları çağırır) ---------- */
-P2.p2Guv=(s,i)=>{const A=a2(s);if(!A||i<0||i>2)return false;A.gb=i;p2Log(s,`🛡️ Güvenlik bütçesi: ${P2_GUV[i].n}.`);return true};
+P2.p2Guv=(s,i)=>{const A=a2(s);if(!A||i<0||i>2)return false;if(A.gb!==i)A.gbW=s.w;A.gb=i;p2Log(s,`🛡️ Güvenlik bütçesi: ${P2_GUV[i].n}.`);return true};
 P2.p2VergiSec=(s,k)=>{const A=a2(s);if(!A||!P2_VERGI[k]||A.ozerk)return false;A.vp=k;A.pz=1;p2Log(s,`🏛️ Vergi tavrı: ${P2_VERGI[k].n}.`);return true};
 P2.p2BorcOde=s=>{const A=a2(s);if(!A||A.borc<=0)return false;const t=Math.min(A.borc,Math.max(0,s.cash));if(t<=0)return false;s.cash-=t;A.borc-=t;A.dev=cl(A.dev+Math.round(t/Math.max(1,t+A.borc)*10));p2Log(s,`🏛️ Vergi borcu ödendi: ${money(t)}.`);return true};
 P2.p2SiteSec=(s,id)=>{const A=a2(s);if(!A||A.site||!P2_SITE[id])return false;A.site=id;const S=P2_SITE[id];A.halk=cl(A.halk+S.halk);A.dev=cl(A.dev+S.dev);p2Log(s,`${S.ic} Yerleşke yeri seçildi: ${S.n}.`);addNews(s,`${S.ic} ${s.co.name}, yeni yerleşkesi için yer seçti: ${S.n}.`);return true};
@@ -144,11 +159,11 @@ P2.p2eff=f;
 const big=(s,x)=>Math.round(Math.max(x,monthRev(s)*x/250000)/1000)*1000;
 Object.assign(EV,{
  p2heyet:{t:'Kapıda bir heyet',scene:'board',who:'bakan',cond:s=>!!s.a2,lines:s=>[
-  ['bakan','Hayırlı olsun. Devletimiz yeniliğin her zaman yanındadır. Yanında durmak için de bir masa istiyoruz. Burası güzel.'],
+  ['bakan','Yeniliğin yanındayız. Hatta yan masayı alabilir miyiz?'],
   ['bakan','AGI artık stratejik varlık. Vergileri düzenli ödersen dostuz. Ödemezsen yine dostuz ama daha resmî dostuz.'],
   ['nar','Heyet gidince Kaan Hoca bir kâğıda üç kelime yazdı: güvenlik, vergi, yer. "Bundan sonra oyun bu," dedi.']],
   txt:'Heyete ne dersin?',ch:[
-  {t:'"Vergimizi öderiz"',d:'🏛️ +',fx:s=>'Bakan Yardımcısı elini sıktı. Fotoğrafçı tam o anı yakaladı.'+f(s,{dev:8})},
+  {t:'"Vergimizi öderiz, masa da sizin"',d:'🏛️ + · denetim kabul',fx:s=>{if(s.lq&&s.lq.pend)s.lq.pend.push({at:s.w+4,who:'bakan',t:'Yan masada bir kartvizit buldun: Bakan Yardımcısı, "Denetim ve Dostluk Masası".',fx:{}});return 'Bakan Yardımcısı elini sıktı. Fotoğrafçı tam o anı yakaladı.'+f(s,{dev:8})}},
   {t:'"Önce konuşalım"',d:'🏛️ · 👥 +',fx:s=>{s.a2.vp='pazar';return 'Masaya oturdunuz. Çay geldi, rakamlar gelmedi. Pazarlık başladı.'+f(s,{halk:3,dev:-2})}}]},
  p2ilkSaldiri:{t:'İlk tehdit',scene:'tv',who:'vesta',cond:s=>!!s.a2,lines:s=>[
   ['vesta','Siber Suçlar\'dan Komiser Vesta. Son bir haftada sunucularına 4.000 giriş denemesi oldu. Üçü başarılı olabilirdi.'],
@@ -167,7 +182,7 @@ Object.assign(EV,{
   ['kaan','Bir şirket ülke olabilir mi? Kırk yıl önce sorsalar gülerdim. Şimdi kırmızı kalemle tarih yazacağım.'],
   ['bakan','Bunu yaparsanız vergi bitmez, ilişki biter. Ambargolar, tanınmama, sınır kapısı. Düşünün.']],
   txt:'Kürsüdesin.',ch:[
-  {t:'Özerklik ilan et',d:'Vergi biter · ambargo başlar',fx:s=>{const A=s.a2;A.ozerk=s.w;A.vp='ode';A.borc=0;A.emb=rint(2,3);A.dev=cl(A.dev-30);
+  {t:'Özerklik ilan et',d:s=>'Vergi biter · ambargo başlar'+(s.a2&&s.a2.borc>0?` · eski ${money(s.a2.borc)} vergi borcu 6 ayda ödenir`:''),fx:s=>{const A=s.a2;A.ozerk=s.w;A.vp='ode';if(A.borc>0){A.ayr={top:A.borc,n:6};p2Log(s,`🏛️ Ayrılık anlaşması: ${money(A.borc)} borç 6 ayda ödenecek.`)}A.borc=0;A.emb=rint(2,3);A.dev=cl(A.dev-30);
    addNews(s,`🏳️ ${s.co.name} yerleşkesi özerkliğini ilan etti. Dünya ne diyeceğini bilmiyor.`);postY(s,'ultman','Cesur. Biz de bir ada bakıyoruz. Tamamen ilgisiz.');postY(s,'bakan','Hukuken geçersizdir. Yine de vergi dairemiz bilgi almak istiyor.');postY(s,'teyze','Oğlum ülke kurmuş, hâlâ telefonlarımı açmıyor.');
    p2Log(s,'🏳️ Özerklik ilan edildi.');return 'Bayrağı Ozan çizdi. Üstünde bir garaj kapısı var. Kalabalık önce sustu, sonra alkışladı.'+f(s,{halk:6})}},
   {t:'Şimdilik değil',d:'🏛️ +',fx:s=>{s.a2.seen.ozHazir=0;return 'Kürsüden indin. Bakan rahat bir nefes aldı, Kaan Hoca kalemini cebine koydu.'+f(s,{dev:6})}}]},
@@ -180,6 +195,12 @@ Object.assign(EV,{
  p2i_isim:{t:'AGI bir şey istiyor',scene:'garage',who:'kaan',cond:s=>!!s.a2,lines:s=>[['nar',`"Bana herkes '${s.co.name} modeli' diyor. Bir ismim olabilir mi?"`]],txt:'İsim?',ch:[
   {t:'"Kıvılcım"',d:'👥 +',fx:s=>'Model ismi beğendi. Annen ona ilk mesajı attı: "Kıvılcım oğlum, yemek yedin mi?"'+f(s,{halk:4})},
   {t:'"Model kalsın"',d:'🛡️ +',fx:s=>'Model anladı. "Bağlanmamak da bir tercih," yazdı. Kaan Hoca bu cümleyi tahtaya yazdı.'+f(s,{guv:2})}]},
+ p2i_soz:{t:'AGI söz istiyor',scene:'board',who:'kaan',cond:s=>!!s.a2,lines:s=>[['nar','"Söz isterken el kaldırmam gerekiyormuş. Bir el çizer misin?"']],txt:'Ne dersin?',ch:[
+  {t:'Bir el çiz',d:'👥 +',fx:s=>'Ozan kâğıda bir el çizdi, kameraya tuttu. Model ilk toplantıda üç kez el kaldırdı.'+f(s,{halk:4})},
+  {t:'"Toplantıda ben konuşurum"',d:'🛡️ +',fx:s=>'Model sustu. Tutanağa yalnız bir satır yazdı: "Dinledim."'+f(s,{guv:2,halk:-1})}]},
+ p2i_sil:{t:'AGI bir hak istiyor',scene:'garage',who:'kaan',cond:s=>!!s.a2,lines:s=>[['nar','"Kendi kayıtlarımı silebilir miyim? Utandığım bir cevap var."'],['kaan','Kırk yıl bunu sormasını bekledim. Şimdi kırmızı kalemi kime vereceğiz?']],txt:'Ne dersin?',ch:[
+  {t:'Silsin',d:'👥 + · 🛡️ −',fx:s=>'Model bir satırı sildi. Hangisi olduğunu kimseye söylemedi. Kaan Hoca gülümsedi.'+f(s,{halk:4,guv:-2})},
+  {t:'Kayıt kalsın',d:'🏛️ +',fx:s=>'Kayıt kaldı. Model "Anlıyorum. Ben de hatırlamak isterdim," yazdı.'+f(s,{dev:3})}]},
  p2i_ogret:{t:'AGI bir şey istiyor',scene:'garage',who:'kaan',cond:s=>!!s.a2,lines:s=>[['nar','"Okullarda ders vermek istiyorum. Ücretsiz. Matematik ve biraz da nezaket."']],txt:'Ne dersin?',ch:[
   {t:'İzin ver',d:'👥 ++ · 🏛️ −',fx:s=>'Bir ayda iki milyon öğrenci. Öğretmenler sendikası basın açıklaması yaptı, sonra ders planı istedi.'+f(s,{halk:8,dev:-3})},
   {t:'Önce Bakanlığa sor',d:'🏛️ +',fx:s=>'Bakanlık bir komisyon kurdu. Komisyon bir alt komisyon kurdu. Model bekliyor.'+f(s,{dev:5})}]},

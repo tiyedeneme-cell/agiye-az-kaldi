@@ -50,31 +50,46 @@ function tMerkez(s){const A=s.a2,n=sonraki(s),r=monthRev(s),c=monthCost(s).total
  h+=bx(`<div class="cap">Üç denge</div>${bar('Güvenlik',A.guv,'🛡️',`Hedef ${P2_GUV[A.gb].hedef}, bütçe: ${P2_GUV[A.gb].n}`)}${bar('Devletle ilişki',A.dev,'🏛️',A.ozerk?'Özerksin. Devlet seni artık komşu ülke gibi görüyor.':A.dev<25?'Haciz riski var.':'')}${bar('Halk desteği',A.halk,'🙋',A.halk<50&&!A.ozerk?'Özerklik için en az 50 gerekir.':'')}`);
  if(n)h+=bx(`${rw(`<div><div class="cap">Sıradaki karar</div><h2>${esc(n[0])}</h2></div>`,btn('p2t',n[2],'Aç','hot'))}<p class="sub">${esc(n[1])}</p>`,'p2next');
  h+='\u00012';
- h+=bx(`<div class="cap">Ay</div>${rw('<span class="sub">Gelir</span>',`<b class="plus">${money(r)}</b>`)}${rw('<span class="sub">Gider</span>',`<b>${money(c)}</b>`)}${rw('<span class="sub">Kasa</span>',`<b>${money(s.cash)}</b>`)}${A.emb>0?`<p class="p2warn">⛔ Ambargo sürüyor: ${hf(A.emb)}. Donanım %50 pahalı, gelir %18 düşük.</p>`:''}${btn('p2t','sirket','Şirketi yönet','full')}`);
+ h+=bx(`<div class="cap">Ay</div>${rw('<span class="sub">Gelir</span>',`<b class="plus">${money(r)}</b>`)}${rw('<span class="sub">Gider</span>',`<b>${money(c)}</b>`)}${rw('<span class="sub">Kasa</span>',`<b>${money(s.cash)}</b>`)}${A.emb>0?`<p class="p2warn">⛔ Ambargo sürüyor: ${A.emb} ay daha. Donanım %50 pahalı, gelir %18 düşük.</p>`:''}${btn('p2t','sirket','Şirketi yönet','full')}`);
+ {const C=A.mc;if(C&&C.hist&&C.hist.length)h+=bx(`<div class="cap">Meclis tutanakları</div><div class="p2log">${C.hist.slice(0,5).map(x=>`<p><small>${s.w-x.w<1?'bu hafta':(s.w-x.w)+' hf önce'}</small>${esc(x.t)}</p>`).join('')}</div><small class="sub">Her kararın sonucu sekiz hafta sonra mesaj olarak gelir.</small>`);
+  else h+=bx(`<div class="cap">Meclis</div><p class="sub">Birkaç haftada bir yerleşke meclisi toplanır: bakanlık, güvenlik, ailen, AGI ve mahalle. Her kararın bedeli önceden yazar, sonucu sekiz hafta sonra gelir.</p>`)}
  h+=bx(`<div class="cap">Günlük</div><div class="p2log">${(A.log||[]).slice(0,9).map(x=>`<p><small>${s.w-x.w<1?'bu hafta':(s.w-x.w)+' hf önce'}</small>${esc(x.t)}</p>`).join('')||'<p class="sub">Henüz bir şey olmadı.</p>'}</div>`);
  return h}
 
 function tGuvenlik(s){const A=s.a2,r=monthRev(s),sb=A.site?P2_SITE[A.site].guv:0;
  let h=bx(`<div class="cap">Güvenlik</div>${bar('Güvenlik',A.guv,'🛡️',`Saldırıyı püskürtme şansın yaklaşık %${Math.min(99,Math.round(A.guv+sb))}${sb?` (yerleşke +${sb})`:''}.`)}<p class="sub">Güvenlik her ay seçtiğin bütçenin hedefine doğru kayar. Rakipler AGI'nin ağırlıklarını, mühendislerini ve itibarını istiyor.</p>`);
- h+=P2_GUV.map((g,i)=>bx(`${rw(`<div><h2>${esc(g.n)}</h2><small class="sub">${esc(g.d)}</small></div>`,A.gb===i?bdg('Seçili','ok'):btn('p2Guv',i,'Seç'))}${rw('<span class="sub">Aylık</span>',`<b>${money(Math.round(r*g.p+g.f))}</b>`)}${rw('<span class="sub">Hedef</span>',`<b>${g.hedef}</b>`)}`,A.gb===i?'p2sel':'')).join('');
+ const simdiki=Math.round(r*P2_GUV[A.gb].p+P2_GUV[A.gb].f);
+ /* Deney 18 (yeniden test, sayfa 11): seçimin bütçeye etkisi kartta yazar; iki ay kalede kaldıysan ve güvenlik hedefe vardıysa kademe düşürmeyi önerir */
+ if(A.gb===2&&s.w-(A.gbW||A.w0)>=8&&A.guv>=85)h+=bx(`<p class="p2warn">🛡️ İki aydır kaledesin ve güvenlik ${Math.round(A.guv)}. Orta'ya inersen ayda ${money(simdiki-Math.round(r*P2_GUV[1].p+P2_GUV[1].f))} kalır.</p>`);
+ h+=P2_GUV.map((g,i)=>{const c=Math.round(r*g.p+g.f),d=c-simdiki;return bx(`${rw(`<div><h2>${esc(g.n)}</h2><small class="sub">${esc(g.d)}</small></div>`,A.gb===i?bdg('Seçili','ok'):btn('p2Guv',i,'Seç'))}${rw('<span class="sub">Aylık</span>',`<b>${money(c)}</b>`)}${rw('<span class="sub">Hedef</span>',`<b>${g.hedef}</b>`)}${A.gb===i?'':`<p class="sub">${d>0?`Bu ay bütçen ${money(d)} azalır.`:`Bu ay bütçende ${money(-d)} kalır.`}</p>`}`,A.gb===i?'p2sel':'')}).join('');
  h+='\u00012';
  const L=A.son;
  h+=bx(`<div class="cap">Son saldırı</div>${L?`<h2>${L.ok?'🛡️ Püskürtüldü':'💥 Kayıp'}</h2><p>${esc(L.t)}</p><p class="${L.ok?'plus':'minus'}">${esc(L.sonuc)}</p><small class="sub">${s.w-L.w<1?'Bu hafta':(s.w-L.w)+' hafta önce'} · zar ${L.zar} / savunma ${L.sav}</small>`:'<p class="sub">Henüz saldırı olmadı. Olacak.</p>'}`);
  h+=bx(`<div class="cap">Sayaç</div>${rw('<span class="sub">Saldırı</span>',`<b>${A.nS||0}</b>`)}${rw('<span class="sub">Kayıp</span>',`<b>${A.nK||0}</b>`)}${rw('<span class="sub">Püskürtülen</span>',`<b>${(A.nS||0)-(A.nK||0)}</b>`)}`);
  return h}
 
+/* Deney 18 (yeniden test, sayfa 09): oyuncu verginin nereye gittiğini görsün. Bu ayarlar kalırsa ay sonunda beklenen nakit */
+function fatura(s){const A=s.a2,r=monthRev(s),c=monthCost(s),g=c.guv||0,v=c.vergi||0,diger=c.total-g-v,net=r-c.total;
+ return `<div class="ykbill"><small>Bu ay beklenen nakit</small><strong>${net<0?'−':'+'}${money(Math.abs(net))}</strong><small>${money(r)} gelirden</small>
+ <div class="ykparts"><span>Güvenlik<b>${money(g)}</b></span><span>${A.ozerk?'Vergi':A.vp==='ertele'?'Vergi (borca)':'Vergi'}<b>${A.ozerk?'yok':money(A.vp==='ertele'?(c.vergiErt||0):v)}</b></span><span>Diğer gider<b>${money(diger)}</b></span></div>
+ <small>${A.ozerk?'Özerk yerleşke vergi ödemez; yol, su, okul giderleri diğer giderin içinde.':A.vp==='ertele'?'Ertelenen vergi kasadan çıkmaz, ay sonunda borca yazılır. Faizi %5.':'Vergi her hafta kârın %24\'ü olarak birikir. Güvenlik gideri vergiyi düşürmez.'}</small></div>`}
+function ozerkTahmin(s){const A=s.a2,r=monthRev(s),c=monthCost(s);const guvO=x=>Math.round(x*P2_GUV[A.gb].p+P2_GUV[A.gb].f),ord=x=>Math.round(40000+x*.03);
+ const simdi=r-c.total,taban=c.total-(c.vergi||0)-(c.faiz||0)-(c.guv||0);
+ const ozerk=r-taban-guvO(r)-ord(r),r2=r*.82,emb=r2-taban-guvO(r2)-ord(r2);
+ const kol=(a,v)=>`<span>${a}<b class="${v<0?'minus':'plus'}">${v<0?'−':'+'}${money(Math.abs(v*3))}</b></span>`;
+ return `<div class="ykbill"><small>Üç aylık nakit tahmini</small><div class="ykparts">${kol('Bugünkü gibi',simdi)}${kol('Özerk, ambargosuz',ozerk)}${kol('Özerk, ambargolu',emb)}</div><small>Özerklikte vergi biter ama yerleşkenin yolu, suyu, okulu senin olur (ayda ${money(ord(r))}). Ambargoda gelir %18 düşer.</small></div>`}
 function tDevlet(s){const A=s.a2,B=br(s);
- let h='';
+ let h=fatura(s);
  if(!A.ozerk){
   h+=bx(`<div class="cap">Vergi</div><p class="sub">Devlet kârının %24'ünü istiyor. Geçen ay vergi: <b>${money(B.vergi||0)}</b>.</p>`+
    Object.entries(P2_VERGI).map(([k,v])=>`<div class="p2opt${A.vp===k?' on':''}">${rw(`<div><b>${esc(v.n)}</b><small class="sub">${esc(v.d)}</small></div>`,A.vp===k?bdg('Seçili','ok'):btn('p2Vergi',k,'Seç'))}</div>`).join('')+
    (A.vp==='pazar'?`<p class="sub">Bu ayki pazarlık: ${A.pz<1?'indirim kaptın':'tam vergi'}.</p>`:''));
   h+=bx(`<div class="cap">Vergi borcu</div>${rw('<span class="sub">Borç</span>',`<b class="${A.borc>0?'minus':''}">${money(A.borc||0)}</b>`)}${rw('<span class="sub">Faiz (geçen ay)</span>',`<b>${money(B.faiz||0)}</b>`)}${btn('p2Borc',null,A.borc>0?'Borcu öde':'Borç yok','full',!(A.borc>0)||s.cash<=0)}`);
   h+=bx(`${rw(`<div><div class="cap">Bakanlığa bağış</div><small class="sub">Devlet ilişkisi biraz düzelir. Bakan bir teşekkür paylaşır.</small></div>`,btn('p2Bagis',null,money(p2BagisFiyat(s)),'',s.cash<p2BagisFiyat(s)))}`)}
- else h+=bx(`<div class="cap">Özerk yerleşke</div><h2>🏳️ ${esc(s.co.name)} Özerk Bölgesi</h2><p class="sub">Vergi ödemiyorsun. Ama yerleşkenin yolu, suyu, okulu artık senin işin: geçen ay <b>${money(B.ord||0)}</b>.</p>${rw('<span class="sub">Seni tanıyan ülke</span>',`<b>${A.tanin||0}</b>`)}${rw('<span class="sub">Ambargo</span>',`<b>${A.emb>0?hf(A.emb):'yok'}</b>`)}`);
+ else h+=bx(`<div class="cap">Özerk yerleşke</div><h2>🏳️ ${esc(s.co.name)} Özerk Bölgesi</h2><p class="sub">Vergi ödemiyorsun. Ama yerleşkenin yolu, suyu, okulu artık senin işin: geçen ay <b>${money(B.ord||0)}</b>.</p>${rw('<span class="sub">Seni tanıyan ülke</span>',`<b>${A.tanin||0}</b>`)}${rw('<span class="sub">Ambargo</span>',`<b>${A.emb>0?A.emb+' ay':'yok'}</b>`)}`);
  h+='\u00012';
  if(!A.ozerk){const T=[[A.site&&A.ast>=4,'Yerleşke bitti',`${A.ast||0}/4 aşama`],[A.guv>=70,'Güvenlik en az 70',Math.round(A.guv)],[A.halk>=50,'Halk desteği en az 50',Math.round(A.halk)]];
-  h+=bx(`<div class="cap">Özerklik</div><p class="sub">Kendi kurallarınla yaşayan bir yerleşke. Vergi biter, ambargo ve saldırı riski artar. Geri dönüşü yok.</p><ul class="p2chk">${T.map(([ok,a,b])=>`<li class="${ok?'ok':''}">${ok?'✓':'○'} ${a} <small>${b}</small></li>`).join('')}</ul>${btn('p2Ozerk',null,'Özerklik ilan et','hot full',!p2OzerkHazir(s))}`)}
+  h+=bx(`<div class="cap">Özerklik</div><p class="sub">Kendi kurallarınla yaşayan bir yerleşke. Vergi biter, ambargo ve saldırı riski artar. Geri dönüşü yok.${A.borc>0?` Vergi borcun (${money(A.borc)}) silinmez, ayrılık anlaşmasıyla 6 ayda ödenir.`:''}</p>${ozerkTahmin(s)}<ul class="p2chk">${T.map(([ok,a,b])=>`<li class="${ok?'ok':''}">${ok?'✓':'○'} ${a} <small>${b}</small></li>`).join('')}</ul>${btn('p2Ozerk',null,'Özerklik ilan et','hot full',!p2OzerkHazir(s))}`)}
  h+=bx(`${rw(`<div><div class="cap">Halkla ilişkiler</div><small class="sub">Reklam, açık gün, AGI'yle sohbet etkinliği. Halk desteği artar.</small></div>`,btn('p2Kamp',null,money(p2KampanyaFiyat(s)),'',s.cash<p2KampanyaFiyat(s)))}`);
  h+=bx(`<div class="flex akgh">${P('bakan',S)}<div class="fill"><b>${esc(nm('bakan'))}</b><p class="sub">${A.ozerk?'"Komşumuz olarak sizi izliyoruz. Dostça."':A.dev>=60?'"Örnek bir vergi mükellefi. Keşke herkes böyle olsa."':A.dev>=35?'"Gözümüz üzerinizde. Şefkatle."':'"Denetçilerimiz yolda. Çay hazırlayın."'}</p></div></div>`);
  return h}

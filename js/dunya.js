@@ -95,7 +95,7 @@ DY.monthCost=monthCost=function(s){const o=_mc(s);if(!G.HFT||!s.flags||!s.flags.
  if(c>=4){const r=monthRev(s);if(r>200000){const M=mevsim(s);o.reg=Math.round(r*(M&&M.id==='kis'?.02:.03));add+=o.reg}}
  /* yatırımcı payı: hisse sattığın ortaklar, şirket büyüyünce kârdan pay ister (2029 sonrası, aylık kâr 1 milyonu geçince) */
  if(yearOf(s.w)>=2029&&s.own<1){const r=monthRev(s),k=r-o.total-add;if(k>1e6){o.pay=Math.round(k*(1-s.own)*.5);add+=o.pay}}
- if(G.p2Cost&&s.a2){const p=G.p2Cost(s,{total:o.total+add});for(const k in p){o[k]=p[k];add+=p[k]}}
+ if(G.p2Cost&&s.a2){const p=G.p2Cost(s,{total:o.total+add});for(const k in p){o[k]=p[k];if(k!=='vergiErt')add+=p[k]}}
  o.total+=add;return o};
 
 /* ölçek gideri: kullanıcı büyüdükçe destek, ödeme altyapısı ve bant genişliği. Deney 17: 2029 sonrası kasa milyarlara kaçıyordu */
@@ -131,10 +131,17 @@ EV.cemCto={t:'Balkonda bir teklif',scene:'balkon',who:'cem',cond:s=>!dny(s).cem&
 /* ---------- AGI ilanı: oyun bitmez, ikinci bölüm başlar (js/perde2.js) ---------- */
 EV.agiIlan={t:'Bir sabah model konuştu',scene:'garage',who:'kaan',lines:s=>[
  ['nar',`Sabah dokuzda ${s.co.name}'nın son modeli kimse sormadan bir mesaj yazdı: "Günaydın. Testlerinizi okudum. İkisi yanlış. Düzelttim."`],
- ['kaan','Kırk yıldır bu anı bekliyordum. Şimdi geldi, ne yapacağımı bilmiyorum. Kırmızı kalemi bıraktım.'],
+ ['kaan','Kırk yıl bekledim. Şimdi kırmızı kalemi kime vereceğiz?'],
  ['nar','Akşam haberlerinde adın geçiyor. Devlet bir heyet yolluyor, rakipler avukat tutuyor. Şirketin artık başka bir şey.']],
  txt:'Ne diyeceksin?',
- ch:[{t:'"AGI\'ye ulaştık"',d:'İkinci bölüm başlar',fx:s=>{if(G.p2Basla)G.p2Basla(s);return 'Basın toplantısında tek cümle söyledin. Salon önce sustu, sonra herkes aynı anda telefonuna sarıldı.'}},
-     {t:'"Henüz değil, test ediyoruz"',d:'İkinci bölüm başlar · 🗣️',fx:s=>{if(G.p2Basla)G.p2Basla(s);return 'Temkinli konuştun. Kimse inanmadı ama herkes saygı duydu.'+eff(s,{itb:6})}}]};
-if(G.ACIL)ACIL.add('agiIlan');
+ /* Deney 18 (yeniden test, sayfa 09): iki cevap gerçek bir tercih. Açıklayan ilk müşteri sözleşmesini alır; temkinli olan 4 hafta bağımsız test yaptırır, bir hata bulunur */
+ ch:[{t:'"AGI\'ye ulaştık"',d:s=>`İkinci bölüm hemen başlar · ilk müşteri sözleşmesi 💰 +${money(agiSoz(s))}`,fx:s=>{const c=agiSoz(s);s.cash+=c;if(G.p2Basla)G.p2Basla(s);addNews(s,`🤝 ${s.co.name} AGI\'sinin ilk müşterisi belli oldu: büyük bir lojistik şirketi.`);return 'Basın toplantısında tek cümle söyledin. Salon önce sustu, sonra herkes aynı anda telefonuna sarıldı. Akşam ilk sözleşme imzalandı.'}},
+     {t:'"Henüz değil, test ediyoruz"',d:'4 hafta bağımsız test · bir hata bulunabilir · 🗣️ +6',fx:s=>{s.flags.agiTest=s.w+4;return 'Temkinli konuştun. Bağımsız bir ekip dört hafta modeli deneyecek. Kimse inanmadı ama herkes saygı duydu.'+eff(s,{itb:6})}}]};
+function agiSoz(s){return Math.round(Math.max(250000,monthRev(s)*1.5)/1000)*1000}
+EV.agiTestSon={t:'Bağımsız test bitti',scene:'board',who:'kaan',lines:s=>[
+ ['nar','Bağımsız ekip raporunu getirdi. Kırk sayfa övgü, bir sayfa hata: model pazartesiyi bazen haftanın ikinci günü sanıyor.'],
+ ['kaan','Hatayı biz bulmadık, onlar buldu. Bunu da yaz.']],
+ txt:'Şimdi ne diyeceksin?',ch:[{t:'"Test bitti. AGI\'ye ulaştık."',d:'İkinci bölüm başlar · 🧠 +1 · 🗣️ +3',fx:s=>{if(s.model)s.model.q=Math.min(99,s.model.q+1);if(G.p2Basla)G.p2Basla(s);return 'Rapor masadaydı, hata da içindeydi. Bu sefer herkes inandı.'+eff(s,{itb:3})}}]};
+{const _wt=weekTick;DY.weekTick=weekTick=function(s){const R=_wt(s);if(s.flags&&s.flags.agiTest&&!s.a2&&s.w>=s.flags.agiTest&&!s.evQ.includes('agiTestSon')){s.flags.agiTest=0;s.evQ.unshift('agiTestSon');if(!R.stop.includes('olay'))R.stop.push('olay')}return R}}
+if(G.ACIL){ACIL.add('agiIlan');ACIL.add('agiTestSon')}
 }

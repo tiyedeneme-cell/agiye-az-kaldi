@@ -298,6 +298,8 @@ function fxDiff(a,b){
  o.gig=!a.gig&&b.gig&&!b.gig.staff?b.gig.id:null;
  o.ban=(b.kBan||0)>Math.max(a.kBan||0,a.w)?b.kBan-a.w:0;
  o.kira=(b.flags.garajKira||0)-(a.flags.garajKira||0);
+ /* Deney 18: ikinci bölümde güvenlik, devlet ve halk değişimi de önizlemede */
+ if(a.a2&&b.a2)for(const k of ['guv','dev','halk'])o['p2'+k]=Math.round((b.a2[k]||0)-(a.a2[k]||0));
  return o;
 }
 const sg=v=>v===0?'0':(v>0?'+':'−')+num(Math.abs(v));
@@ -307,6 +309,7 @@ function fxOne(d){const out=[],ch=(k,ic,f)=>{const v=d[k];if(v)out.push(`<i clas
  for(const m of MET)ch(m.id,m.ic,sg);
  ch('kasa','💰',v=>(v>0?'+':'−')+money(Math.abs(v)));
  ch('fk','🔬',sg);ch('jv','🗂️',sg);ch('jg','💼',sg);ch('mk','⚙️',sg);ch('q','🧠',sg);
+ ch('p2halk','👥',sg);ch('p2guv','🛡️',sg);ch('p2dev','🏛️',sg);
  return out.join('')}
 const fxKey=d=>['saat','aile','itb','inc','kasa','fk','jv','jg','mk','q'].map(k=>d[k]||0).join(',');
 /* şansa bağlı seçenek: ihtimaller ayrı ayrı, oranıyla. Aynı sonuçlar birleşir */
