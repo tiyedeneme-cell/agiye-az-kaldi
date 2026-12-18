@@ -65,6 +65,7 @@ ${[20,136].map(x=>`<circle cx="${x}" cy="251" r="21" fill="#292441"/><circle cx=
 <path d="M395 255q29-20 39-10l2-17 9 9 15-7-3 18q2 13-20 14h-40z" fill="#ffa559"/><path d="M399 258q-28 4-20-10" fill="none" stroke="#f39756" stroke-width="7" stroke-linecap="round"/><path d="m441 246 3 1m7-1 3-1" stroke-width="2"/>
 </g></svg>`;
 
+G.TKSTUDIO=studio;
 const TKCSS=`
 body.tk{--p:#5543d6;--t:light-dark(#e7e5ef,#36314f);--sub:var(--mut);--co:#5543d6;--co2:#6a5ae6;--ye:#5543d6;--paper:var(--bg);
  background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Arial,sans-serif;letter-spacing:-.25px;font-variant-numeric:tabular-nums}
@@ -271,14 +272,12 @@ if(G.TASLAK){
 document.body.classList.add('tk');
 const TKC={aile:'#dd5c59',itb:'#c6860a',inc:'#7454da'},TKI={aile:'heart',itb:'star',inc:'fire'};
 Object.assign(paths,{task:paths.clock,server:paths.cpu});
-/* sekmeler: taslaktaki gibi beş sekme. Sunucu, Proje sekmesinin içine taşındı */
-const TABS=[['ofis','home','Ofis'],['proje','lab','Proje'],['ekip','team','Ekip'],['para','money','Kasa'],['dunya','world','Dünya']];
+/* sekmeler: altı sekme. Tiyee isteği (18.12): Sunucu yine kendi ekranında */
+const TABS=[['ofis','home','Ofis'],['proje','lab','Proje'],['ekip','team','Ekip'],['sunucu','server','Sunucu'],['para','money','Kasa'],['dunya','world','Dünya']];
 {const nv=$('#nav');if(nv){nv.setAttribute('aria-label','Ana sekmeler');nv.innerHTML=TABS.map(([k,i,n])=>`<button data-a="tab" data-v="${k}"${k==='ofis'?' class="on"':''}>${ic(i,21)}<span>${n}</span>${k==='ofis'?'<em></em>':''}</button>`).join('')}}
-const fixTab=t=>t==='sunucu'?'proje':t;
+const fixTab=t=>t;
 {const _tab=ACT.tab;ACT.tab=v=>_tab(fixTab(v));const _go=ACT.goTo;ACT.goTo=v=>{try{const o=JSON.parse(v);if(o.tab)o.tab=fixTab(o.tab);v=JSON.stringify(o)}catch(e){}return _go(v)}}
 {const _pt=point;G.point=point=function(tab,sel,t){return _pt(tab?fixTab(tab):tab,sel,t)}}
-/* Proje = projeler + makine/sunucu kartları (taslaktaki "Atölye" ekranı) */
-{const _tp=tProje,_ts=tSunucu;G.tProje=tProje=function(){const s=S;let h=_tp();if(U(s,'sunucu'))h+=_ts();return h}}
 /* iki sütun: telefonda tek sütun, 620 px üstünde taslaktaki 1.15 / 1 düzeni. Sütunlar kendi içinde kayar, içerik sütun değiştirmez */
 G.layoutTab=layoutTab=function(h){
  const parts=h.split('\u0001');const cols=['','',''];let c=0;
@@ -312,7 +311,6 @@ function tkPost(m){
  const hero=m.querySelector('.hero');if(hero&&!hero.dataset.tk){hero.dataset.tk=1;hero.classList.add('pic');const s=S,O=OFFICES[s.office]||{n:'Garaj'};
   if(s.office===0&&!s.staff.length)hero.innerHTML=studio();
   hero.insertAdjacentHTML('beforeend',`<span class="loc">${esc(s.office===0?'Babanın garajı':O.n)}</span>`)}
- if(TAB==='ofis')ofisOrder(m);
 }
 /* Ofis: taslaktaki akış. Solda sahne, proje, saatin ve dört hafta; sağda mesajlar, tempo, nakit planı */
 function ofisOrder(m){
@@ -324,20 +322,7 @@ function ofisOrder(m){
 }
 const _rn=render;
 G.render=render=function(){if(S)TAB=fixTab(TAB);_rn();const m=$('#main');if(m&&S)tkPost(m)};
-/* Kasa: taslaktaki "Kullanılabilir para" kutusu, son altı ayın kasası ve bir sonraki hesap kesimi (rapor sayfa 7) */
-{const _tpa=tPara;G.tPara=tPara=function(){const s=S,net=Math.round(monthRev(s)-monthCost(s).total);
- const run=net>=0?'Kârdasın':Math.max(0,Math.floor(s.cash*WPM/(-net)))+' hafta yeter';
- const H=(s.hist||[]).slice(-5).map(x=>({c:x.cash,m:x.m})).concat([{c:s.cash,m:null}]),mx=Math.max(1,...H.map(x=>Math.abs(x.c)));
- const lg=`<div class="ledger">${H.map(x=>`<div><i style="height:${Math.max(3,Math.round(62*Math.max(0,x.c)/mx))}px"></i>${x.m==null?'Şimdi':esc(AYLAR[x.m%12].slice(0,3))}</div>`).join('')}</div>`;
- const left=WPM-s.w%WPM;
- const top=card('Kullanılabilir para',`<div class="row"><span class="metric">${money(s.cash)}</span><span class="badge ${net>=0?'ok':''}">${run}</span></div>${H.length>1?lg:''}`,'tkcash')
-  +card('Sonraki hesap kesimi',`<h2>${left} hafta sonra</h2><div class="kv"><div><span>Beklenen kasa</span><b>${money(s.cash+net)}</b></div><div><span>Aylık fark</span><b class="${net<0?'neg':'pos'}">${net<0?'−':'+'}${money(Math.abs(net))}</b></div></div><p class="sub">Düzenli gelir ve giderler sabit varsayıldı. Yan iş ödemesi ve tek seferlik alımlar hariç.</p>`,'tkcut');
- return CL(1)+top+_tpa()}}
-/* Proje: talep, hizmet alan ve kapasite ayrı satırlarda; darboğazda tek cümle (rapor sayfa 8) */
-{const _tp2=tProje;G.tProje=tProje=function(){const s=S,u=users(s);let h=_tp2();if(!u)return h;
- const sv=svc(s),srv=Math.round(u*sv),cap=needTF(s)>0?Math.round(u*serveTF(s)/needTF(s)):u,miss=u-srv;
- h+=CL(2)+card('Talep ve kapasite',`<div class="kv"><div><span>Gelen kullanıcı</span><b>${num(u)}</b></div><div><span>Hizmet alan</span><b>${num(srv)}</b></div><div><span>Kapasite</span><b>${num(cap)}</b></div><div><span>Kaçan</span><b class="${miss>0?'neg':''}">${num(miss)}</b></div></div>${bar(Math.min(u,cap),Math.max(u,cap,1),miss>0?'var(--warn)':'var(--p)','lg')}<p class="sub">${miss>0?`Bu hafta ${num(u)} kişi geldi, ${num(srv)} kişiye hizmet verdin. Geri kalan ${num(miss)} kişi için makine gücü lazım. Gelir yalnız hizmet alandan gelir.`:'Herkese hizmet veriyorsun. Gelir yalnız hizmet alandan gelir.'}</p>`,'tkcap');
- return h}}
+/* Kasa, Sunucu ve Ofis ekranları Deney 16'da arayuz.js'te taslağa göre kuruluyor */
 /* değer açıklaması: şeridin altında açılan küçük pencere, yerleşimi bozmaz */
 if(typeof mMenu==='function'){const _mm=mMenu;G.mMenu=mMenu=function(){_mm();const el=$('#mmenu'),k=$('#kpis'),a=$('#app');if(!el||!k||!a||el.hidden)return;
  const r=k.getBoundingClientRect(),ar=a.getBoundingClientRect();el.style.top=(r.bottom-ar.top+6)+'px';el.style.left=(r.left-ar.left)+'px';el.style.width=r.width+'px'}}
@@ -356,7 +341,7 @@ ACT.sakaDevam=()=>{closeModal();toast(`📱 Şaka! iPhone'dan oynayanlara özel.
 /* stil: taslağın renkleri, yazı tipleri, kutuları ve yerleşimi */
 const st=document.createElement('style');st.id='taslak';st.textContent=TKCSS;document.head.appendChild(st);
 /* sonradan eklenen stiller taslağı ezmesin */
-new MutationObserver(()=>{if(document.head.lastElementChild!==st)document.head.appendChild(st)}).observe(document.head,{childList:true});
+new MutationObserver(()=>{const l=document.head.lastElementChild;if(l!==st&&!(l&&l.id==='arayuz16'))document.head.appendChild(st)}).observe(document.head,{childList:true});
 if(S)render();
 }
 
