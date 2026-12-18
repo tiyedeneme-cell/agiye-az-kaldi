@@ -37,11 +37,14 @@ function execMonth(s,R){
   if(hire(s,c.id)!=='ok')break;R.notes.push(`👔 İK işe aldı: ${c.n} (${ROLES[role].n}, yetenek ${c.sk}/10, ${money(c.sal)}/ay)`);free--;n++;
  }
 }
+/* hizmeti %100'e çıkarmak için gereken bulut paketi (Deney 17: milyonlarca kullanıcıda tek tek +1 yetmiyordu) */
+function cloudNeed(s){return Math.max(0,Math.ceil((needTF(s)*1.02-serveTF(s))/CLOUD.tf))}
+G.cloudNeed=cloudNeed;
 function execWeek(s,R){
  if(!s.exec)return;
  if(ex(s,'cto')&&!s.res.cur&&s.models.length&&(typeof a1ok!=='function'||a1ok(s))){const n=RTREE.filter(x=>rAvail(s,x)).sort((a,b)=>a.c-b.c)[0];if(n&&setResearch(s,n.id))R.notes.push(`🛠️ CTO ${s.exec.cto.n} yeni araştırmayı başlattı: ${n.n}`)}
  if(ex(s,'coo')){const sv=svc(s);
-  if(sv<.95&&users(s)>100&&s.cash>CLOUD.p*2){s.cloud++;R.notes.push(`🖥️ COO bir bulut sunucusu kiraladı (hizmet ${pct(sv)}).`)}
-  else if(s.cloud>0&&idleTF(s)>CLOUD.tf*1.3){s.cloud--;R.notes.push('🖥️ COO boşta kalan bir bulut sunucusunu bıraktı.')}}
+  if(sv<.95&&users(s)>100&&s.cash>CLOUD.p*2){const n=Math.max(1,Math.min(cloudNeed(s),Math.floor(s.cash/CLOUD.p/3)));s.cloud+=n;R.notes.push(`🖥️ COO ${n>1?n+' bulut paketi':'bir bulut sunucusu'} kiraladı (hizmet ${pct(sv)}).`)}
+  else if(s.cloud>0&&idleTF(s)>CLOUD.tf*1.3){s.cloud=Math.max(0,s.cloud-Math.max(1,Math.floor(idleTF(s)/CLOUD.tf/2)));R.notes.push('🖥️ COO boşta kalan bir bulut sunucusunu bıraktı.')}}
 }
 G.execMonth=execMonth;G.execWeek=execWeek;

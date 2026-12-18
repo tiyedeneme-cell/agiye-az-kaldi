@@ -238,16 +238,16 @@ const ACT={
  relGo:()=>{const s=S,p=RP&&RP.p;if(!p)return;const first=s.models.length===0&&p.kind==='model';const rep=release(s,p,RP.price,RP.name);if(!rep)return;RP=null;
   if(first){s.unl.sunucu=1;s.unl.dunya=1;s.unl.ekip=1}
   if(rep.kind==='prod'&&s.tut){s.tut=0}
-  if(rep.kind==='model'&&rep.q>=95&&hasR(s,'m_self')&&!s.ended){s.flags.agiQ=1}
+  if(!G.HFT&&rep.kind==='model'&&rep.q>=95&&hasR(s,'m_self')&&!s.ended){s.flags.agiQ=1}
   $('#modal').hidden=true;save();
-  reviewScreen(rep,()=>{render();if(first){BUSY=true;showEvent('flop',()=>{BUSY=false;render();save();pointAdvice()})}else if(s.flags.agiQ){s.ended='agi';showEnding()}else pointAdvice(true)})},
+  reviewScreen(rep,()=>{render();if(first){BUSY=true;showEvent('flop',()=>{BUSY=false;render();save();pointAdvice()})}else if(s.flags.agiQ){s.ended='agi';showEnding()}else if(s.evQ.includes('agiIlan')){BUSY=true;runQueue(()=>{BUSY=false;save();render()})}else pointAdvice(true)})},
  hire:v=>{const r=hire(S,+v);if(r==='ok'){sfx('buy');confetti(20);toast('Hoş geldin! Ofiste yeni bir masa var.');if(S.seen.ilkIs==null){S.evQ.push('ilkIs');BUSY=true;runQueue(()=>{BUSY=false;render()})}}else{sfx('no');toast(r==='dolu'?'Ofis dolu. Önce taşın.':'Aday gitmiş.')}render()},
  fire:v=>{const p=S.staff.find(x=>x.id===+v);if(!p)return;modal(`<h2>${esc(p.n)} çıkarılsın mı?</h2><p>Ekip morali düşer. Maaşı (${money(p.sal)}/ay) artık ödenmez.</p><div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('fireGo',p.id,'Çıkar','pri')}</div>`)},
  fireGo:v=>{fire(S,+v);closeModal();sfx('no');render()},
  move:()=>{if(moveOffice(S)){sfx('cash');confetti(60);toast('Taşındın: '+OFFICES[S.office].n);save()}render()},
  share:v=>{S.share=+v;sfx('tap');render()},
  buy:v=>{const [id,n]=v.split(':');if(buyHW(S,id,+n)){sfx('buy');toast(`🚚 ${n} × ${byId(HW,id).n} sipariş edildi. Kargo yolda.`);save()}else{sfx('no');toast('Para yetmiyor.')}render()},
- cloud:v=>{const s=S;if(+v>0){if(s.cash<CLOUD.p){sfx('no');return}s.cloud++;}else s.cloud=Math.max(0,s.cloud-1);sfx('tap');render()},
+ cloud:v=>{const s=S;if(v==='yet'){const n=Math.min(G.cloudNeed?cloudNeed(s):1,Math.floor(s.cash/CLOUD.p));if(n<=0){sfx('no');return}s.cloud+=n;toast(`☁️ ${n} bulut paketi kiralandı.`)}else if(+v>0){const n=Math.min(+v,Math.floor(s.cash/CLOUD.p));if(n<=0){sfx('no');return}s.cloud+=n}else s.cloud=Math.max(0,s.cloud+Math.min(-1,+v||-1));sfx('tap');render()},
  rentOut:()=>{S.rentOut=!S.rentOut;sfx('tap');render()},
  gig:v=>{if(startGig(S,v)){sfx('buy');toast('Yan iş başladı.');render();if(!S.run&&S.tut)pointAdvice()}},
  halaAsk:()=>{if(S.hala)return;S.hala=1;const z=halaAmt(S);S.cash+=z;sfx('cash');toast(`Hala ${money(z)} gönderdi. Bir de dolma.`);render()},
@@ -349,7 +349,7 @@ function showTitle(){
  showScreen(`<div class="ttl"><div class="tsc">${scene(0,'AGI\'YE AZ KALDI',{sy:'l_brain',c1:'#ff5a3c'})}</div>
  <h1>AGI'ye<br>Az Kaldı</h1><p class="sub">Babanın garajında, tek bir ekran kartıyla bir yapay zekâ şirketi kur. Model eğit, ürün çıkar, Ultman'ı geç.</p>
  <div class="tb">${g?btn('tContinue',null,`Devam et<small>${esc(g.co.name)} · ${dateStr(g.w)}</small>`,'pri wide'):''}${btn('tNew',null,'Yeni şirket kur',g?'wide':'pri wide')}${btn('help',null,'Nasıl oynanır','ghost wide')}</div>
- <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.10.3</p></div>`,'title');
+ <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.11.0</p></div>`,'title');
 }
 let NEW=null;
 const LOOK_BG={f1:'#ffd36e',f2:'#bcd2ff',f3:'#c9f2d6',f4:'#ffd0dc',f5:'#e3d7ff',f6:'#ffe0b8'};

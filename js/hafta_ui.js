@@ -594,7 +594,7 @@ G.MKH=MKH;
   return row(ICON('gpu'),esc(x.n),`${MKH(x.tf)} · ${money(pr)} · 🚚 ${dlvWk(s,x,1)} hf · ${money(x.host)}/ay`,`<div class="stp wrap">${ns.map(n=>btn('buy',x.id+':'+n,'+'+n,'sm',s.cash<n*pr||n>bos)).join('')}</div>`)}).join('')+
   (s.deliv.length?s.deliv.map(d=>ln(`🚚 ${d.n} × ${esc(byId(HW,d.id).n)}`,`${d.left} hf`)).join(''):''),'','buyCard');
  /* bulut: yer tutmaz, ay ay ödenir */
- h+=card('☁️ Bulut',row(ICON('cloud'),`${MKH(CLOUD.tf)}`,`${money(CLOUD.p)}/ay · ×${s.cloud}`,`<div class="stp">${btn('cloud','-1','−','sm ghost',s.cloud<=0)}${btn('cloud','1','+1','sm',s.cash<CLOUD.p)}</div>`));
+ h+=card('☁️ Bulut',row(ICON('cloud'),`${MKH(CLOUD.tf)}`,`${money(CLOUD.p)}/ay · ×${s.cloud}`,`<div class="stp">${btn('cloud','-1','−','sm ghost',s.cloud<=0)}${btn('cloud','1','+1','sm',s.cash<CLOUD.p)}${btn('cloud','10','+10','sm',s.cash<CLOUD.p*10)}${G.cloudNeed&&cloudNeed(s)>1?btn('cloud','yet','Yetecek kadar ('+cloudNeed(s)+')','sm pri',s.cash<CLOUD.p):''}</div>`));
  h+=CL(3)+kiraCard(s);
  /* sahip olduğun */
  const own=HW.filter(x=>s.hw[x.id]).map(x=>ln(`${esc(x.n)} ×${num(s.hw[x.id])}`,MKH(s.hw[x.id]*x.tf))).join('');
