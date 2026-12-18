@@ -1,4 +1,4 @@
-/* AGI'ye Az Kaldı v0.10 — akış: akan zaman, olaylar, proje kurma, yayın ve eleştiriler, kutlamalar */
+/* AGI'ye Az Kaldı v0.9 — akış: akan zaman, olaylar, proje kurma, yayın ve eleştiriler, kutlamalar */
 'use strict';
 
 /* ---------- modallar ---------- */
@@ -13,7 +13,7 @@ let DQ=null;
 function resolveWho(w,s){return w==='cof'?cofW(s):w}
 function showEvent(id,done){
  const s=S,e=EV[id];if(!e){done();return}
- s.seen[id]=s.w;s.curEv=id;if(e.pre)e.pre(s);
+ s.seen[id]=s.w;if(e.pre)e.pre(s);
  const lines=e.lines?e.lines(s):[];
  DQ={e,lines,i:0,done,phase:lines.length?'lines':'choice'};
  $('#dlg').hidden=false;
@@ -35,7 +35,7 @@ function stepDlg(){
   if(chs.length===1&&!txt&&d.lines.length){box.innerHTML=box.innerHTML.replace(/<button class="b pri wide" data-a="dnext">Devam<\/button>/,'')+`<button class="b pri wide" data-a="dch" data-v="0">${esc(chs[0].t)}</button>`;return}
   const v=dispWho(w);$('#dlg').classList.add('cut');
   box.innerHTML=`<div class="dh"><span>${esc(e.t)}</span></div>`+cutStage(d,s,txt?(w==='nar'?'nar':v):'sen',txt?lineMood(txt,v):'n')+(txt?(w==='nar'?`<div class="cbx nar"><p>${esc(txt)}</p></div>`:`<div class="cbx ${d.cast&&d.cast[1]===v?'rt':''}" style="--cc:${PORT_BG[v]||'#ffc23c'}"><b>${esc(nm(v))}<small>${esc(rl(v))}</small></b><p>${esc(txt)}</p></div>`):'')+
-  `<div class="chs">${chs.map((c,i)=>{const dd=typeof c.d==='function'?c.d(s):c.d;const lk=c.lock?c.lock(s):null;return `<button class="ch" data-a="dch" data-v="${i}" ${lk?'disabled':''}><b>${esc(c.t)}</b>${dd?`<small>${esc(dd)}</small>`:''}${lk?`<small class="neg">${esc(lk)}</small>`:''}</button>`}).join('')}</div>`;
+  `<div class="chs">${chs.map((c,i)=>{const dd=typeof c.d==='function'?c.d(s):c.d;let lk=null;try{lk=c.lock?c.lock(s):null}catch(x){}return lk?`<button class="ch lk" disabled><b>🔒 ${esc(c.t)}</b><small>${esc(lk)}</small></button>`:`<button class="ch" data-a="dch" data-v="${i}"><b>${esc(c.t)}</b>${dd?`<small>${esc(dd)}</small>`:''}</button>`}).join('')}</div>`;
   return;
  }
  if(d.phase==='result'){
@@ -43,13 +43,12 @@ function stepDlg(){
  }
 }
 function doChoice(i){
- const d=DQ,s=S;if(!d||d.phase!=='choice'||!d.chs)return;const c=d.chs[i];if(!c||(c.lock&&c.lock(s)))return;d.phase='busy';let r='';
+ const d=DQ,s=S,c=d.chs[i];let r='';
  try{r=c.fx(s)||''}catch(x){console.error(x);r=''}
- s.curEv=null;
  sfx('tap');
  if(r&&!s.ended){d.phase='result';d.res=r;stepDlg()}else finishEvent();
 }
-function finishEvent(){const d=DQ;DQ=null;if(S)S.curEv=null;$('#dlg').hidden=true;$('#dlg').classList.remove('cut');d.done()}
+function finishEvent(){const d=DQ;DQ=null;$('#dlg').hidden=true;$('#dlg').classList.remove('cut');d.done()}
 function dNext(){
  const d=DQ;if(!d)return;
  if(typing){clearInterval(typing);typing=null;const el=$('#dt');if(el){el.textContent=d.lines[d.i][1];el.classList.remove('typ')}return}
@@ -75,7 +74,7 @@ function loop(){if(!S||!S.run){stopTime();return}if(blocked())return;stepWeek()}
 function stepWeek(){
  const s=S,R=weekTick(s);
  if(R.mon){sfx('month');if(R.rep)repBanner(R.rep)}
- if(R.notes.length){toast(R.notes[R.notes.length-1]+(R.notes.length>1?` (+${R.notes.length-1} kayıt, ay raporunda)`:''),'good');if(R.stop.includes('teslimat'))sfx('cash');else sfx('coin')}
+ if(R.notes.length){toast(R.notes[R.notes.length-1],'good');if(R.stop.includes('teslimat'))sfx('cash');else sfx('coin')}
  if(R.phase&&s.models.length===0)sfx('ping');
  if(s.ended){stopTime();render();setTimeout(showEnding,300);return}
  if(R.stop.length){
@@ -89,7 +88,7 @@ function stepWeek(){
    else if(R.stop.includes('olay')||R.stop.includes('tesvik')||R.stop.includes('gig')||R.stop.includes('teslimat')||R.stop.includes('arastirma'))pointAdvice(true)});
   return;
  }
- render();save();
+ render();if(R.mon)save();
 }
 G.stepWeek=stepWeek;
 function pointAdvice(soft){if(!S||CFG.kaanMute)return;const a=advice(S);if(a&&a.sel&&(!soft||S.tut))point(a.tab,a.sel,a.t)}
@@ -240,7 +239,7 @@ const ACT={
   if(rep.kind==='model'&&rep.q>=95&&hasR(s,'m_self')&&!s.ended){s.flags.agiQ=1}
   $('#modal').hidden=true;save();
   reviewScreen(rep,()=>{render();if(first){BUSY=true;showEvent('flop',()=>{BUSY=false;render();save();pointAdvice()})}else if(s.flags.agiQ){s.ended='agi';showEnding()}else pointAdvice(true)})},
- hire:v=>{const r=hire(S,+v);if(r==='ok'){sfx('buy');confetti(20);toast('Hoş geldin! Ofiste yeni bir masa var.');if(S.seen.ilkIs==null){S.evQ.push('ilkIs');BUSY=true;runQueue(()=>{BUSY=false;render()})}}else{sfx('no');toast(r==='dolu'?'Ofis dolu. Önce taşın.':'Aday gitmiş.')}render()},
+ hire:v=>{const r=hire(S,+v);if(r==='ok'){sfx('buy');confetti(20);toast('Hoş geldin! Ofiste yeni bir masa var.');if(!S.seen.ilkIs){S.evQ.push('ilkIs');BUSY=true;runQueue(()=>{BUSY=false;render()})}}else{sfx('no');toast(r==='dolu'?'Ofis dolu. Önce taşın.':'Aday gitmiş.')}render()},
  fire:v=>{const p=S.staff.find(x=>x.id===+v);if(!p)return;modal(`<h2>${esc(p.n)} çıkarılsın mı?</h2><p>Ekip morali düşer. Maaşı (${money(p.sal)}/ay) artık ödenmez.</p><div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('fireGo',p.id,'Çıkar','pri')}</div>`)},
  fireGo:v=>{fire(S,+v);closeModal();sfx('no');render()},
  move:()=>{if(moveOffice(S)){sfx('cash');confetti(60);toast('Taşındın: '+OFFICES[S.office].n);save()}render()},
@@ -249,7 +248,7 @@ const ACT={
  cloud:v=>{const s=S;if(+v>0){if(s.cash<CLOUD.p){sfx('no');return}s.cloud++;}else s.cloud=Math.max(0,s.cloud-1);sfx('tap');render()},
  rentOut:()=>{S.rentOut=!S.rentOut;sfx('tap');render()},
  gig:v=>{if(startGig(S,v)){sfx('buy');toast('Yan iş başladı.');render();if(!S.run&&S.tut)pointAdvice()}},
- halaAsk:()=>{if(S.hala)return;S.hala=1;S.cash+=8000;sfx('cash');toast('Hala 8 bin $ gönderdi. Bir de dolma.');render()},
+ halaAsk:()=>{if(S.hala)return;S.hala=1;const z=halaAmt(S);S.cash+=z;sfx('cash');toast(`Hala ${money(z)} gönderdi. Bir de dolma.`);render()},
  tfApply:()=>{S.grants.tf={wait:8};sfx('sign');toast('TEKNOFON başvurusu yapıldı. 8 hafta sürer.');render()},
  loan:()=>{const c=loanCap(S);if(c<=0)return;S.loan+=c;S.cash+=c;sfx('coin');toast(money(c)+' kredi çekildi. Faiz aylık %3.');render()},
  repay:()=>{if(S.cash<S.loan)return;S.cash-=S.loan;S.loan=0;sfx('cash');render()},
@@ -259,12 +258,6 @@ const ACT={
  repOpen:v=>repModal(v),
  repAll:()=>{REPALL=!REPALL;sfx('tap');render()},
  repX:()=>{const e=$('#repb');if(e)e.className=''},
- cal:()=>{const s=S,b=billInfo(s),n=netM(s);modal(`<h2>📅 Ödeme takvimi</h2><p class="mut">Gelir ve giderler haftalık birikir, ay sonunda hesap kesilir.</p>${calHTML(s)}<div class="card sub">${ln('Kasa',money(s.cash))}${ln('Aylık fark',`${n>=0?'+':'−'}${money(Math.abs(n))}`,n>=0?'pos':'neg')}${ln('Kasa ne kadar yeter',rwWeeks(s)>=99?'kârdasın':rwWeeks(s)+' hafta',rwWeeks(s)<6?'neg':'')}${ln(`Hesap kesimi (${b.k} hafta sonra)`,`+${money(b.rev)} / −${money(b.cost)}`)}${ln('Hesap kesiminden sonra kasa',money(b.after),b.after<0?'neg':'pos')}</div>${b.after<0?'<p class="tag warn">Bu gidişle bir sonraki hesap kesiminde kasa eksiye düşer. Yan iş al, gider kıs ya da kredi çek.</p>':''}<div class="mrow">${btn('close',null,'Kapat','ghost')}${btn('calPara',null,'Para sekmesi','pri')}</div>`)},
- calPara:()=>{closeModal();ACT.tab('para')},
- lifeInfo:()=>{const L=S.life;modal(`<h2>Kurucunun hayatı</h2>${lifeMeter(S)}${ln('❤️ Aile',Math.round(L.aile)+' / 100')}<p class="mut">Ailene ayırdığın zaman. Mesai temposu düşürür, rahat tempo ve aile kararları artırır. Düşükse ailenle ilgili sahneler daha sık gelir.</p>${ln('⭐ İtibar',Math.round(L.itb)+' / 100')}<p class="mut">Çevrenin sana güveni. 20'nin üstündeki her puan bilinirliğini haftada biraz artırır.</p>${ln('🔥 İnanç',Math.round(L.inc)+' / 100')}<p class="mut">Devam etme isteğin. 30'un altına düşerse ekibin morali her hafta biraz düşer.</p>${btn('close',null,'Tamam','pri wide')}`)},
- execHire:k=>{if(hireExec(S,k)){sfx('buy');confetti(25);toast(`${EXEC[k].k} atandı: ${S.exec[k].n}`);render()}else{sfx('no');toast('Bu koltuk henüz açılmadı.')}},
- execFire:k=>{fireExec(S,k);sfx('no');render()},
- hrPol:v=>{S.hrPol=v;sfx('tap');render()},
  resOpen:()=>{RSEL=null;RTAB=null;POP=null;popDraw();resModal()},
  resTab:v=>{RTAB=v;RSEL=null;sfx('tap');RES_KEEP=true;resModal()},
  resSel:v=>{RSEL=RSEL===v?null:v;sfx('tap');RES_KEEP=true;resModal()},
@@ -287,9 +280,7 @@ const ACT={
  newConfirm:()=>modal(`<h2>Yeni oyun?</h2><p>Bu şirket silinecek. Geri dönüşü yok.</p><div class="mrow">${btn('menu',null,'Vazgeç','ghost')}${btn('newGo',null,'Sil ve baştan kur','pri')}</div>`),
  newGo:()=>{ls(KEY,null);S=null;closeModal();startCreate()},
  iap:v=>{if(v==='noads'){CFG.noAds=true;saveCfg();toast('Reklamsız açıldı (deneme: ödeme yok).')}showShop()},
- tContinue:()=>{const g=loadGame();if(!g)return;S=g;G.S=S;S.run=false;hideScreen();setAct(1);TAB='ofis';
-  if(S.curEv&&!S.evQ.includes(S.curEv)){S.evQ.unshift(S.curEv);S.seen[S.curEv]=undefined}S.curEv=null;render();
-  if(S.evQ.length){BUSY=true;runQueue(()=>{BUSY=false;save();render()})}else setTimeout(()=>pointAdvice(true),400)},
+ tContinue:()=>{const g=loadGame();if(!g)return;S=g;G.S=S;S.run=false;hideScreen();setAct(1);TAB='ofis';render();setTimeout(()=>pointAdvice(true),400)},
  tNew:()=>{if(loadGame())modal(`<h2>Kayıtlı şirket var</h2><p>Yeni oyun başlatırsan kayıtlı şirketin silinir.</p><div class="mrow">${btn('close',null,'Vazgeç','ghost')}${btn('newGo',null,'Yeni oyun','pri')}</div>`);else startCreate()},
  cNext:()=>cStep(1),cBack:()=>cStep(-1),
  cSet:v=>{const [k,x]=v.split('|');cSet(k,x)},
@@ -349,7 +340,7 @@ function showTitle(){
  showScreen(`<div class="ttl"><div class="tsc">${scene(0,'AGI\'YE AZ KALDI',{sy:'l_brain',c1:'#ff5a3c'})}</div>
  <h1>AGI'ye<br>Az Kaldı</h1><p class="sub">Babanın garajında, tek bir ekran kartıyla bir yapay zekâ şirketi kur. Model eğit, ürün çıkar, Ultman'ı geç.</p>
  <div class="tb">${g?btn('tContinue',null,`Devam et<small>${esc(g.co.name)} · ${dateStr(g.w)}</small>`,'pri wide'):''}${btn('tNew',null,'Yeni şirket kur',g?'wide':'pri wide')}${btn('help',null,'Nasıl oynanır','ghost wide')}</div>
- <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.10</p></div>`,'title');
+ <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.9.1</p></div>`,'title');
 }
 let NEW=null;
 const LOOK_BG={f1:'#ffd36e',f2:'#bcd2ff',f3:'#c9f2d6',f4:'#ffd0dc',f5:'#e3d7ff',f6:'#ffe0b8'};
@@ -409,12 +400,7 @@ function showEnding(){
 /* ---------- başlat ---------- */
 function boot(){
  loadCfg();
- /* v0.10: aynı düğmeye hızlı çift dokunuş işlemi iki kez yapmaz; her işlemden sonra oyun kaydedilir (yenileyince para ve borç kaybolmaz) */
-let LASTA={k:'',t:0};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;initAudio();const f=ACT[b.dataset.a];if(!f)return;e.preventDefault();
- const k=b.dataset.a+'|'+(b.dataset.v||''),t=Date.now();if(LASTA.k===k&&t-LASTA.t<(G.TAPGUARD??450)&&!['dnext','close','inf','tab','nmSet','npSet','npFoc','cSet','rpSet','resTab','resSel','share','pace'].includes(b.dataset.a))return;LASTA={k,t};
- f(b.dataset.v,b);if(S&&!S.ended)save()});
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&S)save()});addEventListener('pagehide',()=>{if(S)save()});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;initAudio();const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b)}});
  document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.in;if(!k)return;
   if(k==='pname'&&RP){RP.name=e.target.value;return}
   if(NEW&&['fname','cname'].includes(k)){NEW[k]=e.target.value;const nx=document.querySelector('.cnav [data-a="cNext"]');if(nx)nx.disabled=!cValid();if(k==='cname'){const p=document.querySelector('.lgp b');if(p)p.textContent=NEW.cname||'Şirket adı';const g=document.querySelector('[data-a="cGo"]');if(g)g.disabled=!cValid()}}});

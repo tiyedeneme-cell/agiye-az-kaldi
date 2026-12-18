@@ -48,13 +48,13 @@ function office(s,o){
  }
  /* logo + isim */
  const lx=t===2?192:t===0?196:150;
- v+=`<g transform="translate(${lx} 28)"><rect width="${t===0?100:110}" height="34" rx="9" fill="#fff" stroke="#2b2140" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="${lc}"/>${svgImg((s.co.logo&&s.co.logo.sy)||'l_brain',6,6,22)}<text x="36" y="22" font-family="Space Grotesk,Inter,sans-serif" font-weight="800" font-size="10" fill="#1b1733" textLength="${t===0?58:68}" lengthAdjust="spacingAndGlyphs">${esc(s.co.name.slice(0,16))}</text></g>`;
+ v+=`<g transform="translate(${lx} 28)"><rect width="${t===0?100:110}" height="34" rx="9" fill="#fff" stroke="#2b2140" stroke-width="3"/><circle cx="17" cy="17" r="13" fill="${lc}"/>${svgImg((s.co.logo&&s.co.logo.sy)||'l_brain',6,6,22)}<text x="36" y="22" font-family="Unbounded,Rubik,sans-serif" font-weight="800" font-size="10" fill="#1b1733" textLength="${t===0?58:68}" lengthAdjust="spacingAndGlyphs">${esc(s.co.name.slice(0,16))}</text></g>`;
  /* beyaz tahta */
  const bt=BOARD_TXT[t];
- v+=`<g transform="translate(${t===0?204:150} 70) rotate(-2)"><rect width="88" height="56" rx="3" fill="#fff" stroke="#2b2140" stroke-width="3"/><text x="44" y="20" font-size="11" font-weight="800" fill="#e8452c" text-anchor="middle" font-family="Inter,sans-serif">${bt[0]}</text><text x="44" y="36" font-size="7.5" fill="#2f5bff" text-anchor="middle" font-family="Inter,sans-serif">${bt[1]}</text><path d="M10 50 l14 -3 l10 2 l16 -5 l10 2 l18 -7" stroke="#16a34a" stroke-width="2" fill="none"/></g>`;
+ v+=`<g transform="translate(${t===0?204:150} 70) rotate(-2)"><rect width="88" height="56" rx="3" fill="#fff" stroke="#2b2140" stroke-width="3"/><text x="44" y="20" font-size="11" font-weight="800" fill="#e8452c" text-anchor="middle" font-family="Rubik,sans-serif">${bt[0]}</text><text x="44" y="36" font-size="7.5" fill="#2f5bff" text-anchor="middle" font-family="Rubik,sans-serif">${bt[1]}</text><path d="M10 50 l14 -3 l10 2 l16 -5 l10 2 l18 -7" stroke="#16a34a" stroke-width="2" fill="none"/></g>`;
  /* pankart */
  const bn=popped?'SATILIK: TECRÜBELİ PUF':BANNER[t];
- v+=`<g transform="translate(8 3)"><path d="M0 0 H${t===0?178:280} L${t===0?174:276} 9 L${t===0?178:280} 18 H0 L4 9 Z" fill="${popped?'#888':'#ffc23c'}" stroke="#2b2140" stroke-width="2.5"/><text x="${t===0?89:140}" y="12.5" font-size="${t===0?6.6:7.6}" font-weight="800" fill="#2b2140" text-anchor="middle" font-family="Inter,sans-serif" textLength="${t===0?164:262}" lengthAdjust="spacingAndGlyphs">${bn}</text></g>`;
+ v+=`<g transform="translate(8 3)"><path d="M0 0 H${t===0?178:280} L${t===0?174:276} 9 L${t===0?178:280} 18 H0 L4 9 Z" fill="${popped?'#888':'#ffc23c'}" stroke="#2b2140" stroke-width="2.5"/><text x="${t===0?89:140}" y="12.5" font-size="${t===0?6.6:7.6}" font-weight="800" fill="#2b2140" text-anchor="middle" font-family="Rubik,sans-serif" textLength="${t===0?164:262}" lengthAdjust="spacingAndGlyphs">${bn}</text></g>`;
  /* televizyon */
  v+=`<g transform="translate(300 28)"><rect x="-3" y="-3" width="92" height="60" rx="7" fill="#1a1a22" stroke="#2b2140" stroke-width="3"/><rect x="3" y="3" width="80" height="48" rx="3" fill="#0f2a5c"/><path d="M36 57 L30 66 M50 57 L56 66" stroke="#2b2140" stroke-width="3"/><circle cx="80" cy="0" r="2" fill="#e8452c" class="ofled"/></g>`;
  /* zemin */
@@ -65,13 +65,13 @@ function office(s,o){
  if(gpu>0){
   const nr=Math.min(3,1+Math.floor(Math.log10(Math.max(1,gpu))/1.5));
   for(let r=0;r<nr;r++){const x=360-r*26;v+=`<g transform="translate(${x} 96)"><rect width="22" height="84" rx="3" fill="#2a2d3a" stroke="#2b2140" stroke-width="2.5"/>${[...Array(8)].map((_,i)=>`<rect x="3" y="${5+i*10}" width="16" height="6" rx="1" fill="#3c4152"/><circle cx="16" cy="${8+i*10}" r="1.6" fill="${i%3?'#36c26b':'#38bdf8'}" class="ofled" style="animation-delay:-${(i*.37+r*.21).toFixed(2)}s"/>`).join('')}</g>`}
-  if(gpu>2000)v+=`<text x="330" y="92" font-size="7" fill="#fff" font-family="Inter,sans-serif" text-anchor="middle" opacity=".8">sıcak · dokunma</text>`;
+  if(gpu>2000)v+=`<text x="330" y="92" font-size="7" fill="#fff" font-family="Rubik,sans-serif" text-anchor="middle" opacity=".8">sıcak · dokunma</text>`;
  }
  /* aksesuarlar */
- if(t===0){v+=`<g transform="translate(176 172)"><rect width="46" height="6" rx="2" fill="#7a5130"/><path d="M6 6 V32 M40 6 V32" stroke="#5a3a20" stroke-width="4"/>${svgImg('dolma',8,-26,30)}</g><path d="M40 232 q20 -10 40 4 t40 -2" stroke="#ff8a3c" stroke-width="4" fill="none"/><text x="60" y="246" font-size="7" fill="#2b2140" font-family="Inter,sans-serif">uzatma kablosu ×7</text>`}
- if(t>=1&&!popped)v+=`<g transform="translate(20 168)"><rect width="22" height="34" rx="4" fill="#d9e6f2" stroke="#2b2140" stroke-width="2.5"/><rect x="4" y="5" width="14" height="10" rx="2" fill="#2b2140"/><text x="11" y="28" font-size="5" text-anchor="middle" fill="#2b2140" font-family="Inter,sans-serif" font-weight="700">KAHVE</text></g>`;
+ if(t===0){v+=`<g transform="translate(176 172)"><rect width="46" height="6" rx="2" fill="#7a5130"/><path d="M6 6 V32 M40 6 V32" stroke="#5a3a20" stroke-width="4"/>${svgImg('dolma',8,-26,30)}</g><path d="M40 232 q20 -10 40 4 t40 -2" stroke="#ff8a3c" stroke-width="4" fill="none"/><text x="60" y="246" font-size="7" fill="#2b2140" font-family="Rubik,sans-serif">uzatma kablosu ×7</text>`}
+ if(t>=1&&!popped)v+=`<g transform="translate(20 168)"><rect width="22" height="34" rx="4" fill="#d9e6f2" stroke="#2b2140" stroke-width="2.5"/><rect x="4" y="5" width="14" height="10" rx="2" fill="#2b2140"/><text x="11" y="28" font-size="5" text-anchor="middle" fill="#2b2140" font-family="Rubik,sans-serif" font-weight="700">KAHVE</text></g>`;
  if(t>=2&&!popped)v+=`<ellipse cx="36" cy="234" rx="22" ry="12" fill="#ff5a8a" stroke="#2b2140" stroke-width="2.5"/><g transform="translate(330 222)"><rect width="56" height="26" rx="3" fill="#16a34a" stroke="#2b2140" stroke-width="2.5"/><path d="M28 0 V26" stroke="#fff" stroke-width="2"/><circle cx="12" cy="-6" r="3" fill="#fff" stroke="#2b2140" stroke-width="1.5"/></g>`;
- if(t>=3&&!popped)v+=`<g transform="translate(240 176)"><rect width="18" height="30" rx="8" fill="#c7f0d8" stroke="#2b2140" stroke-width="2.5"/><text x="9" y="20" font-size="4.6" text-anchor="middle" fill="#2b2140" font-family="Inter,sans-serif" font-weight="700">KOMBU</text></g>`;
+ if(t>=3&&!popped)v+=`<g transform="translate(240 176)"><rect width="18" height="30" rx="8" fill="#c7f0d8" stroke="#2b2140" stroke-width="2.5"/><text x="9" y="20" font-size="4.6" text-anchor="middle" fill="#2b2140" font-family="Rubik,sans-serif" font-weight="700">KOMBU</text></g>`;
  /* çalışanlar */
  /* çalışanlar: sen + gerçekten işe aldıkların, her biri kendi masasında */
  const slots=t===0?[[250,188],[316,188],[200,214]]:[[110,186],[176,186],[242,186],[308,186],[78,216],[144,216],[210,216],[276,216]];
@@ -85,11 +85,11 @@ function office(s,o){
   v+=`<g class="ofw${zz?' slp':''}" style="animation-delay:-${(i*.6).toFixed(1)}s">${nested(toonSVG(cfg,zz?'calm':i%3===1?'grin':undefined),x-26,y-48,50)}</g>`;
   v+=`<g transform="translate(${x-28} ${y})"><rect width="56" height="8" rx="2" fill="${t===0?'#7a5130':'#f4f4f6'}" stroke="#2b2140" stroke-width="2.5"/><path d="M5 8 V30 M51 8 V30" stroke="#2b2140" stroke-width="3"/><rect x="30" y="-15" width="22" height="14" rx="2" fill="#1d1d26" stroke="#2b2140" stroke-width="2"/><rect x="32" y="-13" width="18" height="10" fill="${i%2?'#38bdf8':'#a78bfa'}" class="ofscr"/><path d="M41 -1 V1" stroke="#2b2140" stroke-width="2"/></g>`;
   const lb=c.me?'SEN':(c.p.n||'').toUpperCase().slice(0,8);
-  tags+=`<g transform="translate(${x} ${y+21})"><rect x="-20" y="-7" width="40" height="11" rx="5" fill="${c.me?'#ff5a3c':'#fff'}" stroke="#2b2140" stroke-width="1.5"/><text y="1.5" font-size="6.5" font-weight="800" text-anchor="middle" fill="${c.me?'#fff':'#2b2140'}" font-family="Inter,sans-serif">${esc(lb)}</text></g>`;
-  if(zz)v+=`<text x="${x-2}" y="${y-44}" font-size="9" font-weight="800" fill="#5b4bff" class="ofz" font-family="Inter,sans-serif">Zzz</text>`;
+  tags+=`<g transform="translate(${x} ${y+21})"><rect x="-20" y="-7" width="40" height="11" rx="5" fill="${c.me?'#ff5a3c':'#fff'}" stroke="#2b2140" stroke-width="1.5"/><text y="1.5" font-size="6.5" font-weight="800" text-anchor="middle" fill="${c.me?'#fff':'#2b2140'}" font-family="Rubik,sans-serif">${esc(lb)}</text></g>`;
+  if(zz)v+=`<text x="${x-2}" y="${y-44}" font-size="9" font-weight="800" fill="#5b4bff" class="ofz" font-family="Rubik,sans-serif">Zzz</text>`;
  }
  v+=tags;
- if(crew.length>nw)v+=`<g transform="translate(352 210)"><circle r="18" fill="#5b4bff" stroke="#2b2140" stroke-width="2.5"/><text y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif">+${crew.length-nw}</text></g>`;
+ if(crew.length>nw)v+=`<g transform="translate(352 210)"><circle r="18" fill="#5b4bff" stroke="#2b2140" stroke-width="2.5"/><text y="5" font-size="13" font-weight="800" text-anchor="middle" fill="#fff" font-family="Rubik,sans-serif">+${crew.length-nw}</text></g>`;
  if(popped)v+=`<g transform="translate(250 188)"><rect width="34" height="26" fill="#d8b27a" stroke="#2b2140" stroke-width="2.5"/><path d="M0 8 H34" stroke="#2b2140" stroke-width="2"/><rect x="40" y="6" width="30" height="20" fill="#d8b27a" stroke="#2b2140" stroke-width="2.5"/></g>`;
  v+=`</svg>`;
  /* televizyon yazısı (HTML, kayar haber) */
