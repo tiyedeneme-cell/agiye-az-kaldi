@@ -439,3 +439,19 @@ Tiyee: "Ama görünümü vs hiç değişmemiş", "Belgedeki şeyleri tamamen yap
 - P1-06: ilk model tavanı yalnız kalite 10'un altındaysa, 3,8. Yayın ekranında "Yorum ortalaması" ayrı satır.
 - P1-12: ay raporu çıkarken haftalık not ayrı bildirim olarak gösterilmez.
 - index.html'deki bütün js ve css bağlantılarına `?v=0.10.2`: tarayıcı eski dosyayı tutmaz.
+
+### Deney 16: arayüz taslağı birebir (v0.10.3, 18.12.2026)
+
+Tiyee: "Benim belgedeki ilettiklerim daha farklı ve orada garaj veya ofis görünümü vs. Ve daha açık renkler", "sunucu kısmının bulunduğu ekranı da getir". AGI-Arayuz.html'in CSS'i, renkleri, yazı tipleri, kutu yapısı ve garaj çizimi ekran ekran oyuna kondu. Mekanik Deney'in aynısı.
+
+- Yeni dosya `js/arayuz.js`, taslak.js'ten sonra yüklenir. `?eski=1` eski görünümü açar. Siyabend'in dosyalarından hiçbiri silinmedi.
+- Her zaman açık renk: cihaz koyu modda olsa da taslağın kâğıt beyazı (#f6f5fa), mor (#5543d6), mürekkep (#252039).
+- Ofis taslaktaki gibi: solda garaj sahnesi (sonraki ofislerde oyunun ofis çizimi aynı çerçevede), altında Aile, İtibar, İnanç; proje kutusu ("İlk modelin", makine eğitimi x / y işlem, ✓ Araştırma ✓ Mühendislik, Ayrıntı); kurucunun saati; önündeki dört hafta. Sağda ana düğme, aile mesajı, çalışma tempon, nakit planı, Kaan Hoca'nın notu.
+- Sunucu yine kendi sekmesinde (altı sekme). Başında taslağın sunucu kutusu: eğitim hızı, talep, hizmet alan, kapasite.
+- Proje "Atölye · Projeler", Ekip "Kurucu ve ekip · Kim ne yapıyor?" (kurucu kutusu ve tempo), Kasa "Aylık görünüm · Kasa" (kullanılabilir para, gider kalemleri, sonraki hesap kesimi), Dünya "Kararlar ve haberler · Dünya" (sağda gelen kutusu).
+- Yüz çizimleri taslağın portreleri (aile, Kaan, kurucu). Oyunun diğer kartları taslağın beyaz kutularıyla aynı görünümde altta duruyor.
+- Kendi dosyam js/tema.js (tema seçici denemesi) silindi, hiç yayına çıkmadı.
+
+**Taslaktan farklar:** altı sekme (Sunucu Tiyee isteğiyle ayrı); ana düğme oyunda zamanı başlatır ve durdurur, taslaktaki gibi haftayı tek tek ilerletmez; "Haftanın sorusu" kutusu yok, oyunda kararlar olay olarak gelir; ölçüler yalnız Ofis'te görünür (taslaktaki gibi).
+
+**Sonuç:** qc12 (qc11'in 6 sekmeli hali) 37/37 geçti, jsdom'da altı sekme 360, 800, 1200 px'te hatasız çizildi. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.
