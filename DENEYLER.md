@@ -359,3 +359,65 @@ Açılmamış şey hiç görünmez (kilitli düğme olarak bile). Eski kayıtlar
 - Bulut 2,5 bin $/ay (önce 6,5). Kendi kasan kendini buluta göre ~4 ayda, kurumsal kart ~1 yılda öder.
 - Kurumsal kartlar (G100) TF başına kasadan 3 kat pahalı. Tek avantajları dar yere çok güç sığdırmak.
 
+
+### Deney 12: aile, olay temposu, zar
+**Sorun (oyuncu):** "Aile çok darlıyor. Olaylar oyunun başında üst üste geliyor ve çok kesiyor. 3–4 saatlik cezalar bir şey katmıyor. Zar atma kısmı anlaşılmıyor." Ayrıca "garajdan taşındık, 🔥 neden hâlâ −1?"
+
+**Değişenler:**
+- **🏠 Aile:** Normal tempo 🏠 −1 → 0 (yalnız mesai yorar). Ret seçenekleri daha az acıtır (ör. "Baba, şu an olmaz" −9 → −6, "Sonra arasam" −6 → −3). Garajda 24 haftada en düşük 🏠 26–35 → 51–57.
+- **Saat:** olaylarda 🕐 8'den küçük etki kalmadı. Ya bir gün alır (🕐 −8) ya hiç almaz (kahvaltı, doğum günü artık yalnız 🏠).
+- **Olay temposu:** en dışta yeni bir `weekTick` sarmalı. Kriz, kurtarma, yayın ve açılış olayları hemen gelir. Gerisi sıraya (`evB`) girer ve ancak iki hafta sessiz geçince biri gelir. Aynı hafta açılan şeyler Kaan'ın tek konuşmasında. İkilemler 3. haftadan başlar, en az 3 hafta arayla. Önceden kaybolan açılış notları (iş sırası, tempo) artık görünüyor. Sonuç: 24 haftada ~14–16 konuşma, haftada en çok bir.
+- **Zar:** şansa bağlı seçenekte her sonuç bir satır: `⚄⚅ → 🗣️ +6 🔥 +4`, `⚀–⚃ → 🗣️ −15 🔥 −4`. Seçince gerçekten bir d6 atılır ve sonucu gelen yüz belirler (önizleme altı yüzü tek tek dener). İhtimaller altıda birin katlarına yuvarlandı (%60 → 4/6, %40 → 2/6). Animasyon: zar takla atar, ışık satırlar arasında gezip yavaşlar ve gelen yüzün satırında durur, sonra hikâye gelir (~2 sn, dokununca atlanır). İlk zarlı seçimde Kaan bir kez söyler.
+- **🔥:** haftalık −1 yalnız garajda ("⏳ Garajda bir hafta daha"); taşınınca durur. Para bitmek üzereyken −2 her yerde.
+
+**Yan etki:** ikilem azaldığı için garajda 🔥 daha düşük bitiyor; "1 kasa" ve "önce Minik" stratejilerinde iflas 1→3 ve 0→3 / 12.
+
+### Deney 13: her paranın bedeli (ekonomi)
+**Sorun (oyuncu):** "Rastgele bütün işleri yaparak, hiçbir karar vermeye gerek kalmadan inanılmaz para kasılıyor." Kuzen Mart 2027'de haftada 524 bin $ kazanıyordu: ücretli ürün, bütün araştırmalar, bir yayın.
+
+**Ölçüm:** `tools/sim_ekonomi.js` (yeni): botlar 2–4 yıl oynar, para kaynakları ayrı sayılır. Dört bedelsiz kazanç vardı:
+- Holdinge sunum 🕐 40 · 7,5 bin $ = 188 $/saat; öbür işler 11–16 $/saat. Ayrıca yan iş listesi her ay en iyi ödeyen işi zorla koyuyordu: sunum 2 yılda 16 kez, 108 bin $.
+- Ücretli fiyat her durumda en iyisiydi: ücretsiz+Pro kitlesinin %32'si 6 $ ödüyordu. Aynı ürünün geliri ücretsiz+Pro'nun 4,4 katı.
+- Kullanıcı başı sunucu yükü neredeyse sıfırdı; gelir büyürken gider büyümüyordu.
+- Pazar kendiliğinden ×45–147 büyüyor, ürün çıktığı günkü puanıyla para basmaya devam ediyordu.
+
+**Değişenler** (hedefler `design/balance/ekonomi.md`):
+- Yan iş: sunum 🕐 80 · 2,4 bin $, holding 4,8 bin $, banka botu 9 bin $, belediye 20 bin $, telekom 60 bin $. Saat başı 11–16 → 30 → 40–45 $. En iyi iş artık her ay garanti gelmez.
+- Ücretli ürünü ücretsiz+Pro kitlesinin %6'sı alır: iki fiyat aşağı yukarı aynı parayı getirir (Mart 2027: 70 / 84 bin $/hf). Ücretsiz+Pro 13 kat kullanıcı getirir ama 13 kat makine ister.
+- Kullanıcı başı makine yükü ×4 (bulutta ~0,25 $/👥/ay).
+- Ürünün puanı rakip ilerledikçe erir: çıktığı gün en iyi rakip 52, bugün 60 ise ×0,87. Güncelleme yeniden hizalar.
+- Model API'si kullanıcı başı 0,35 → 1,5 $.
+
+**Sonuç (4 yıl, 12 oyun):** odaklı oyuncu 13,8–22,6 Mn $ yerine 61–222 bin $; rastgele oyuncunun yarısı batıyor (önce 0–1/12). Perde 1 (ilk 24 hafta) iflasları aşağı yukarı aynı; sunum 16. haftadan sonra geldiği için SohbetGPT gününe yan işle gelenlerin kasası biraz düştü.
+
+**Simülasyon hatası:** botlar seçeneğin `req` şartına bakmıyordu ("Hala'yı ara +8 bin $" dört kez seçiliyordu). `sim_perde1.js` de düzeltildi.
+
+### Deney 14: tasarım raporu, yönetim kademesi, mevsim sahneleri (v0.10.1, 18.12.2026)
+Deney 13'ün üstüne eklendi. Deney 12'nin aile, olay temposu ve zarı, Deney 13'ün ekonomisi, iPhone şakası, çubuklar, haftalık kasa metni ve 40 saat düzeni olduğu gibi kaldı.
+
+**Tasarım ve test raporundan düzeltilenler:**
+- Kredi ve her eylemden sonra kayıt; sekme kapanırken de kayıt. Yarım kalan olay yeniden yüklemede geri gelir. Çift dokunma bir kez sayılır.
+- `d_kahvalti` artık hiçbir işte boş satır göstermez.
+- Olay seçeneklerinde sayıya dökülmeyen etki "—" yerine seçeneğin kısa açıklamasını gösterir.
+- Hala sorusu 0. haftada gelmez. Yorumlarda aynı isim iki kez çıkmaz, puan kutusunun adı "Oyun puanı".
+- Ürün geliri yalnız hizmet verilen kullanıcıdan gelir. Gelir ve gider haftalık birikir, ay sonunda kesilir: 8. haftadaki kira ve 4. haftada kapatılan bulut eksik hesaplanmaz.
+- Teşvik, evrak işi bitmeden ödenmez.
+- 320–419 px telefonda saat ve kasa kutuları ikinci satıra iner.
+- Aylık rapor ile kısa not üst üste binmez (bildirim sırası).
+- Sunucu sekmesindeki teslim süresi, siparişin gerçek süresini gösterir (SohbetGPT gününden sonra ×1,5 dahil).
+- Yardım, ilk üründen önce tek odak ister.
+- Cumartesi sahnesinde madenci kasası yoksa baba uzatma kablosunu sorar.
+
+**Arayüz taslağından:** Inter ve Space Grotesk yazı tipleri, yeni renkler, 620–899 px arası iki sütun, kasa kutusuna dokununca 📅 ödeme takvimi (önümüzdeki dört hafta, ay sonu faturası, kaç hafta yeteceği). Üst şerit Deney'deki gibi `±$/hf` gösterir; "kaç hafta yeter" yalnız takvimde.
+
+**Yönetim kademesi (Tiyee: "işe almayla uğraşmayım"):** sen CEO'sun. Ekip sekmesinde 5 koltuk: İK (2 çalışan), CTO (3), COO (3 + model), CPO (4), CMO (4). İK her ay plana göre 1–2 kişi alır, para 6 ay yetmeyecekse almaz. CTO kendi ekibine %15 güç verir ve araştırma boşsa en ucuzunu başlatır (SohbetGPT gününden sonra). COO bulut kiralar ya da bırakır. CPO tasarım +%15, bakım −%20. CMO tanıtım +%25. Maaşlar zamanla artar.
+
+**Mevsim sahneleri:** SohbetGPT gününden sonra, ikilemler bittiğinde 16 kısa sahne. Deney 12'nin olay sırasına girer: sırada bekleyen olay varken yenisi seçilmez. Aynı kişi ya da iki duygusal sahne art arda gelmez, aralarında en az 3 hafta var. Etkiler `eff()` ile çubuklara işler. 3–6 hafta sonra yanıt gelir: aileden gelen aile grubuna, diğerleri 💬 Mesajlar'a. Yeni kişiler: Mehmet Abi, Selin (muhabir).
+
+**İlk iflasta garaja dönüş:** 3 ay eksi kasadan sonra bir kez (acil olay, sıra beklemez): kasa 4,8 bin $, borç 0, pay %40, ekip, kira ve ek makineler gider, modeller ve ürünler kalır. İkinci iflasta oyun biter.
+
+**Kayıt:** anahtar `agi_v9` kaldı; eski kayıtlar yeni alanlar eklenerek açılır.
+
+**Sonuç:** `tools/sim_perde1.js` ve `tools/sim_ekonomi.js` önceki sürümle aynı aralıkta (rastgelelik farkı kadar). life.js ve mgmt.js yüklü ek simülasyonda iflas sayısı garaja dönüş yüzünden azaldı.
+
+**Yapılmayanlar:** raporun P2-14 önerisi (iPhone şakasını "Banka uygulaması bakımda" gibi geri alınabilir bir şakayla değiştirmek) uygulanmadı; Siyabend'in şakası kaldı. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.

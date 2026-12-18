@@ -15,7 +15,7 @@ function bot(){
  const log={crash:0,tuk:0,baba:0,itbDip:0,dip:0,dl:0,locked:0,ds:[],gigA:0,gigK:0,min:{aile:100,itb:100,inc:100},ev:[]};
  const ev=id=>{log.ev.push(id);if(id==='cokme')log.crash++;if(id==='tukenme')log.tuk++;if(id==='baba')log.baba++;if(id==='itbDip')log.itbDip++;if(id==='dip')log.dip++;if(id.startsWith('d_'))log.dl++;
   const E=EV[id];if(!E)return;s.seen[id]=s.w;try{if(typeof E.lines==='function')E.lines(s)}catch(e){}
-  const ch=(E.ch||[]).filter(c=>{let lk=null;try{lk=c.lock?c.lock(s):null}catch(e){}if(lk)log.locked++;return !lk});
+  const ch=(E.ch||[]).filter(c=>{try{if(c.req&&!c.req(s))return false}catch(e){return false}let lk=null;try{lk=c.lock?c.lock(s):null}catch(e){}if(lk)log.locked++;return !lk});
   let c=ch[0];
   if(id==='dip')c=ch.find(c=>!/Kabul/.test(c.t))||c;
   else if(st.dl==='rnd'&&ch.length)c=ch[Math.floor(rnd()*ch.length)];
