@@ -8,7 +8,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null
 function save(){if(S&&!S.ended)ls(KEY,JSON.stringify(Object.assign({},S,{run:false})));else if(S&&S.ended)ls(KEY,null)}
 function saveCfg(){ls(CKEY,JSON.stringify(CFG))}
 function loadCfg(){try{Object.assign(CFG,JSON.parse(ls(CKEY)||'{}'))}catch(e){}A.mus=CFG.mus;A.sfx=CFG.sfx}
-function loadGame(){try{const x=JSON.parse(ls(KEY)||'null');if(x&&x.v===9&&!x.ended)return x}catch(e){}return null}
+function loadGame(){try{const x=JSON.parse(ls(KEY)||'null');if(x&&x.v===9&&!x.ended){if(G.lifeInit)G.lifeInit(x);return x}}catch(e){}return null}
 
 function bar(v,max,col,h){const p=clamp(v/(max||1),0,1)*100;return `<div class="bar${h?' '+h:''}"><i style="width:${p.toFixed(1)}%;background:${col||'var(--co)'}"></i></div>`}
 function btn(a,v,t,cls,dis,title){return `<button class="b ${cls||''}" data-a="${a}"${v!==undefined&&v!==null?` data-v="${esc(v)}"`:''}${dis?' disabled':''}${title?` aria-label="${esc(title)}"`:''}>${t}</button>`}
@@ -16,11 +16,36 @@ const CL=n=>'\u0001'+n;
 function card(h,body,cls,id){return `<section class="card ${cls||''}"${id?` id="${id}"`:''}>${h?`<h2>${h}</h2>`:''}${body}</section>`}
 function row(ic,t,d,right,cls){return `<div class="row ${cls||''}">${ic?`<div class="ic">${ic}</div>`:''}<div class="rt"><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div>${right?`<div class="rr">${right}</div>`:''}</div>`}
 function ln(a,b,cls){return `<div class="ln"><span>${a}</span><b class="${cls||''}">${b}</b></div>`}
-let tt;function toast(m,tone){const e=$('#toast');e.textContent=m;e.className='on '+(tone||'');clearTimeout(tt);tt=setTimeout(()=>e.className='',3000)}
+/* v0.10: tek seferde tek bildirim. Ay raporu şeridi açıkken bildirim sırada bekler, üst üste binmez */
+let tt,TQ=[];function toast(m,tone){TQ.push([m,tone]);if(TQ.length>2)TQ.splice(0,TQ.length-2);if(!tt)toastNext()}
+function toastNext(){const e=$('#toast');if(!e)return;const rb=document.getElementById('repb');if(rb&&rb.className==='on'){tt=setTimeout(toastNext,600);return}
+ const x=TQ.shift();if(!x){tt=null;e.className='';return}e.textContent=x[0];e.className='on '+(x[1]||'');tt=setTimeout(()=>{e.className='';tt=setTimeout(toastNext,250)},2600)}
 function confetti(n){const fx=$('#fx');const w=innerWidth;for(let i=0;i<(n||50);i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*w+'px';e.style.background=['#ff5a3c','#ffc23c','#2f5bff','#36c26b','#fff','#ec4899'][i%6];e.style.animationDelay=Math.random()*.7+'s';fx.appendChild(e);setTimeout(()=>e.remove(),2800)}}
 const sc1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 const sgn=x=>(x>=0?'+':'')+money(x);
 function months(x){if(x>=99)return 'kârdasın';if(x>=24)return '2 yıldan fazla';return (x<1?'1 aydan az':Math.floor(x)+' ay')}
+/* v0.10: kasa satırı: aylık fark ve kaç hafta yeteceği. hafta = kasa × 4 ÷ aylık açık */
+function netM(s){return monthRev(s)-monthCost(s).total}
+function rwWeeks(s){const n=netM(s);return n>=0?99:Math.max(0,Math.floor(Math.max(0,s.cash)*WPM/(-n)))}
+function cashLine(s){const n=netM(s),k=rwWeeks(s);return `${n>=0?'+':'−'}${money(Math.abs(n))}/ay · ${k>=99?'kârdasın':k+' hafta'}`}
+/* önündeki dört hafta: neyin ne zaman biteceği, hesap kesimi */
+function calWeeks(s){const L=[];
+ for(let i=1;i<=WPM;i++){const it=[];
+  for(const d of s.deliv)if(d.left===i)it.push(`🚚 ${d.n} × ${byId(HW,d.id).n}`);
+  if(s.gig&&s.gig.left===i){const g=byId(GIGS,s.gig.id);it.push('💼 Yan iş biter'+(g&&g.pay?' · +'+money(gigPay(s,g)):''))}
+  for(const p of [s.mp,s.pp])if(p&&p.phase!=='hazir'&&weeksLeft(s,p)===i)it.push(p.kind==='model'?'🧠 Model hazır':'📦 Ürün hazır');
+  const rc=s.res.cur&&rNode(s.res.cur);if(rc&&resWk(s,rc)===i)it.push('🔬 Araştırma biter');
+  for(const k in s.grants){const g=s.grants[k];if(g.wait===i)it.push('🏛️ Destek kararı')}
+  if((s.w+i)%WPM===0)it.push('🧾 Hesap kesimi');
+  L.push({w:s.w+i,it})}
+ return L}
+function billInfo(s){const k=WPM-s.w%WPM,a=s.acc||{rev:0,br:{total:0}},r=monthRev(s),c=monthCost(s).total;
+ const rev=a.rev+k*r/WPM,cost=(a.br.total||0)+k*c/WPM;return {k,rev,cost,after:s.cash+rev-cost}}
+function calHTML(s){return `<div class="sched">${calWeeks(s).map(x=>`<div class="${x.it.length?'mk':''} ${x.it.some(t=>t.startsWith('🧾'))?'bill':''}"><b>${esc(dateStr(x.w).split(' ')[0].slice(0,3))} · ${x.w%WPM+1}. hf</b>${x.it.length?x.it.map(t=>`<span>${esc(t)}</span>`).join(''):'<span class="mut">Serbest</span>'}</div>`).join('')}</div>`}
+G.netM=netM;G.rwWeeks=rwWeeks;G.calWeeks=calWeeks;G.billInfo=billInfo;
+/* aile, itibar, inanç */
+function inboxCard(s,n){const I=(s.inbox||[]).slice(0,n);if(!I.length)return '';return card('💬 Mesajlar',I.map(m=>`<div class="msg ${['baba','anne','hala','ozan','cem'].includes(m.who)?'fam':''}">${P(m.who,s)}<div><b>${esc(nm(m.who))} <small>${s.w-m.w<1?'bu hafta':(s.w-m.w)+' hf önce'}</small></b><p>${esc(m.t)}</p>${m.d?`<small class="pos">${esc(m.d)}</small>`:''}</div></div>`).join(''),'inbox')}
+G.inboxCard=inboxCard;
 function staffToon(p,cls){return `<span class="por ${cls||''}" style="--pc:${['#ffd9a8','#cfe3ff','#d9f2df','#ffe0ec','#ece4ff'][p.look%5]}">${toonSVG(workerCfg(p.look),'grin')}</span>`}
 G.staffToon=staffToon;
 const awTxt=a=>'%'+(a<10?sc1(a):Math.round(a));
@@ -31,7 +56,7 @@ function renderTop(){
  const s=S,dl=s.deliv.reduce((a,d)=>a+d.n,0),nx=s.deliv.slice().sort((a,b)=>a.left-b.left)[0];
  const rw=runway(s);
  $('#top').innerHTML=`<div class="lg">${logo(s.co.logo,s.co.name)}</div><div class="tn"><b>${esc(s.co.name)}</b><span>${weekStr(s.w)}</span></div>
- ${s.models.length&&a1ok(s)?`<button class="truck rsc" data-a="rpop" aria-label="Araştırma">🔬<em>${s.res.cur?pct(s.res.acc/rNode(s.res.cur).c):'!'}</em></button>`:''}${dl?`<button class="truck dlv" data-a="dpop" aria-label="Yoldaki kargolar">🚚<em>${num(dl)}</em><small>${nx.left} hf</small></button>`:''}<button class="tc ${s.cash<0?'neg':''}" id="cashBox" data-a="tab" data-v="para" aria-label="Para"><b>${money(s.cash)}</b><span class="${rw<3?'warn':''}">${rw>=99?'kârdasın':'paran '+months(rw)+' yeter'}</span></button>
+ ${s.models.length&&a1ok(s)?`<button class="truck rsc" data-a="rpop" aria-label="Araştırma">🔬<em>${s.res.cur?pct(s.res.acc/rNode(s.res.cur).c):'!'}</em></button>`:''}${dl?`<button class="truck dlv" data-a="dpop" aria-label="Yoldaki kargolar">🚚<em>${num(dl)}</em><small>${nx.left} hf</small></button>`:''}<button class="tc ${s.cash<0?'neg':''}" id="cashBox" data-a="cal" aria-label="Ödeme takvimi"><b>${money(s.cash)}</b><span class="${rw<3?'warn':''}">${rw>=99?'kârdasın':'paran '+months(rw)+' yeter'}</span></button>
  <button class="b ico" data-a="menu" aria-label="Menü"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`;
  const u=users(s);
  $('#kpis').innerHTML=`<div class="pill"><i>👥</i><b>${num(u)}</b><span>Kullanıcı</span></div><div class="pill"><i>⭐</i><b>${awTxt(s.aware)}</b><span>Bilinirlik</span></div><div class="pill ${s.model&&s.model.q<rivalTop(s)*.6?'lo':''}"><i>🧠</i><b>${s.model?s.model.q:'–'}<small>/${Math.round(rivalTop(s))}</small></b><span>Model puanı</span></div>`;
@@ -71,7 +96,8 @@ function renderPlay(){
  const s=S;if(!s)return;const e=$('#endBtn');
  e.classList.toggle('run',!!s.run);
  const P2=projs(s).filter(p=>p.phase!=='hazir');
- const st=P2.length?P2.map(p=>(p.kind==='model'?'Model':'Ürün')+': '+PHN[p.phase].toLowerCase()).join(' · '):'Ekip bekliyor';
+ const st=P2.length?P2.map(p=>(p.kind==='model'?'Model':'Ürün')+': '+PHN[p.phase].toLowerCase()+' ~'+weeksLeft(s,p)+' hf').join(' · '):'Ekip bekliyor';
+ const rp=!s.run&&readyP(s);if(rp){e.innerHTML=`<span>🚀 Yayın onayı ver</span><small>${esc(projName(s,rp))} hazır · ${weekStr(s.w)}</small>`;return}
  e.innerHTML=s.run?`<span>⏸ Durdur</span><small>Zaman akıyor · ${weekStr(s.w)}</small>`:`<span>▶ Zamanı başlat</span><small>${esc(st)} · ${weekStr(s.w)}</small>`;
 }
 G.renderPlay=renderPlay;
@@ -82,10 +108,11 @@ G.U=U;
 function renderNavLocks(){const s=S;if(!s)return;
  document.querySelectorAll('#nav button').forEach(b=>{const k=b.dataset.v;const lk=!U(s,k);b.classList.toggle('lk',lk);b.classList.toggle('nw',!lk&&!(s.tabSeen&&s.tabSeen[k])&&k!=='ofis'&&k!=='proje')})}
 /* v0.9.1: geniş ekranda 3 sabit sütun. Her sütunun görevi sabit, her biri kendi içinde kayar; içerik sütunlar arasında asla akmaz. */
-const WIDE=()=>innerWidth>=900;let COLSC={};
+const WIDE=()=>innerWidth>=900,MID=()=>innerWidth>=620&&innerWidth<900;let COLSC={};
 function layoutTab(h){
  const parts=h.split('\u0001');const cols=['','',''];let c=0;
  parts.forEach((x,i)=>{if(i>0){c=Math.min(2,Math.max(0,(+x[0]||1)-1));x=x.slice(1)}cols[c]+=x});
+ if(MID())return '<div class="mw cols c2">'+[cols[0]+cols[2],cols[1]].map((x,i)=>`<div class="col" data-c="${i}">${x}</div>`).join('')+'</div>';
  if(!WIDE())return '<div class="mw">'+cols.join('')+'</div>';
  return '<div class="mw cols">'+cols.map((x,i)=>`<div class="col" data-c="${i}">${x}</div>`).join('')+'</div>';
 }
@@ -113,7 +140,7 @@ function alerts(s){
  return L;
 }
 G.alerts=alerts;
-let LASTW=null;addEventListener('resize',()=>{const w=WIDE();if(LASTW!==null&&w!==LASTW&&S)render();LASTW=w});
+let LASTW=null;addEventListener('resize',()=>{const w=WIDE()?2:MID()?1:0;if(LASTW!==null&&w!==LASTW&&S)render();LASTW=w});
 function advice(s){
  const al=alerts(s).find(x=>x.tone==='bad'||x.id==='hazir');if(al)return al;
  if(!s.model&&!s.mp)return {t:'İlk işimiz: bir model eğitmek. Proje sekmesinde "Model eğit"e dokun.',tab:'proje',sel:'[data-a="newModel"]'};
@@ -143,11 +170,13 @@ function tOfis(){
  let h='';
  h+=CL(3);if(!CFG.kaanMute)h+=`<section class="adv">${P('kaan',s,'grin')}<div><b>Kaan Hoca <button class="mute" data-a="kaanMute" aria-label="Kaan Hoca'yı sustur">🔇 Sustur</button></b><p>${esc(ad.t)}</p>${ad.sel?btn('goTo',JSON.stringify({tab:ad.tab,sel:ad.sel,t:ad.t}),'Göster 👆','sm pri'):''}</div></section>`;
  else h+=`<p class="mut kmute">Kaan Hoca susturuldu. ${btn('kaanMute',null,'🔊 Konuşsun','sm ghost')}</p>`;
- if(al.length)h+=card('',alertHTML(al),'alc');
+ {let tp=0;const al2=al.filter(x=>x.tone!=='tip'||!tp++);if(al2.length)h+=card('',alertHTML(al2),'alc')}
  h+=moneySum(s,1);
+ h+=inboxCard(s,2);
  h+=CL(1)+`<div class="hero">${office(s)}</div>`;
- h+=`<p class="ofn"><b>${esc(O.n)}</b> · ${s.staff.length+1} kişi · ${MOOD(s.morale)}</p>`;
+ h+=`<p class="ofn"><b>${esc(O.n)}</b> · ${s.staff.length+1} kişi${s.exec&&Object.keys(s.exec).length?' · '+Object.keys(s.exec).length+' yönetici':''} · ${MOOD(s.morale)}</p>`;
  if(paceOn(s))h+=paceCtl(s);
+ h+=card('📅 Önündeki dört hafta',calHTML(s),'calc');
  h+=CL(2)+projCards(s,true);
  return h;
 }
@@ -199,11 +228,22 @@ function workCard(s){
  h+=paceCtl(s);
  return card('⚙️ Ekip gücü'+ib('wrk'),h+it('wrk','Yayındaki her ürün ekibin bir kısmını bakımda tutar. Mesai işi hızlandırır ama moral düşer; moral biterse insanlar istifa eder. Rahat tempo morali toplar ve daha az hata yapılır.'),'','workCard');
 }
+/* v0.10: yönetim şeması. Sen CEO'sun; direktörler ekipleri yönetir, İK işe alımı yapar */
+function bossOf(s,role){for(const k in EXEC)if(EXEC[k].roles&&EXEC[k].roles.includes(role)&&s.exec&&s.exec[k])return `${EXEC[k].k} ${esc(s.exec[k].n)}'a bağlı · `;return ''}
+function orgCard(s){
+ const seat=k=>{const E=EXEC[k],x=s.exec&&s.exec[k];const tm=E.roles?s.staff.filter(p=>E.roles.includes(p.role)).length:0;
+  if(x)return `<div class="seat on"><div class="st">${staffToon(x)}<div><b>${E.k} · ${esc(x.n)}</b><small>${esc(E.n)} · ${money(x.sal)}/ay${E.roles?` · ${tm} kişi`:''}</small></div></div><p class="mut">${esc(E.d)}</p>${k==='ik'?`<div class="seg s5 hrp">${Object.keys(HRPOL).map(h=>`<button class="${(s.hrPol||'denge')===h?'on':''}" data-a="hrPol" data-v="${h}">${HRPOL[h].n}</button>`).join('')}</div>`:''}${btn('execFire',k,'Görevden al','sm ghost')}</div>`;
+  const ok=E.req(s);return `<div class="seat ${ok?'':'lk'}"><div class="st"><span class="por eic">${E.ic}</span><div><b>${E.k} · boş koltuk</b><small>${esc(E.n)} · ~${money(Math.round(E.sal*(1+s.w/260)/50)*50)}/ay</small></div></div><p class="mut">${esc(ok?E.d:'🔒 '+E.lk)}</p>${ok?btn('execHire',k,'Ata','sm pri'):''}</div>`};
+ const n=s.exec?Object.keys(s.exec).length:0;
+ return card('🏢 Yönetim'+ib('org'),it('org','Sen CEO\'sun. Direktörler kendi ekiplerini güçlendirir ve bazı işleri senin yerine yapar: İK boş masalara işe alım yapar, CTO araştırma seçer, COO sunucuları ayarlar. Maaşları aylık gidere eklenir.')+
+  `<div class="org"><div class="seat ceo"><div class="st">${avatar(s.f.look,{mood:'grin'})}<div><b>CEO · ${esc(s.f.name)}</b><small>Kurucu · ${n?n+' direktör sana bağlı':'Şimdilik her işi sen yapıyorsun'}</small></div></div></div><div class="seats">${Object.keys(EXEC).map(seat).join('')}</div></div>`,'','orgCard');
+}
+G.orgCard=orgCard;
 function tEkip(){
  const s=S,O=OFFICES[s.office],nx=OFFICES[s.office+1];let h='';
- h+=CL(1)+workCard(s);
+ h+=CL(1)+orgCard(s)+workCard(s);
  h+=CL(2)+card(`Ekip <small>${s.staff.length}/${O.cap} masa</small>`,row(avatar(s.f.look,{mood:'grin'}),esc(s.f.name)+' <em>kurucu</em>','Sen: her işi biraz yaparsın. Maaş yok, sadece geçim: 1.200 $/ay.','')+
-  s.staff.map(p=>row(staffToon(p),`${esc(p.n)} <em>${ROLES[p.role].n}</em>`,`Yetenek ${p.sk}/10 · ${money(p.sal)}/ay · ${esc(p.q)}`,btn('fire',p.id,'Çıkar','sm ghost'))).join('')+
+  s.staff.map(p=>row(staffToon(p),`${esc(p.n)} <em>${ROLES[p.role].n}</em>`,`${bossOf(s,p.role)}Yetenek ${p.sk}/10 · ${money(p.sal)}/ay · ${esc(p.q)}`,btn('fire',p.id,'Çıkar','sm ghost'))).join('')+
   (s.staff.length?`<div class="tot"><span>Toplam maaş</span><b>${money(salaries(s))}/ay</b></div>`:''));
  const gain=c=>{const k=c.sk*.8*(.7+.5*s.morale/100);return c.role==='muh'?`+${sc1(k)} teknik`:c.role==='tas'?`+${sc1(k)} tasarım`:c.role==='ars'?`+${sc1(k*.6)} araştırma`:`+${sc1(k)} tanıtım`};
  h+=CL(3)+card('İş başvuruları'+ib('cand'),it('cand','Her ay yeni adaylar gelir. Maaşlar ay sonunda kasadan çıkar.')+s.cands.map(c=>row(staffToon(c),`${esc(c.n)} <em>${ROLES[c.role].n}</em>`,`⭐ ${c.sk}/10 · ${money(c.sal)}/ay · ${gain(c)}`,btn('hire',c.id,'İşe al','sm',s.staff.length>=O.cap))).join('')+(s.staff.length>=O.cap?`<p class="tag warn">Ofis dolu. Daha çok kişi için taşın.</p>`:''),'',"hireCard");
@@ -218,7 +258,7 @@ function tSunucu(){
  ${it('hes','1 TF yaklaşık 2.000 kullanıcıya cevap verir. Güç yetmezse site yavaşlar, kullanıcı gider.')}
  ${ln('Kullanıcılara giden',num(serveTF(s))+' TF')}${ln('Hizmet kalitesi',pct(sv),sv<.97?'neg':'pos')}${bar(sv,1,sv<.97?'var(--rd)':'var(--gr)','lg')}`,sv<.97&&users(s)>300?'hl':'');
  h+=card('Sunucu payı'+ib('pay'),`${it('pay','Eğitim sürerken gücün ne kadarı eğitime gitsin? Kalanı kullanıcılara cevap verir. Eğitim yokken gücün tamamı kullanıcılara gider.')}<div class="seg s3">${SHARES.map(x=>`<button class="${s.share===x.v?'on':''}" data-a="share" data-v="${x.v}">${x.n}<small>${x.d}</small></button>`).join('')}</div>`);
- h+=CL(2)+card('GPU satın al'+ib('gpu'),it('gpu','GPU kalıcıdır ama kargo ile gelir. Her GPU ayda barındırma ve elektrik parası ister.')+hwAvail(s).map(x=>{const pr=hwPrice(s,x);const ns=BUYN.filter(n=>n*pr<=Math.max(s.cash,pr)).slice(-3);return row(ICON('gpu'),esc(x.n),`${x.tf} TF · ${money(pr)} · kargo ~${x.wk} hafta · ${money(x.host)}/ay barındırma`,`<div class="stp wrap">${ns.map(n=>btn('buy',x.id+':'+n,'+'+n,'sm',s.cash<n*pr)).join('')}</div>`)}).join('')+
+ h+=CL(2)+card('GPU satın al'+ib('gpu'),it('gpu','GPU kalıcıdır ama kargo ile gelir. Her GPU ayda barındırma ve elektrik parası ister.')+hwAvail(s).map(x=>{const pr=hwPrice(s,x);const ns=BUYN.filter(n=>n*pr<=Math.max(s.cash,pr)).slice(-3);return row(ICON('gpu'),esc(x.n),`${x.tf} TF · ${money(pr)} · kargo ${(()=>{const a=dlvWk(s,x,ns[0]||1),b=dlvWk(s,x,ns[ns.length-1]||1);return a===b?a:a+'–'+b})()} hafta · ${money(x.host)}/ay barındırma`,`<div class="stp wrap">${ns.map(n=>btn('buy',x.id+':'+n,'+'+n,'sm',s.cash<n*pr)).join('')}</div>`)}).join('')+
   (s.deliv.length?`<h4>🚚 Yoldaki kargolar</h4>`+s.deliv.map(d=>ln(`${d.n} × ${byId(HW,d.id).n}`,`${d.left} hafta`)).join(''):''),'',"buyCard");
  h+=card('Bulut kirala'+ib('bul'),`${it('bul','Hemen gelir, ay ay ödenir, istediğin an bırakırsın. Ama pahalı.')}${row(ICON('cloud'),'Bulut paketi',`${CLOUD.tf} TF · ${money(CLOUD.p)}/ay · Şu an ${s.cloud} paket`,`<div class="stp">${btn('cloud','-1','−','sm ghost',s.cloud<=0)}${btn('cloud','1','+1','sm',s.cash<CLOUD.p)}</div>`)}`);
  h+=CL(3)+(G.HFT?kiraCard(s):'')+(G.HFT?'':card('Boştaki gücü kirala',row(ICON('cash'),'Boş GPU\'ları kiraya ver',`Kullanıcıya ve eğitime gitmeyen güç başka şirketlere kiralanır: ${money(RENT_TF)}/TF/ay. Şu an boşta ~${num(idleTF(s))} TF.`,btn('rentOut',null,s.rentOut?'Açık':'Kapalı','sm '+(s.rentOut?'':'ghost')))));
@@ -246,7 +286,7 @@ function tPara(){
  h+=CL(2)+(s.gig||(G.HFT&&s.kgig)?gigCard(s):'')+(G.HFT?gigList(s):card('💼 Yan işler'+ib('gig'),it('gig','Projeler sürerken ek iş alıp para kazanabilirsin. Aynı anda bir yan iş.')+s.gigs.map(id=>{const g=byId(GIGS,id);return row(ICON('pitch'),esc(g.n),`<b>${money(gigPay(s,g))}</b> · ${g.wk} hafta · ${g.minStaff?'bir çalışan gider':'sen yarı hızdasın'}`,btn('gig',id,'Al','sm',!!s.gig))}).join(''),'',"gigCard"));
  if(s.prods.some(p=>p.type!=='api'))h+=shadyCard(s);
  let f='';
- f+=row(P('hala',s),'Nermin Hala',s.hala?'Hala bir kez yardım etti. Bir daha istemek ayıp.':`Bir kez, ${money(halaAmt(s))}${G.HFT?' (ailenle aran ne kadar iyiyse o kadar)':''}. Karşılığında her ay arayacaksın.${G.HFT&&s.m4&&s.m4.aile<25&&!s.hala?' 🔒 Ailenle aran kötü, halan da duydu.':''}`,btn('halaAsk',null,'İste','sm ghost',!!s.hala||!s.seen.intro||(G.HFT&&s.m4&&s.m4.aile<25)));
+ f+=row(P('hala',s),'Nermin Hala',s.hala?'Hala bir kez yardım etti. Bir daha istemek ayıp.':`Bir kez, ${money(halaAmt(s))}${G.HFT?' (ailenle aran ne kadar iyiyse o kadar)':''}. Karşılığında her ay arayacaksın.${G.HFT&&s.m4&&s.m4.aile<25&&!s.hala?' 🔒 Ailenle aran kötü, halan da duydu.':''}`,btn('halaAsk',null,'İste','sm ghost',!!s.hala||s.seen.intro==null||(G.HFT&&s.m4&&s.m4.aile<25)));
  if(s.seen.tesvik!=null)f+=row(ICON('lobby'),'Yerli YZ Hamlesi',s.grants.yzh?(s.grants.yzh.wait>0?`Başvuru değerlendiriliyor: ${s.grants.yzh.wait} hafta`:'Teşvik alındı. Şart: 6 ayda en az 1 çalışan.'):'Başvurmadın.','');
  f+=row(ICON('lobby'),'TEKNOFON Ar-Ge desteği','12 ay boyunca ayda 4 bin $. Şart: en az 1 çalışan ve 6 aylık şirket.',s.grants.tf?`<span class="tag">${s.grants.tf.wait>0?s.grants.tf.wait+' hf':s.grants.tf.on?s.grants.tf.left+' ay':'bitti'}</span>`:btn('tfApply',null,'Başvur','sm',s.staff.length<1||s.w<24));
  f+=row(ICON('loan'),'Banka kredisi',`Aylık %3 faiz. Borç: ${money(s.loan)}. Çekebileceğin: ${money(loanCap(s))}`,`<div class="stp">${btn('loan',null,'Çek','sm ghost',loanCap(s)<=0)}${btn('repay',null,'Öde','sm ghost',s.loan<=0||s.cash<s.loan)}</div>`);
@@ -275,6 +315,7 @@ function tDunya(){
  const segs=SG.map(g=>{const sz=segSize(s,g.id),uu=su[g.id]||0;return `<div class="sgr"><i>${g.ic}</i><div><b>${esc(g.n)}</b><small><b>${num(uu)}</b> senin kullanıcın · toplam ${num(sz)} kişi</small>${bar(uu,sz,'var(--bl)','sm')}</div></div>`}).join('');
  h+=card('Topluluklar'+ib('top'),it('top','Topluluklar dünyada olan olaylarla ortaya çıkar. Her topluluk farklı bir şeye önem verir; ne istediklerini ürün çıkarıp yorumlardan öğrenirsin.')+segs+(hid?`<p class="mut">❓ ${hid} topluluk henüz ortaya çıkmadı.</p>`:''));
  if(hasC(s,'nefret'))h+=card(`${HATERS.ic} ${HATERS.n}`,`<div class="hatb"><b>${num(haters(s))}</b><span>kişi toplumda yapay zekâya karşı. Seni kullanmıyorlar ama her ürününe yorum yapıyorlar.</span></div><div class="mor"><span>Öfke</span>${bar(s.impact,100,'var(--rd)','sm')}</div>`,'hate');
+ h+=inboxCard(s,8);
  h+=CL(2)+card('Y akışı',s.yp.slice(0,8).map(y=>`<div class="yp"><div class="pp">${P(y.who,s)}</div><div><b>${esc(nm(y.who))}</b><p>${esc(y.t)}</p></div></div>`).join('')||'<p class="mut">Kimse senden bahsetmiyor. Henüz.</p>');
  h+=CL(3)+card('Rakipler'+ib('rak'),liveRivals(s).sort((a,b)=>b.q-a.q).map(r=>{const lr=s.rrel.find(x=>x.r===r.id);return row(rivalLogo(r.id,'rlg'),esc(r.n),`${esc(nm(r.ceo))} · son model: ${esc(r.model)}${lr?' ('+dateStr(lr.w)+')':''}`,`<b class="scr">${Math.round(r.q)}</b>`)}).join('')+(s.model?row(logo(s.co.logo),esc(s.co.name)+' <em>sen</em>',`model: ${esc(s.model.n)}`,`<b class="scr">${s.model.q}</b>`):'')+it('rak','Rakipler yeni model çıkarınca senin aynı alandaki ürünlerin biraz kullanıcı kaybeder.'));
  h+=card('Haberler',s.news.slice(0,8).map(n=>`<div class="nwi"><small>${dateStr(n.w)}</small><p>${esc(n.t)}</p></div>`).join('')||'<p class="mut">Henüz haber yok.</p>');

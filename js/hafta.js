@@ -496,7 +496,7 @@ Object.assign(EV,{
 Object.assign(EV,{
  d_kahvalti:{t:'Pazar sabahı',scene:'garage',who:'anne',cond:s=>!!curJob(s)&&s.w>=2,lines:s=>[
   ['anne','Kahvaltı dokuzda. Börek var. Baban da soruyor, ben sormuyorum.'],
-  ['nar',{mr:'Modelde bir fikir yarım kaldı. Bir saat daha otursan oturacak.',me:'Eğitim kodunda bir hata var. Bulursan uyuyabilirsin.',r:'Makale yarıda. Bir saat daha otursan formül oturacak.',v:'Veri temizliği yarıda. Bir saat daha otursan bu bölüm biter.',g:'Müşterinin işi yarıda. Pazartesi teslim.'}[(curJob(s)||{k:'v'}).k]]],
+  ['nar',{mr:'Modelde bir fikir yarım kaldı. Bir saat daha otursan oturacak.',me:'Eğitim kodunda bir hata var. Bulursan uyuyabilirsin.',r:'Makale yarıda. Bir saat daha otursan formül oturacak.',v:'Veri temizliği yarıda. Bir saat daha otursan bu bölüm biter.',g:'Müşterinin işi yarıda. Pazartesi teslim.'}[(curJob(s)||{k:'v'}).k]||'Yarım kalan iş masada. Bir saat daha otursan bu bölüm biter.']],
   txt:'Ne yapacaksın?',
   ch:[{t:'Kahvaltıya git',d:dots('aile+','model'),fx:s=>'Börek iyiydi. Baban modelini sordu ve ilk kez sonuna kadar dinledi.'+eff(s,{aile:10})},
       {t:'Garajda kal',d:dots('model','aile+'),lock:noJob,fx:s=>'Annen börek fotoğrafı attı. Altına "afiyet olsun bize" yazdı.'+eff(s,{saat:8,aile:-6})}]},
@@ -545,7 +545,7 @@ Object.assign(EV,{
  d_garaj:{t:'Cumartesi',scene:'garage',who:'baba',cond:s=>s.w>=6,lines:s=>[
   ['baba','Garajı bir toparlayalım dedim. Kablolar, kasalar, yerdeki o şey... Bir saatlik iş. Yardım eder misin?']],
   txt:'Ne yapacaksın?',
-  ch:[{t:'Babana yardım et',d:dots('aile+'),fx:s=>'Bir saat dedi, üç saat sürdü. Baban madenci kasasını gösterip "bu ne" dedi. Anlattın. Dinledi.'+eff(s,{aile:10,saat:-8})},
+  ch:[{t:'Babana yardım et',d:dots('aile+'),fx:s=>'Bir saat dedi, üç saat sürdü. '+((s.hw.rig||0)>0?'Baban madenci kasasını gösterip "bu ne" dedi. Anlattın. Dinledi.':'Baban "uzatma kablosu niye mutfaktan geliyor" diye sordu. Anlattın. Dinledi.')+eff(s,{aile:10,saat:-8})},
       {t:'"Baba, şu an olmaz"',d:dots('model','aile+'),lock:noJob,fx:s=>'Baban kabloların üstünden atlayarak çıktı. Bir şey demedi. Demediği şeyi duydun.'+eff(s,{aile:-6})}]},
  d_hala:{t:'Hala arıyor',scene:'garage',who:'hala',cond:s=>s.hala&&s.w>=8,lines:s=>[
   ['hala','Her ay arayacaktın. Bu ay da aramadın. Ben aradım. Bak, ben arıyorum.']],

@@ -135,8 +135,8 @@ G.EV=EV;
 function storyCheck(s,R){
  if(s.ended)return;
  const sirada=id=>s.evQ.includes(id)||R.ev.includes(id)||(s.evB||[]).includes(id);
- if(s.seen.flop!=null&&!s.seen.tesvik&&s.w-s.seen.flop>=2&&!sirada('tesvik')){R.ev.push('tesvik');return}
- for(const id of ['hala','ilkIs','yatirim']){const e=EV[id];if(!s.seen[id]&&!sirada(id)&&e.cond(s)){R.ev.push(id);return}}
+ if(s.seen.flop!=null&&s.seen.tesvik==null&&s.w-s.seen.flop>=2&&!sirada('tesvik')){R.ev.push('tesvik');return}
+ for(const id of ['hala','ilkIs','yatirim']){const e=EV[id];if(s.seen[id]==null&&!sirada(id)&&e.cond(s)){R.ev.push(id);return}}
  if(s.w-s.storyW<12)return;
  for(const id in EV){const e=EV[id];if(!e.major||s.seen[id]||sirada(id))continue;
   let ok=false;try{ok=e.cond(s)}catch(x){}
@@ -182,7 +182,7 @@ Object.assign(EV,{
 const _sc=storyCheck;
 G.storyCheck=storyCheck=function(s,R){
  if(s.ended)return;
- for(const id of ['yol1','yol2','yol3']){const e=EV[id];if(!s.seen[id]&&!s.evQ.includes(id)&&!R.ev.includes(id)&&e.cond(s)){R.ev.push(id);return}}
+ for(const id of ['yol1','yol2','yol3']){const e=EV[id];if(s.seen[id]==null&&!s.evQ.includes(id)&&!R.ev.includes(id)&&e.cond(s)){R.ev.push(id);return}}
  _sc(s,R);
 };
 

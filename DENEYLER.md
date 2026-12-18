@@ -391,3 +391,33 @@ Açılmamış şey hiç görünmez (kilitli düğme olarak bile). Eski kayıtlar
 **Sonuç (4 yıl, 12 oyun):** odaklı oyuncu 13,8–22,6 Mn $ yerine 61–222 bin $; rastgele oyuncunun yarısı batıyor (önce 0–1/12). Perde 1 (ilk 24 hafta) iflasları aşağı yukarı aynı; sunum 16. haftadan sonra geldiği için SohbetGPT gününe yan işle gelenlerin kasası biraz düştü.
 
 **Simülasyon hatası:** botlar seçeneğin `req` şartına bakmıyordu ("Hala'yı ara +8 bin $" dört kez seçiliyordu). `sim_perde1.js` de düzeltildi.
+
+### Deney 14: tasarım raporu, yönetim kademesi, mevsim sahneleri (v0.10.1, 18.12.2026)
+Deney 13'ün üstüne eklendi. Deney 12'nin aile, olay temposu ve zarı, Deney 13'ün ekonomisi, iPhone şakası, çubuklar, haftalık kasa metni ve 40 saat düzeni olduğu gibi kaldı.
+
+**Tasarım ve test raporundan düzeltilenler:**
+- Kredi ve her eylemden sonra kayıt; sekme kapanırken de kayıt. Yarım kalan olay yeniden yüklemede geri gelir. Çift dokunma bir kez sayılır.
+- `d_kahvalti` artık hiçbir işte boş satır göstermez.
+- Olay seçeneklerinde sayıya dökülmeyen etki "—" yerine seçeneğin kısa açıklamasını gösterir.
+- Hala sorusu 0. haftada gelmez. Yorumlarda aynı isim iki kez çıkmaz, puan kutusunun adı "Oyun puanı".
+- Ürün geliri yalnız hizmet verilen kullanıcıdan gelir. Gelir ve gider haftalık birikir, ay sonunda kesilir: 8. haftadaki kira ve 4. haftada kapatılan bulut eksik hesaplanmaz.
+- Teşvik, evrak işi bitmeden ödenmez.
+- 320–419 px telefonda saat ve kasa kutuları ikinci satıra iner.
+- Aylık rapor ile kısa not üst üste binmez (bildirim sırası).
+- Sunucu sekmesindeki teslim süresi, siparişin gerçek süresini gösterir (SohbetGPT gününden sonra ×1,5 dahil).
+- Yardım, ilk üründen önce tek odak ister.
+- Cumartesi sahnesinde madenci kasası yoksa baba uzatma kablosunu sorar.
+
+**Arayüz taslağından:** Inter ve Space Grotesk yazı tipleri, yeni renkler, 620–899 px arası iki sütun, kasa kutusuna dokununca 📅 ödeme takvimi (önümüzdeki dört hafta, ay sonu faturası, kaç hafta yeteceği). Üst şerit Deney'deki gibi `±$/hf` gösterir; "kaç hafta yeter" yalnız takvimde.
+
+**Yönetim kademesi (Tiyee: "işe almayla uğraşmayım"):** sen CEO'sun. Ekip sekmesinde 5 koltuk: İK (2 çalışan), CTO (3), COO (3 + model), CPO (4), CMO (4). İK her ay plana göre 1–2 kişi alır, para 6 ay yetmeyecekse almaz. CTO kendi ekibine %15 güç verir ve araştırma boşsa en ucuzunu başlatır (SohbetGPT gününden sonra). COO bulut kiralar ya da bırakır. CPO tasarım +%15, bakım −%20. CMO tanıtım +%25. Maaşlar zamanla artar.
+
+**Mevsim sahneleri:** SohbetGPT gününden sonra, ikilemler bittiğinde 16 kısa sahne. Deney 12'nin olay sırasına girer: sırada bekleyen olay varken yenisi seçilmez. Aynı kişi ya da iki duygusal sahne art arda gelmez, aralarında en az 3 hafta var. Etkiler `eff()` ile çubuklara işler. 3–6 hafta sonra yanıt gelir: aileden gelen aile grubuna, diğerleri 💬 Mesajlar'a. Yeni kişiler: Mehmet Abi, Selin (muhabir).
+
+**İlk iflasta garaja dönüş:** 3 ay eksi kasadan sonra bir kez (acil olay, sıra beklemez): kasa 4,8 bin $, borç 0, pay %40, ekip, kira ve ek makineler gider, modeller ve ürünler kalır. İkinci iflasta oyun biter.
+
+**Kayıt:** anahtar `agi_v9` kaldı; eski kayıtlar yeni alanlar eklenerek açılır.
+
+**Sonuç:** `tools/sim_perde1.js` ve `tools/sim_ekonomi.js` önceki sürümle aynı aralıkta (rastgelelik farkı kadar). life.js ve mgmt.js yüklü ek simülasyonda iflas sayısı garaja dönüş yüzünden azaldı.
+
+**Yapılmayanlar:** raporun P2-14 önerisi (iPhone şakasını "Banka uygulaması bakımda" gibi geri alınabilir bir şakayla değiştirmek) uygulanmadı; Siyabend'in şakası kaldı. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.
