@@ -506,3 +506,13 @@ Siyabend: "eventler çıktığında aile itibar inanç gibi metrikleri göremiyo
 - Pencerenin başlığı altında üç çubuk (ikinci bölümde altı). Yalnız seçim olan ya da çubuk değiştiren olayda görünür. Sayı eskisinden yenisine sayar, artan yeşil, azalan kırmızı. Zarlı seçimde sonuç zar durmadan belli olmaz.
 - Penceredeki çipler Ofis'teki kalp, yıldız, ateş simgeleriyle yazılır.
 - Karartma üst şeridin hemen altından başlar. Seçeneklerdeki mini zarların dağılan noktaları ve okunmayan unvan yazısı düzeldi. Yatay telefonda sahne kısaldı.
+
+### Çubuklara his (v0.12.2, 23.12.2026)
+
+Siyabend: "aile itibar falan değişince hiç bi juice yok belli olmuyor o".
+
+- **Kazanç:** simgeler sonuçtaki `+10`'dan kopup çubuğa uçar. Her varışta sayı ve çubuk artar, nota yükselir; sonunda büyük `+10`, halka ve kısa akor.
+- **Kayıp:** tek darbe. Çubuk titrer, simgeler dökülür, kaybedilen kısım kırmızı iz bırakıp erir; Android'de telefon titrer. 25'in altına düşerse çubuk üç kez kırmızı yanar.
+- **Ölçek:** simge sayısı, ses ve sarsıntı etkiyle büyür; 10 ve üstü kayıpta pencere sarsılır. Birden çok çubuk sırayla oynar, en uzunu iki saniyeyi biraz geçer, beklemeden Tamam'a basılabilir.
+- **Ofis şeridi:** haftalık değişimler de oynar (sessiz). Başka sekmedeyken olan değişim Ofis'e dönünce görünür.
+- Duygusal sahnede ses ve uçuşan simge yok. "Hareketi azalt" açıksa sayı doğrudan değişir. Net kayıpta kurucu artık gülmez.
