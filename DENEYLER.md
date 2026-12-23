@@ -525,4 +525,12 @@ Siyabend: "aile itibar falan değişince hiç bi juice yok belli olmuyor o".
 
 Asıl oyundan ayrı, atılabilir bir prototip. Yazılmış olay yok: çökme, sıra, eskime ve kullanıcı kaybı üç mekanikten doğar. Ayrıntı ve ölçümler `deneme/firtina/README.md` içinde.
 
+**Sonuç:** İkisi de beğendi. Ama makine almak ve işe almak asıl oyunun başka mekanikleri, burada kullanılamaz.
+
+## Prototip: Ne okursa o olur (`deneme/okut/`)
+
+**Soru:** Model geliştirirken tek karar "sıradakini okut ya da yayınla" olursa tutar mı?
+
+Makine ve çalışan yok. Model ne okuduysa ona dönüşür: aklı, kişiliği ve başına gelecekler okuduklarından doğar. Ayrıntı ve ölçümler `deneme/okut/README.md` içinde.
+
 **Sonuç:** Henüz oynanmadı.
