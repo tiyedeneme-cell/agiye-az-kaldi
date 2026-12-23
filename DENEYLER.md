@@ -496,3 +496,5 @@ Tiyee üç dosya gönderdi: AGI-Yeniden-Test.pdf (17 sayfa), AGI-Meclis.html, AG
 **Sonuç:** qc18 (yeni, 27 madde), qc17 ve qc12 jsdom'da hatasız. sim_uzun yil 1040 tohum 1, 7, 99 hatasız, NaN yok. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.
 
 **Yapılmadı:** bekleme listesi büyüme kuralı (rapor da "test etmeden ekleme" diyor), markalar için çizgi simgeler, video ve WAV ses paketi (raporla gelmedi), uzun vadede dönem kişilerinin değişmesi.
+
+**Sonradan (23.12.2026):** iPhone iflas şakası kaldırıldı. Tek seferlik bir şakaydı; Deney 18 hafta ilerlemesini yeniden yazınca zaten çalışmıyordu.

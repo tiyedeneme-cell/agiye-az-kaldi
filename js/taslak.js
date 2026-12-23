@@ -184,7 +184,6 @@ body.tk .sheet{display:grid;gap:14px}
 body.tk .sheet .row .icon{width:40px;height:40px;min-height:40px}
 body.tk .quote{font-size:17px;line-height:1.5;letter-spacing:-.35px;margin:0}
 body.tk .bighead{font-size:24px;letter-spacing:-1px;margin:0}
-body.tk .stage.bank{display:grid;place-items:center;font-size:64px;min-height:140px;background:radial-gradient(circle at 50% 40%,#ffdfaa,#ffb780)}
 body.tk .mainbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:16px;min-height:52px;padding:10px 16px;font-size:15px;font-weight:700;background:var(--p);color:#fff;border:0;box-shadow:0 3px 0 #3d2fb1}
 body.tk #toast{background:#252039;color:#fff;border-radius:16px}
 body.tk #screen{background:var(--bg)}
@@ -334,10 +333,6 @@ ACT.inbox=()=>{const s=S;if(!s)return;s.tkSeen=seenKey(s);
  ${A.length?`<h3>Aile grubu</h3><div class="tight">${A.map(x=>row(x.who,x.t,x.w)).join('')}</div>`:''}
  ${I.length?`<h3>Mesajlar</h3><div class="tight">${I.map(x=>row(x.who,x.t,x.w)).join('')}</div>`:''}
  ${!A.length&&!I.length?'<p class="sub">Henüz mesaj yok. Annen “son görülme”ne bakıyor.</p>':''}</div>`,'tks');renderTop()};
-/* iPhone şakası (tasarım raporu P2-14): gerçek sona benzeyen iflas ekranı yerine geri alınabilir "banka uygulaması bakımda" şakası */
-G.sakaIflas=sakaIflas=function(){const s=S;stopTime();sfx('page');
- modal(`<div class="sheet bankbak"><div class="cap" style="color:var(--p)">Banka · Mobil şube</div><div class="stage bank">🏦</div><h1 class="bighead">Uygulama bakımda</h1><p class="quote">Hesap bakiyeni şu an gösteremiyoruz. Tahmini süre: bir hafta. Anlayışın için teşekkür ederiz.</p><p class="sub">Paran güvende olabilir. Olmayabilir de. Bakım ekibimiz de emin değil.</p>${btn('sakaDevam',null,'Bakiyeyi yine de göster','mainbtn')}</div>`,'tks')};
-ACT.sakaDevam=()=>{closeModal();toast(`📱 Şaka! iPhone'dan oynayanlara özel. Kasan yerinde: ${money(S.cash)}`);render();save()};
 /* stil: taslağın renkleri, yazı tipleri, kutuları ve yerleşimi */
 const st=document.createElement('style');st.id='taslak';st.textContent=TKCSS;document.head.appendChild(st);
 /* sonradan eklenen stiller taslağı ezmesin */
