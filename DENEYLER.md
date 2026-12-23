@@ -516,3 +516,13 @@ Siyabend: "aile itibar falan değişince hiç bi juice yok belli olmuyor o".
 - **Ölçek:** simge sayısı, ses ve sarsıntı etkiyle büyür; 10 ve üstü kayıpta pencere sarsılır. Birden çok çubuk sırayla oynar, en uzunu iki saniyeyi biraz geçer, beklemeden Tamam'a basılabilir.
 - **Ofis şeridi:** haftalık değişimler de oynar (sessiz). Başka sekmedeyken olan değişim Ofis'e dönünce görünür.
 - Duygusal sahnede ses ve uçuşan simge yok. "Hareketi azalt" açıksa sayı doğrudan değişir. Net kayıpta kurucu artık gülmez.
+
+---
+
+## Prototip: Üç fırtına (`deneme/firtina/`)
+
+**Soru:** Çekirdek döngü "iş seç, bekle" yerine "kaynağı nereye koyayım, ne zaman çıkarayım" olursa tutar mı?
+
+Asıl oyundan ayrı, atılabilir bir prototip. Yazılmış olay yok: çökme, sıra, eskime ve kullanıcı kaybı üç mekanikten doğar. Ayrıntı ve ölçümler `deneme/firtina/README.md` içinde.
+
+**Sonuç:** Henüz oynanmadı.
