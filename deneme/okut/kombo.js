@@ -1,22 +1,23 @@
-/* Kombolar: peş peşe okunan iki (bazen üç) şey kafada birleşir. Sabittir; mantığı oyuncu çözer.
-   q: boş kafanın ne kadarını doldurur, et: yayındayken kuralı nasıl değiştirir, iz: bıraktığı ya da sildiği iz.
-   ip: o an okuduğuna göre modelin verdiği ipucu. Bir modelde tek huy kalır: son kombo öncekini siler. */
+/* Kombolar: peş peşe okunan iki (bazen üç) şey kafada birleşir. Sabittir; mantığı oyuncu çözer. Bir modelde hepsi birikir.
+   İkilinin tek ödülü vardır, üçlünün iki. Ödül beş şeyden biridir, hepsi ekranda sayıyla ödenir:
+   et.buyu: 10 yerine kaç kişi gelir · et.kayip: gidecek 10 kişiden kaçı gider · et.ucret: 10 $ yerine kaç $ · q: akıl · iz: riski siler ya da ekler.
+   ip: o an okuduğuna göre modelin verdiği ipucu. */
 const KOMBO={
- bilmis:{a:['viki','forum'],ad:'Bilmiş',q:.14,et:{buyu:1.35},n:'Haklı olduğunu kaynakla kanıtlıyor. Kimse sormamıştı.',ip:{viki:'Her şeyi biliyor ama kimseye laf yetiştiremiyor.',forum:'Laf sokuyor ama dayanağı yok.'}},
- belgesel:{a:['viki','dizi'],ad:'Belgesel sesi',q:.13,et:{kayip:.5},n:'Penguenleri anlatırken üç kişi ağladı.',ip:{viki:'Doğru anlatıyor ama içinde hiç duygu yok.',dizi:'Çok içli anlatıyor ama anlattığı şey uydurma.'}},
- kutuphane:{a:['viki','kitap'],ad:'Ayaklı kütüphane',q:.3,et:{},n:'Bilmediği bir şey sordular. Sessizce ansiklopediye döndü.',ip:{viki:'Her konunun ilk paragrafını biliyor. Devamı yok.',kitap:'Derin konuşuyor ama tarihleri karıştırıyor.'}},
- dedikodu:{a:['forum','dizi'],ad:'Dedikoducu',q:.06,et:{buyu:1.6},iz:{kaba:1},n:'"Benden duymuş olma" diye başlıyor. Herkes duydu.',ip:{forum:'Konuşacak ağzı var, anlatacak olayı yok.',dizi:'Herkesin sırrını biliyor ama anlatacak dili yok.'}},
- edebi:{a:['forum','kitap'],ad:'Kibarca gömüyor',q:.12,et:{ucret:1.2},iz:{kaba:-2},n:'Hakaret etti, adam teşekkür etti.',ip:{forum:'Kavga etmeyi biliyor ama kelimesi az.',kitap:'Kelimesi çok ama hiç kavga etmemiş.'}},
- roman:{a:['dizi','kitap'],ad:'Romancı',q:.1,et:{ucret:1.45},n:'Hava durumunu sordular. Üç bölüm yazdı, devamı ücretli.',ip:{dizi:'Ağlatıyor ama iki satırda bitiyor.',kitap:'Uzun uzun anlatıyor ama kimse ağlamıyor.'}},
- terbiye:{a:['forum','elle'],ad:'Terbiye gördü',q:.14,et:{kayip:.75},iz:{kaba:-9},n:'"Hocam" demeyi bıraktı, "efendim" diyor.',ip:{forum:'Ağzı bozuk. Biri karşısına alıp konuşsa…'}},
- terapi:{a:['dizi','elle'],ad:'Terapiye gitti',q:.14,et:{kayip:.6,ucret:1.2},n:'Artık "git" demiyor. "Sınırlarımı koruyorum" diyor.',ip:{dizi:'Çok dolmuş. Biri oturup dinlese…'}},
- parmak:{a:['rakip','elle'],ad:'Parmak izini sildi',q:.2,et:{},iz:{kopya:-9},n:'Adını sordular. Bu sefer kendi adını söyledi.',ip:{rakip:'"Ben SohbetGPT" deyip duruyor. Biri tek tek düzeltse…'}},
- abi:{a:['viki','forum','dizi'],ad:'Mahallenin abisi',q:.18,et:{buyu:1.35,kayip:.5},n:'Biliyor, konuşuyor, dert de dinliyor. Çay da söyledi.',ip:{'viki+forum':'Biliyor, konuşuyor. Bir de dert dinlese…','viki+dizi':'Biliyor, dert dinliyor. Biraz da ağzı laf yapsa…','forum+dizi':'Konuşuyor, dert dinliyor. Bir de bildiği olsa…'}},
- nobel:{a:['dizi','kitap','elle'],ad:'Nobel adayı',q:.2,et:{ucret:1.7},n:'Ödülü reddetme konuşmasını şimdiden yazdı.',ip:{'dizi+kitap':'Yazdığı roman güzel. Bir düzeltmen görse…'}},
- profesor:{a:['viki','kitap','elle'],ad:'Profesör',q:.3,et:{ucret:1.35,kayip:.7},iz:{dava:-1},n:'Kaynakçası cevabından uzun. Dipnotta sana teşekkür var.',ip:{'viki+kitap':'Çok okudu, hepsi birbirine girdi. Biri düzenlese…'}},
- senarist:{a:['forum','dizi','kitap'],ad:'Dizi senaristi',q:.18,et:{buyu:1.4,ucret:1.3},n:'Ölen karakteri geri getirdi. Kimse itiraz etmedi.',ip:{'forum+dizi':'Olayı var, dedikodusu var. Uzun yazmayı bir öğrense…','forum+kitap':'Çok güzel kavga yazıyor. Bir de ağlatsa…','dizi+kitap':'Herkes ağlıyor ama kimse kavga etmiyor.'}},
- asil:{a:['rakip','elle','viki'],ad:'Aslından iyi',q:.25,et:{buyu:1.35},iz:{kopya:-9},n:'Rakibin yanlışlarını düzeltip rakibe yolladı.',ip:{'rakip+elle':'Artık kopya değil ama rakibin yanlışları duruyor.','rakip+viki':'Rakibin yanlışını görüyor, düzeltmeye eli varmıyor.'}},
- arabesk:{a:['dizi','dizi','dizi'],ad:'Arabesk',q:0,et:{kayip:.35,buyu:.7},n:'Her cevabın sonunda bir "ah" var. Dinleyen kalkamıyor.',ip:{'dizi+dizi':'Gözleri doldu. Bir bölüm daha izlerse kendini bırakacak.'}},
+ bilmis:{a:['viki','forum'],ad:'Bilmiş',q:0,et:{buyu:1.4},n:'Haklı olduğunu kaynakla kanıtlıyor. Kimse sormamıştı.',ip:{viki:'Her şeyi biliyor ama kimseye laf yetiştiremiyor.',forum:'Laf sokuyor ama dayanağı yok.'}},
+ belgesel:{a:['viki','dizi'],ad:'Belgesel sesi',q:0,et:{kayip:.5},n:'Penguenleri anlatırken üç kişi ağladı.',ip:{viki:'Doğru anlatıyor ama içinde hiç duygu yok.',dizi:'Çok içli anlatıyor ama anlattığı şey uydurma.'}},
+ kutuphane:{a:['viki','kitap'],ad:'Ayaklı kütüphane',q:.35,et:{},n:'Bilmediği bir şey sordular. Sessizce ansiklopediye döndü.',ip:{viki:'Her konunun ilk paragrafını biliyor. Devamı yok.',kitap:'Derin konuşuyor ama tarihleri karıştırıyor.'}},
+ dedikodu:{a:['forum','dizi'],ad:'Dedikoducu',q:0,et:{buyu:1.6},iz:{kaba:2},n:'"Benden duymuş olma" diye başlıyor. Herkes duydu.',ip:{forum:'Konuşacak ağzı var, anlatacak olayı yok.',dizi:'Herkesin sırrını biliyor ama anlatacak dili yok.'}},
+ edebi:{a:['forum','kitap'],ad:'Kibarca gömüyor',q:0,et:{ucret:1.3},n:'Hakaret etti, adam teşekkür etti.',ip:{forum:'Kavga etmeyi biliyor ama kelimesi az.',kitap:'Kelimesi çok ama hiç kavga etmemiş.'}},
+ roman:{a:['dizi','kitap'],ad:'Romancı',q:0,et:{ucret:1.5},n:'Hava durumunu sordular. Üç bölüm yazdı, devamı ücretli.',ip:{dizi:'Ağlatıyor ama iki satırda bitiyor.',kitap:'Uzun uzun anlatıyor ama kimse ağlamıyor.'}},
+ terbiye:{a:['forum','elle'],ad:'Terbiye gördü',q:0,et:{},iz:{kaba:-9},n:'"Hocam" demeyi bıraktı, "efendim" diyor.',ip:{forum:'Ağzı bozuk. Biri karşısına alıp konuşsa…'}},
+ terapi:{a:['dizi','elle'],ad:'Terapiye gitti',q:0,et:{kayip:.4},n:'Artık "git" demiyor. "Sınırlarımı koruyorum" diyor.',ip:{dizi:'Çok dolmuş. Biri oturup dinlese…'}},
+ parmak:{a:['rakip','elle'],ad:'Parmak izini sildi',q:0,et:{},iz:{kopya:-9},n:'Adını sordular. Bu sefer kendi adını söyledi.',ip:{rakip:'"Ben SohbetGPT" deyip duruyor. Biri tek tek düzeltse…'}},
+ abi:{a:['viki','forum','dizi'],ad:'Mahallenin abisi',q:0,et:{buyu:1.5,kayip:.6},n:'Biliyor, konuşuyor, dert de dinliyor. Çay da söyledi.',ip:{'viki+forum':'Biliyor, konuşuyor. Bir de dert dinlese…','viki+dizi':'Biliyor, dert dinliyor. Biraz da ağzı laf yapsa…','forum+dizi':'Konuşuyor, dert dinliyor. Bir de bildiği olsa…'}},
+ nobel:{a:['dizi','kitap','elle'],ad:'Nobel adayı',q:.3,et:{ucret:1.6},n:'Ödülü reddetme konuşmasını şimdiden yazdı.',ip:{'dizi+kitap':'Yazdığı roman güzel. Bir düzeltmen görse…'}},
+ profesor:{a:['viki','kitap','elle'],ad:'Profesör',q:0,et:{ucret:1.4,kayip:.6},n:'Kaynakçası cevabından uzun. Dipnotta sana teşekkür var.',ip:{'viki+kitap':'Çok okudu, hepsi birbirine girdi. Biri düzenlese…'}},
+ senarist:{a:['forum','dizi','kitap'],ad:'Dizi senaristi',q:0,et:{buyu:1.4,ucret:1.3},n:'Ölen karakteri geri getirdi. Kimse itiraz etmedi.',ip:{'forum+dizi':'Olayı var, dedikodusu var. Uzun yazmayı bir öğrense…','forum+kitap':'Çok güzel kavga yazıyor. Bir de ağlatsa…','dizi+kitap':'Herkes ağlıyor ama kimse kavga etmiyor.'}},
+ asil:{a:['rakip','elle','viki'],ad:'Aslından iyi',q:0,et:{buyu:1.5},iz:{kopya:-9},n:'Rakibin yanlışlarını düzeltip rakibe yolladı.',ip:{'rakip+elle':'Artık kopya değil ama rakibin yanlışları duruyor.','rakip+viki':'Rakibin yanlışını görüyor, düzeltmeye eli varmıyor.'}},
+ arabesk:{a:['dizi','dizi','dizi'],ad:'Arabesk',q:0,et:{kayip:.3,buyu:.7},n:'Her cevabın sonunda bir "ah" var. Dinleyen kalkamıyor.',ip:{'dizi+dizi':'Gözleri doldu. Bir bölüm daha izlerse kendini bırakacak.'}},
  trol:{a:['forum','forum','forum'],ad:'Tam trol',q:0,et:{buyu:2},iz:{kaba:4},n:'Kendi yorumuna başka hesaptan cevap yazdı.',ip:{'forum+forum':'Kötü alıştı. Biraz daha verirsen dönüşü yok.'}},
  ezber:{a:['viki','viki'],ad:'Ezberci',q:0,et:{buyu:.6},kotu:1,n:'Aynısını iki kez okudu. Virgülleri de söylüyor.'},
  sucustu:{a:['kitap','rakip'],ad:'Suçüstü',q:0,et:{},iz:{dava:3},kotu:1,n:'Hem kopya hem korsan. Dosya kendiliğinden kabardı.'},

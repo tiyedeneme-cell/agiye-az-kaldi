@@ -2,12 +2,11 @@
 const M=require('../motor.js'),N=+process.argv[2]||300;
 const bos=t=>Math.max(0,t.kafa-t.q);
 const tah=(s,k)=>{const t=s.taslak,O=M.OKU[k];let g=k==='rakip'?M.kazanc(s,k):O.q*bos(t)*Math.pow(O.doy,t.oku[k]||0);
- const kom=komboBul([...t.sira,k]);if(kom&&s.bilinen[kom]&&!s.kor){const K=KOMBO[kom],h=s.hdf;if(!t.olan[kom])g+=K.q*Math.max(0,bos(t)-g);g+=.1*t.kafa*fayda(K,h)*M.bikma(s,kom)-.09*t.kafa*(1-M.bikma(s,kom))-(K.kotu?.1*t.kafa:0)}
- else if(!kom&&t.huy&&!s.kor)g-=0;
+ const kom=komboBul([...t.sira,k]);if(kom&&s.bilinen[kom]&&!s.kor){const K=KOMBO[kom],h=s.hdf;const y=Math.pow(M.AYAR.bik,M.tekrar(s,kom));if(!t.olan[kom])g+=K.q*y*Math.max(0,bos(t)-g)+.16*t.kafa*fayda(K,h)*y-(K.kotu?.12*t.kafa:0)}
  else if(s.ip&&KOMBO[s.ip.k]&&!s.kor&&!t.su){const r=[...KOMBO[s.ip.k].a];for(const o of s.ip.var_)r.splice(r.indexOf(o),1);if(r[0]===k)g+=.12*bos(t)}
  return g};
 /* komboyu duruma göre tart: büyüme mi lazım, para mı, elde tutmak mı */
-const fayda=(K,h)=>{const e=K.et,a=(e.buyu||1)-1,p=(e.ucret||1)-1,y=1-(e.kayip||1),k=-((K.iz&&K.iz.kaba)||0)*.05;return (h==='forum'?1.6:.7)*a+(h==='kitap'?2:.9)*p+(h==='dizi'?1.8:.6)*y+k};
+const fayda=(K,h)=>{const e=K.et,a=(e.buyu||1)-1,p=(e.ucret||1)-1,y=1-(e.kayip||1),k=-Math.max(-3,(K.iz&&K.iz.kaba)||0)*.07;return (h==='forum'?1.6:.7)*a+(h==='kitap'?2:.9)*p+(h==='dizi'?1.8:.6)*y+k};
 const olur=(s,k)=>M.kazanc(s,k)>=.12&&!(M.OKU[k].para&&s.kasa<M.OKU[k].para+.6);
 /* duruma göre kişilik: fırtına yaklaşırken ya da geride kalmışken vefalı, para sıkışınca hoca, ilgi varken laf sokan */
 const hedef=s=>{const n=M.gelir(s).net;if(!s.canli)return 'forum';if(s.kasa<3||n<.1&&s.kasa<8)return 'kitap';if(s.firt.some(f=>f.d===1))return 'dizi';if(s.ilgi>0)return 'forum';return s.kul<260+s.w*3?'forum':'kitap'};

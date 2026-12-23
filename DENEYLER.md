@@ -537,4 +537,8 @@ Makine ve çalışan yok. Model ne okuduysa ona dönüşür: aklı, kişiliği v
 
 **2. sürüm:** 19 sabit ve anlamlı kombo, bilmece gibi ipuçları, oyunlar arasında kalan Kaan'ın defteri. Aynı tipi tekrar çıkarınca insanlar bıkar.
 
-**Sonuç (2. sürüm):** Henüz oynanmadı.
+**Sonuç (2. sürüm):** "komboların verdiği ödüller pek anlaşılmıyor. bir de bu kısımda hiç dark pattern kullanmıyoruz". Ödüller "büyüme ×1,35" gibi çarpanlardı, ödendikleri an görünmüyordu ve yeni kombo eskisini siliyordu.
+
+**3. sürüm:** Kombolar birikir, ödül "10 yerine 14 kişi" diye gösterilir, yayında her kombo payını sırayla öder. Bir daha oynatan dürüst kancalar: rekor, boş kareler, yarım kalan ipucu.
+
+**Sonuç (3. sürüm):** Henüz oynanmadı.
