@@ -542,3 +542,13 @@ Makine ve çalışan yok. Model ne okuduysa ona dönüşür: aklı, kişiliği v
 **3. sürüm:** Kombolar birikir, ödül "10 yerine 14 kişi" diye gösterilir, yayında her kombo payını sırayla öder. Bir daha oynatan dürüst kancalar: rekor, boş kareler, yarım kalan ipucu.
 
 **Sonuç (3. sürüm):** Henüz oynanmadı.
+
+## Prototip: Ağaç ve kombolar (`deneme/agac/`)
+
+**Soru:** Araştırma ağacı puan yerine yeni kart ve yeni hamle verirse, "bugünkü modeli mi beslesem, yarınki hamleyi mi açsam" sorusu eğlenceli olur mu?
+
+`deneme/okut` üstüne kurulu. Haftan tek işe gider: okut, ağaca çalış ya da yan iş yap. 11 konu, 34 kombo, altı kartlık raf. Üst üste okutulan şey bayatlar. Ayrıntı ve ölçümler `deneme/agac/README.md` içinde.
+
+**Ölçüm:** Üç daldan her biri ağaçsız oyundan daha yükseğe çıkıyor. Önce bütün ağacı açmaya çalışan geriliyor.
+
+**Sonuç:** Henüz oynanmadı. Asıl oyunun kodu değişmedi.
