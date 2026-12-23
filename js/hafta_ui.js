@@ -358,7 +358,7 @@ doChoice=G.doChoice=function(i){const d=DQ;G.mWhy=d&&d.e&&d.e.t?d.e.t:'Olay';
  if(d)d.zar=null;
  try{_doChoice(i)}finally{G.mWhy=null;if(f0)c.fx=f0}
  if(Z&&once&&DQ===d&&d.phase==='result'){const k=fxKey(fxDiff(once,S));let hit=Z.findIndex(z=>z.key===k);if(hit<0)hit=Z.findIndex(z=>z.y.includes(f));d.zar={Z,hit,f:Z[hit]&&Z[hit].y.includes(f)?f:(Z[hit]?Z[hit].y[0]:f)};stepDlg()}
- renderTop()};
+ if(!(d&&d.zar&&!d.zarBit))renderTop()};
 /* zar: yüzler döner, durur; sonra çıkan ihtimal ve sonucu */
 /* zar: noktalı 3B zar takla atar, ışık sonuçlar arasında gezip yavaşlayarak birinde durur; anlatı zar durunca gelir */
 const ZPIP=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
@@ -374,7 +374,7 @@ function zarAt(d){const box=document.querySelector('#dlg .db');if(!box)return;
  const son=()=>{if(bitti||!el.isConnected)return;bitti=true;tm.forEach(clearTimeout);
   die.classList.remove('roll');die.innerHTML=zYuz(z.f-1);el.classList.add(iyi?'iyi':'kotu');
   rows.forEach((r,j)=>{r.classList.remove('yan');r.classList.add(j===hit?'kaz':'son')});
-  sfx(iyi?'coin':'no');if(!h&&fx)fx.classList.remove('gizli');
+  sfx(iyi?'coin':'no');d.zarBit=1;renderTop();if(G.seritOyna)seritOyna(d);if(!h&&fx)fx.classList.remove('gizli');
   tm.push(setTimeout(()=>{if(tp)tp.classList.remove('gizli');if(btn)btn.classList.remove('bekle')},450))};
  if(hit<0||(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){son();return}
  /* yavaşlayan tıklar; son tık isabetli sonuçta biter */
@@ -387,7 +387,7 @@ function zarAt(d){const box=document.querySelector('#dlg .db');if(!box)return;
 /* olay açıkken üst şerit bulanmasın, kutu onun altında kalsın */
 (function(){const dl=$('#dlg');if(!dl)return;
  const upd=()=>{const on=!dl.hidden;document.body.classList.toggle('dlgOn',on);
-  if(on){const a=$('#top'),b=$('#kpis');const h=(a?a.offsetHeight:0)+(b?b.offsetHeight:0);document.documentElement.style.setProperty('--hdrH',h+'px')}};
+  if(on){const a=$('#top'),b=$('#kpis');const h=(a?a.offsetHeight:0)+(b&&!b.closest('#main')?b.offsetHeight:0);document.documentElement.style.setProperty('--hdrH',h+'px')}};
  new MutationObserver(upd).observe(dl,{attributes:true,attributeFilter:['hidden']});upd()})();
 
 /* ---------- gece balkon: itibar dibe vurunca dertleşme sahnesi ---------- */

@@ -172,6 +172,20 @@ body.tk #dlg,body.tk #modal{background:#1b1236a8;backdrop-filter:blur(3px)}
 body.tk .db{background:var(--sf);border-radius:27px 27px 0 0;padding:19px 20px calc(24px + var(--bot));max-width:468px}
 body.tk .mb{background:var(--sf);border-radius:27px;padding:19px 20px 22px;max-width:468px}
 body.tk .dh span{color:var(--p);font:700 10px Inter;letter-spacing:1.2px;text-transform:uppercase}
+body.tk .srt{position:sticky;top:-19px;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;margin:-6px -20px 8px;padding:6px 20px 8px;background:var(--sf)}
+body.tk .sr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 5px;padding:5px 8px 6px;border-radius:11px;background:#f7f6fc;color:var(--ink);transition:background .3s}
+body.tk .sr .si{display:grid;font-style:normal;font-size:12px}
+body.tk .sr span{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.tk .sr b{font:700 14px Inter,sans-serif;font-variant-numeric:tabular-nums}
+body.tk .sr.lo b{color:var(--warn)}
+body.tk .sr u{grid-column:1/-1;height:4px;border-radius:4px;background:#e6e3f2;overflow:hidden;text-decoration:none}
+body.tk .sr u i{display:block;height:100%;border-radius:4px;background:var(--c);transition:width .7s cubic-bezier(.2,.8,.3,1)}
+body.tk .sr.art{background:#e3f4ec}body.tk .sr.art b{color:var(--pos)}
+body.tk .sr.aza{background:#fdeae6}body.tk .sr.aza b{color:var(--neg)}
+body.tk .fxs .zy i{padding:0;border-radius:50%;background:none}body.tk .fxs .zy i.on{background:#2b2140}
+body.tk .cbx b small{color:#cfc8e6;opacity:1}
+@media (max-height:480px){body.tk #dlg .cst{aspect-ratio:auto;height:112px}body.tk #dlg .cst .cc{width:auto;height:118%}}
+body.tk .fxc .si,body.tk .ch.lk .si{display:inline-block;vertical-align:-2px;line-height:0}
 body.tk .cbx{border-radius:16px;border-width:1px;box-shadow:none}
 body.tk .cbx p{font-size:17px;line-height:1.5;letter-spacing:-.35px}
 body.tk .ch{display:grid;gap:6px;text-align:left;width:100%;padding:15px;border-radius:16px;background:#f7f6fc;border:1px solid #e6e3f2;box-shadow:none;margin:8px 0;color:var(--ink);min-height:44px}
@@ -333,6 +347,31 @@ ACT.inbox=()=>{const s=S;if(!s)return;s.tkSeen=seenKey(s);
  ${A.length?`<h3>Aile grubu</h3><div class="tight">${A.map(x=>row(x.who,x.t,x.w)).join('')}</div>`:''}
  ${I.length?`<h3>Mesajlar</h3><div class="tight">${I.map(x=>row(x.who,x.t,x.w)).join('')}</div>`:''}
  ${!A.length&&!I.length?'<p class="sub">Henüz mesaj yok. Annen “son görülme”ne bakıyor.</p>':''}</div>`,'tks');renderTop()};
+/* karar şeridi: olay açıkken Aile, İtibar, İnanç pencerenin içinde durur, seçim yapılınca orada oynar.
+   Çipler de şeritle aynı simgeyi kullanır. İkinci bölümde Güvenlik, Devlet, Halk ikinci satırdır */
+const SRT=()=>[...MET.map(x=>({id:x.id,n:x.n,i:`<i class="si" style="color:${TKC[x.id]}">${ic(TKI[x.id],15)}</i>`,c:TKC[x.id],v:s=>s.m4[x.id]})),
+ ...(S.a2?[['guv','Güvenlik','🛡️'],['dev','Devlet','🏛️'],['halk','Halk','👥']].map(([k,n,e])=>({id:'p2'+k,n,i:`<i class="si">${e}</i>`,c:'var(--p)',v:s=>s.a2?s.a2[k]:0})):[])];
+const srtDeger=()=>Object.fromEntries(SRT().map(x=>[x.id,Math.round(x.v(S)||0)]));
+const SIM={'🏠':'aile','🗣️':'itb','🔥':'inc'};
+const simge=el=>{el.innerHTML=el.innerHTML.replace(/(🏠|🗣️|🔥)(?=\s*[+−-]?\d)/gu,(m,e)=>`<span class="si" style="color:${TKC[SIM[e]]}">${ic(TKI[SIM[e]],14)}</span>`)};
+function seritKur(d){const box=document.querySelector('#dlg .db');if(!box||!S||!S.m4)return;
+ const eski=box.querySelector('.srt');if(eski)eski.remove();
+ const now=srtDeger();if(d.phase!=='result'||!d.m0)d.m0=now;
+ box.querySelectorAll('.fxc,.ch.lk small').forEach(simge);
+ const degisti=Object.keys(now).some(k=>now[k]!==d.m0[k]);
+ if(!((d.e.ch||[]).length>1||degisti||box.querySelector('.fxc .si')))return;
+ const dh=box.querySelector('.dh');if(!dh)return;
+ dh.insertAdjacentHTML('afterend',`<div class="srt">${SRT().map(x=>{const v=d.m0[x.id]!=null?d.m0[x.id]:now[x.id];return `<div class="sr${v<25?' lo':''}" data-k="${x.id}" style="--c:${x.c}">${x.i}<span>${esc(x.n)}</span><b>${v}</b><u><i style="width:${clamp(v,0,100)}%"></i></u></div>`}).join('')}</div>`);
+ if(d.phase==='result'&&degisti&&(!d.zar||d.zarBit))seritOyna(d)}
+/* sayılar eskisinden yenisine sayar; zarlı seçimde zar durunca başlar */
+G.seritOyna=function(d){const now=srtDeger(),az=G.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.querySelectorAll('#dlg .sr').forEach(el=>{const k=el.dataset.k,a=d.m0[k],z=now[k];if(a==null||a===z||el.dataset.ok)return;el.dataset.ok=1;
+  const b=el.querySelector('b'),u=el.querySelector('u i');el.classList.add(z>a?'art':'aza');
+  const bit=()=>{b.textContent=z;el.classList.toggle('lo',z<25)};
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{u.style.width=clamp(z,0,100)+'%'}));
+  if(az){bit();return}
+  const t0=performance.now(),T=700,f=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/T);if(p>=1){bit();return}b.textContent=Math.round(a+(z-a)*(1-Math.pow(1-p,3)));requestAnimationFrame(f)};requestAnimationFrame(f)})};
+{const _sd=stepDlg;G.stepDlg=stepDlg=function(){_sd();if(DQ)seritKur(DQ)}}
 /* stil: taslağın renkleri, yazı tipleri, kutuları ve yerleşimi */
 const st=document.createElement('style');st.id='taslak';st.textContent=TKCSS;document.head.appendChild(st);
 /* sonradan eklenen stiller taslağı ezmesin */

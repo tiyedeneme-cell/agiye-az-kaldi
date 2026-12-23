@@ -498,3 +498,11 @@ Tiyee üç dosya gönderdi: AGI-Yeniden-Test.pdf (17 sayfa), AGI-Meclis.html, AG
 **Yapılmadı:** bekleme listesi büyüme kuralı (rapor da "test etmeden ekleme" diyor), markalar için çizgi simgeler, video ve WAV ses paketi (raporla gelmedi), uzun vadede dönem kişilerinin değişmesi.
 
 **Sonradan (23.12.2026):** iPhone iflas şakası kaldırıldı. Tek seferlik bir şakaydı; Deney 18 hafta ilerlemesini yeniden yazınca zaten çalışmıyordu.
+
+### Karar penceresinde çubuklar (v0.12.1, 23.12.2026)
+
+Siyabend: "eventler çıktığında aile itibar inanç gibi metrikleri göremiyoruz". Deney 16'da çubuklar Ofis kartının içine girince olay penceresi üstlerini örtüyordu.
+
+- Pencerenin başlığı altında üç çubuk (ikinci bölümde altı). Yalnız seçim olan ya da çubuk değiştiren olayda görünür. Sayı eskisinden yenisine sayar, artan yeşil, azalan kırmızı. Zarlı seçimde sonuç zar durmadan belli olmaz.
+- Penceredeki çipler Ofis'teki kalp, yıldız, ateş simgeleriyle yazılır.
+- Karartma üst şeridin hemen altından başlar. Seçeneklerdeki mini zarların dağılan noktaları ve okunmayan unvan yazısı düzeldi. Yatay telefonda sahne kısaldı.
