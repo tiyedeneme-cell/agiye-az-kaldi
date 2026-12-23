@@ -7,12 +7,16 @@ const S={beyin:'<path d="M9 4a3 3 0 0 0-3 3 3.2 3.2 0 0 0-2 5 3.2 3.2 0 0 0 2 5 
  oyna:'<path d="M8 5v14l11-7Z" fill="currentColor"/>',dur:'<path d="M8 5v14M16 5v14" stroke-width="3.5"/>',
  ses:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',sus:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><path d="m16 9.500 5 5m0-5-5 5"/>',
  kaba:'<path d="M4 5h16v11h-8l-5 4v-4H4Z"/><path d="m8.500 8.500 2.500 1.500-2.500 1.500m7-3L13 10l2.500 1.500"/>',dava:'<path d="M12 4v16m-4 0h8M5 7h14M5 7l-2.500 6a3 3 0 0 0 5 0Zm14 0-2.500 6a3 3 0 0 0 5 0Z"/>',kopya:'<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+ defter:'<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6Zm0 0v18M3.500 7.500H8M3.500 12H8m-4.500 4.500H8M11.500 8h4m-4 4h4"/>',
  viki:'<path d="M12 6c-2-1.500-5-2-8-1.500v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-13C17 4 14 4.500 12 6Zm0 0v13"/>',forum:'<path d="M3 5h13v9H9l-4 3.500V14H3Zm16 4h2v8h-2v3l-3.500-3H11"/>',dizi:'<rect x="3" y="6" width="18" height="12" rx="2.500"/><path d="M6.500 14.500h5m2 0h4M8 3l4 3 4-3"/>',kitap:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Zm0 13a3 3 0 0 1 3-3h11"/><path d="M9.500 8h5"/>',rakip:'<path d="M3 8c3-2 15-2 18 0 0 5-2 8-5 8-2 0-3-2-4-2s-2 2-4 2c-3 0-5-3-5-8Z"/><path d="M7.500 11h2m5 0h2"/>',elle:'<path d="m5 19 1-4L16 5l3 3L9 18Zm9-12 3 3"/>'};
 const I=k=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${S[k]}</svg>`;
 const nf=(v,n=1)=>v.toLocaleString('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const kulS=v=>Math.round(v*KAT).toLocaleString('tr-TR'),paraS=v=>Math.abs(v)<1?(v<0?'−':'')+Math.round(Math.abs(v)*100)*10+' $':nf(v).replace('-','−')+' bin $',paraI=v=>(v<0?'−':'+')+paraS(Math.abs(v));
 const sec=L=>L[Math.floor(Math.random()*L.length)];
 let s,oynar=false,hizi=1,birik=0,golge=null,gor={},once=0,lafZ=0,kayit=[],kuyruk=[],sesli=true,sonKul=0;
+/* Kaan'ın defteri: bulunan kombolar ve ipuçları oyunlar arasında kalır */
+const DK='okut-defter-1';let def={bul:{},ip:{}};try{const d=JSON.parse(localStorage.getItem(DK));if(d&&d.bul&&d.ip)def=d}catch(e){}
+const defYaz=()=>{try{localStorage.setItem(DK,JSON.stringify(def))}catch(e){}};let okunmadi=0;
 
 /* ---- ses ---- */
 let ac;const Ses={ac(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}},
@@ -52,15 +56,15 @@ function kafa(m,q,kis){let y=46,h='';const top=Object.values(m.kat).reduce((a,b)
 const izS={forum:'kaba',kitap:'dava',rakip:'kopya'};
 function ciz(){const R=$('#raf'),t=s.taslak;
  for(const k of IDS){let e=R.querySelector(`[data-k=${k}]`);const var_=s.acik.includes(k);if(!e){if(!var_)continue;e=document.createElement('button');e.dataset.k=k;e.className='ok';e.style.setProperty('--r',RENK[k]);e.onclick=()=>sec2(k);R.append(e);if(s.w>0)e.classList.add('yeni')}
-  const O=OKU[k],su=t.su&&t.su.k===k,n=t.oku[k]||0,bos=kazanc(s,k)<.12,az=O.para&&s.kasa<O.para,b=IDS.filter(o=>s.bilinen[cift(o,k)]);
+  const O=OKU[k],su=t.su&&t.su.k===k,n=t.oku[k]||0,bos=kazanc(s,k)<.12,az=O.para&&s.kasa<O.para,kom=!t.su&&komboBul([...t.sira,k]),kb=kom&&s.bilinen[kom];
   e.disabled=!!t.su||bos||!!az||!!s.bitti;e.classList.toggle('su',!!su);e.classList.toggle('bos',bos&&!su);
-  e.innerHTML=`<u></u><span class="ic">${I(k)}</span><b>${OAD[k]}</b><small>${O.hf} hf${O.para?` · −${paraS(O.para)}`:''}</small><em>${s.son[k]!=null?'+'+nf(s.son[k]):'?'}</em><span class="iz">${b.map(o=>`<i style="background:${RENK[o]}"></i>`).join('')}${izS[k]?I(izS[k]):k==='elle'?`<s>${I('kaba')}</s>`:''}</span>`;}
+  e.innerHTML=`<u></u><span class="ic">${I(k)}</span><b>${OAD[k]}</b>${kb?`<small class="kom${KOMBO[kom].kotu?' kt':''}">${KOMBO[kom].ad}</small>`:`<small>${O.hf} hf${O.para?` · −${paraS(O.para)}`:''}</small>`}<em>${s.son[k]!=null?'+'+nf(s.son[k]):'?'}</em><span class="iz">${izS[k]?I(izS[k]):k==='elle'?`<s>${I('kaba')}</s>`:''}</span>`;}
  R.classList.toggle('bekle',!t.su&&!levAc);yaz()}
 function sec2(k){if(levAc||!okut(s,k))return;Ses.ac();Ses.tik(1);const O=OKU[k];if(O.para)ucur('−'+paraS(O.para),'#hKasa','dus');$('#laf').classList.remove('var');lafZ=0;ciz();oynat(true)}
 function yaz(){const g=gelir(s),t=s.taslak,k=kisilik(t);
  $('#hKasa b').textContent=paraS(s.kasa);$('#hKasa span').textContent=s.eksi?Math.max(1,Math.ceil(AYAR.sus-s.eksi))+' hf kaldı':paraI(g.net)+'/hf';$('#hKasa').classList.toggle('eksi',s.kasa<0||g.net<0&&s.kasa/-g.net<4);
  $('#hKul').hidden=!s.canli;if(s.canli){$('#hKul b').innerHTML=I('kisi')+' '+kulS(s.kul);$('#hKul span').textContent=(sonKul<0?'−':'+')+kulS(Math.abs(sonKul))+'/hf'}
- $('#kafa').innerHTML=kafa(t,'kf',k);$('#yay .no').textContent=adi(s.surum+1);
+ $('#kafa').innerHTML=kafa(t,'kf',k);$('#yay .no').innerHTML=t.huy?`<b>${KOMBO[t.huy].ad}</b>`:adi(s.surum+1);$('#defter').hidden=!!hedef||!Object.keys(def.bul).length&&!Object.keys(def.ip).length;$('#defter i').textContent=okunmadi||'';$('#defter i').hidden=!okunmadi;
  const iz=['kaba','dava','kopya'].filter(z=>t.iz[z]>.4).map(z=>`<b class="z">${I(z)}${z==='kopya'?'':' '+Math.round(t.iz[z])}</b>`).join('');
  $('#yay .olc').innerHTML=`<b>${I('beyin')} ${nf(Math.max(0,t.q))}</b>${iz}`;$('#yayinla').disabled=!t.yeni||!!s.bitti;
  const e=t.su&&$(`#raf [data-k=${t.su.k}] u`);if(e)e.style.width=t.su.x/t.su.hf*100+'%'}
@@ -74,14 +78,17 @@ const DERS=[
  {ne:()=>s.taslak.yeni===1&&!s.taslak.su,q:'#raf',m:'Kafasına doldu. Yer var, bir tane daha okut.'},
  {ne:()=>s.taslak.yeni===2&&!s.taslak.su,q:'#yayinla',m:'Şimdilik yeter. Yayınla, bakalım insanlar ne diyecek.'},
  {ne:()=>s.surum===1&&!s.taslak.su,q:'#raf',m:'Kira işliyor, dünya da ilerliyor. Yenisine ne okutalım?'}];
-function dersBak(){if(hedef||levAc||ders>=DERS.length||s.bitti)return;const d=DERS[ders];if(!d.ne())return;hedef=d;ders++;laf('kaan',d.m,1e9);
+function dersBak(){if(hedef||levAc||ders>=DERS.length||s.bitti)return;const d=DERS[ders];if(!d.ne())return;hedef=d;ders++;$("#defter").hidden=true;const ipm=ders===2&&lafZ>0&&$('#laf p').textContent;laf('kaan',ipm?ipm+' Bir şey daha okut.':d.m,1e9);
  const e=$(d.q),a=$('#app').getBoundingClientRect(),k=(e.querySelector('.ok:not(:disabled)')||e).getBoundingClientRect(),p=$('#parmak');$('#app').classList.add('ders');e.classList.add('hedef');p.removeAttribute('hidden');p.style.left=k.x-a.x+k.width*.5+'px';p.style.top=Math.min(a.height-64,k.y-a.y+k.height*.5)+'px'}
 document.addEventListener('click',e=>{if(!hedef||!e.target.closest(hedef.q+' button,'+hedef.q+'#yayinla'))return;hedef=null;lafZ=0;$('#laf').classList.remove('var');$('#app').classList.remove('ders');document.querySelectorAll('.hedef').forEach(x=>x.classList.remove('hedef'));$('#parmak').setAttribute('hidden','')},true);
 
 /* ---- motorun duyurduklarını göster ---- */
 const den=(...a)=>`<div class="den">${a.map(q=>`<span>${q}</span>`).join('')}</div>`;
 function duyur(o){const ad=s.canli?adi(s.canli.no):'';
- if(o.tur==='okudu'){Ses.al();ucur('+'+nf(o.g+o.sic),'#kafa','art');if(o.sic){Ses.iyi(4);$('#kafa').animate([{transform:'none'},{transform:'scale(1.3) rotate(-6deg)'},{transform:'none'}],420);der('es')}else if(o.eksik){if(gor.tit!==o.k){gor.tit=o.k;der('titrek')}}oynat(false)}
+ if(o.tur==='okudu'){Ses.al();ucur('+'+nf(o.g+o.sic),'#kafa','art');
+  if(o.kom){def.bul[o.kom]=1;if(def.ip[o.kom]&&okunmadi)okunmadi--;delete def.ip[o.kom];defYaz();if(o.yeni)ac2(()=>komboAc(o));else{Ses.iyi(3);zipla();laf('kaan',KOMBO[o.kom].ad+(KOMBO[o.kom].kotu?'. Yine yaptık.':'. Bunu biliyoruz.'),3)}}
+  else if(o.ip&&gor.ipw!==s.surum){gor.ipw=s.surum;if(!def.ip[o.ip.k]){okunmadi++;def.ip[o.ip.k]={v:o.ip.var_,m:o.ip.m};defYaz()}laf('kaan',o.ip.m,9)}
+  oynat(false)}
  else if(o.tur==='soylenti')der('soylenti',o.n);
  else if(o.tur==='firtina'){Gok.cak();Ses.gok();sars();setTimeout(()=>Gok.cak(),420);
   ac2(()=>levha(`<h2>${RAKIP[o.n]} çıktı</h2>${o.kayip?`<div class="net">${I('kisi')} <b class="dus">−${kulS(o.kayip)}</b> bir gecede</div>`:s.canli?'<p>Seninkinden iyi değil. Şimdilik.</p>':''}<p>${o.kopya?'Aslı çıkınca kopyasına kimse bakmadı.':s.canli&&s.canli.kisi==='dizi'&&o.kayip?'Çoğu kaldı. "Onu bu hâlde bırakamam" diyorlar.':['Kahvede herkes ona fal baktırıyor.','Ana haberde çıktı. Hava durumundan önce.','Berberin de fikri var. Bu sefer haklı.'][o.n]}</p>${o.n===0?`<div class="yeniO" style="--r:${RENK.rakip}">${I('rakip')} Cevapları ortada duruyor. İstersen okutursun.</div>`:''}`,['Devam']))}
@@ -93,14 +100,22 @@ function duyur(o){const ad=s.canli?adi(s.canli.no):'';
  else if(o.tur==='eskidi')der('eskidi');
 }
 /* kişiliğin kurala etkisi, sembolle */
-const KET={viki:()=>`${I('kaba')}${I('dava')} ×0,15`,forum:()=>`${I('kisi')} büyüme ×2,2`,dizi:()=>`${I('kisi')} kayıp ×0,15`,kitap:()=>`${I('para')} ×1,8 · ${I('kisi')} büyüme ×0,55`,rakip:()=>`${I('kisi')} büyüme ×0,8`};
+const car=v=>'×'+v.toLocaleString('tr-TR');
+const etS=(e,iz)=>[e.buyu&&`${I('kisi')} büyüme ${car(e.buyu)}`,e.kayip&&`${I('kisi')} kayıp ${car(e.kayip)}`,e.ucret&&`${I('para')} ${car(e.ucret)}`,e.isi&&`${I('kaba')}${I('dava')} ${car(e.isi)}`,...['kaba','dava','kopya'].map(z=>iz&&iz[z]&&`${I(z)} ${iz[z]<-5?'0':(iz[z]<0?'−':'+')+Math.abs(iz[z])}`)].filter(Boolean).join(' · ');
+const zipla=()=>$('#kafa').animate([{transform:'none'},{transform:'scale(1.3) rotate(-6deg)'},{transform:'none'}],420);
+const pul=k=>k?`<span class="pul" style="--r:${RENK[k]}">${I(k)}</span>`:'<span class="pul bos">?</span>';
+function komboAc(o){const K=KOMBO[o.kom];K.kotu?Ses.kotu():Ses.iyi(5);zipla();
+ levha(`<div class="kbl">${K.a.map(pul).join('<b>+</b>')}</div><h1 class="kad">${K.ad}</h1><p>${K.n}</p><div class="ket${K.kotu?' kt':''}">${o.sic>.05?`${I('beyin')} +${nf(o.sic)}`:''}${o.sic>.05&&etS(K.et,K.iz)?' · ':''}${etS(K.et,K.iz)}</div>`,[K.kotu?'Bir daha yapmayalım':'Deftere yaz'])}
+function defterAc(){if(levAc||hedef)return;okunmadi=0;const B=Object.keys(def.bul).filter(k=>KOMBO[k]),P=Object.entries(def.ip).filter(([k])=>KOMBO[k]&&!def.bul[k]);
+ levha(`<h2>Kaan'ın defteri</h2>${P.length?`<div class="dl">${P.map(([k,p])=>`<div>${p.v.map(pul).join('')}${pul()}<p>${p.m}</p></div>`).join('')}</div>`:''}${B.length?`<div class="dl bl">${B.map(k=>`<div class="${KOMBO[k].kotu?'kt':''}">${KOMBO[k].a.map(pul).join('')}<p><b>${KOMBO[k].ad}</b>${etS(KOMBO[k].et,KOMBO[k].iz)||I('beyin')+' +'}</p></div>`).join('')}</div>`:''}<p class="kn">Peş peşe okuduğu şeyler kafasında birleşiyor.</p>`,['Kapat'])}
+$('#defter').innerHTML=I('defter')+'<i hidden></i>';$('#defter').onclick=defterAc;
 function bas(){if(!s.taslak.yeni||s.bitti||levAc)return;Ses.ac();
  const eski=golge,ks=s.canli?s.canli.q:0,o=yayinla(s);s.olay=[];sonKul=0;golge={cizgi:o.cizgi,q:o.q,ad:adi(o.no)};const kis=o.kisi||'yok',ilk=o.no===1;
  const h=ilk?'İlk kullanıcıların geldi':{bomba:'Bunu herkes konuşuyor',iyi:'Beğendiler',eh:'Omuz silktiler',kotu:'Hayal kırıklığı'}[o.sonuc],d=o.kul-o.once;
  const y=[sec(YORUM[kis]),sec(o.sonuc==='kotu'?YORUM.kotu:o.sonuc==='eh'&&!ilk?YORUM.eh:YORUM[kis])];if(y[0]===y[1])y.pop();
  const mx=Math.max(o.q,o.cita,ks)*1.08,cub=(a,v,c)=>`<span>${a}</span><i><u style="background:${c}" data-w="${v/mx*100}"></u></i><b>${nf(v)}</b>`;kayit.push([s.w,o.once],[s.w,o.kul]);
  const yeniler=[ilk&&'kitap',o.no===2&&'elle'].filter(Boolean);
- levha(`<div class="ust2"><div class="kf2">${kafa(s.canli,'k2',o.kisi)}</div><div><h2>${h}</h2><div class="kisi" style="--r:${RENK[o.kisi]||'#dfe4ee'}"><b>${KAD[kis]}</b>${KET[o.kisi]?`<span>${KET[o.kisi]()}</span>`:''}</div></div></div>
+ levha(`<div class="ust2"><div class="kf2">${kafa(s.canli,'k2',o.kisi)}</div><div><h2>${h}</h2><div class="kisi" style="--r:${RENK[o.kisi]||'#dfe4ee'}"><b>${KAD[kis]}</b>${KISI[o.kisi]?`<span>${etS(KISI[o.kisi])}</span>`:''}</div>${o.huy?`<div class="kisi huy"><b>${KOMBO[o.huy].ad}</b><span>${etS(KOMBO[o.huy].et)}</span></div>`:''}</div></div>${o.bik<1?`<div class="ket kt">Yine mi ${o.huy?KOMBO[o.huy].ad:KAD[kis]}? ${I('kisi')} büyüme ${car(+o.bik.toFixed(2))}</div>`:''}
  <div class="net">${I('kisi')} <b class="${d<0?'dus':'art'}">${(d<0?'−':'+')+kulS(Math.abs(d))}</b>${o.ilgi&&d>0?' herkes bakıyor ×2,2':''}</div>
  <div class="kar">${cub(adi(o.no),o.q,'var(--gun)')}${eski?cub(eski.ad,ks,'#d9d2c3'):''}${ilk?'':cub('Beklenen',o.cita,'#8aa3bf')}</div><ul class="yor"></ul>
  ${yeniler.map(k=>`<div class="yeniO" style="--r:${RENK[k]}">${I(k)} ${k==='kitap'?'Biri bir disk bıraktı. İçinde bütün kitaplar var. Sorma.':'Kuzen Ozan cevapları elle düzeltebilir. Kebabı senden.'}</div>`).join('')}`,['Yenisine başla']);
@@ -110,14 +125,14 @@ function bas(){if(!s.taslak.yeni||s.bitti||levAc)return;Ses.ac();
 function sonuc(tur){const L=s.gun.filter(o=>o.tur==='yayin'),en=Math.max(0,...kayit.map(k=>k[1])),sy=t=>s.gun.filter(o=>o.tur===t).length;
  levha(`<h1>${tur==='iflas'?'Garaj boşaldı':'Ayaktasın'}</h1><p>${tur==='iflas'?'Baban arabayı geri koydu. "Yeri dar geliyormuş zaten" dedi.':'Üç büyük rakip çıktı, sen hâlâ buradasın. Ev sahibi selam söyledi, bir de zam.'}</p>
  <div class="aile">${L.slice(-10).map((o,i)=>`<div>${kafa({kat:o.kat,q:o.q,kafa:o.kafa},'s'+i,o.kisi)}<b>${nf(o.q)}</b></div>`).join('')}</div>
- <div class="ist"><div><b>${Math.floor(s.w)}</b><span>hafta</span></div><div><b>${kulS(en)}</b><span>en çok kullanıcı</span></div><div><b>${sy('rezalet')}</b><span>rezalet</span></div><div><b>${sy('dava')}</b><span>dava</span></div></div>`,['Yeniden',()=>basla()])}
+ <div class="ist"><div><b>${Object.keys(def.bul).length}</b><span>kombo defterde</span></div><div><b>${Math.floor(s.w)}</b><span>hafta</span></div><div><b>${kulS(en)}</b><span>en çok kullanıcı</span></div><div><b>${sy('rezalet')}</b><span>rezalet</span></div><div><b>${sy('dava')}</b><span>dava</span></div></div>`,['Yeniden',()=>basla()])}
 
 /* ---- döngü ---- */
 function dongu(z){const dt=Math.min(.1,(z-once)/1000||0);once=z;const A=HAFTA*AYAR.dt;
  if(oynar){birik+=dt*hizi;while(birik>=A&&oynar){birik-=A;const k=s.kul;adim(s);if(!s.olay.some(o=>o.kayip||o.tur==='rezalet'))sonKul=(s.kul-k)*4;if(!(Math.round(s.w*4)%4))kayit.push([s.w,s.kul]);const L=s.olay;s.olay=[];L.forEach(duyur);if(L.length){ciz();if(!levAc)dersBak()}else yaz()}}
  if(lafZ>0&&!levAc&&(lafZ-=dt)<=0)$('#laf').classList.remove('var');
  Gok.ciz(s,dt,oynar?Math.min(1,birik/A):1,golge);requestAnimationFrame(dongu)}
-function basla(t){if(ders)ders=DERS.length;s=yeniOyun(t??Math.floor(Math.random()*1e9));golge=null;gor={};kayit=[];kuyruk=[];birik=0;sonKul=0;lafZ=0;$('#laf').classList.remove('var');$('#raf').replaceChildren();ciz();oynat(false)}
+function basla(t){if(ders)ders=DERS.length;s=yeniOyun(t??Math.floor(Math.random()*1e9));for(const k in def.bul)if(KOMBO[k])s.bilinen[k]=1;golge=null;gor={};kayit=[];kuyruk=[];birik=0;sonKul=0;lafZ=0;$('#laf').classList.remove('var');$('#raf').replaceChildren();ciz();oynat(false)}
 $('#yayinla').onclick=bas;$('#dur').onclick=()=>{Ses.ac();if(!levAc)oynat(!oynar)};$('#hiz').onclick=()=>{hizi=hizi===1?2:1;$('#hiz').textContent=hizi+'×'};
 const sesC=()=>$('#ses').innerHTML=I(sesli?'ses':'sus');sesC();$('#ses').onclick=()=>{sesli=!sesli;Ses.ac();sesC()};
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(levAc&&e.key==='Enter'){e.preventDefault();$('#lev .dev:not(:disabled)').click()}else if(!levAc&&e.key===' '){e.preventDefault();$('#dur').click()}else if(!levAc&&!hedef&&/^[1-6]$/.test(e.key)){const b=$('#raf').children[e.key-1];if(b)b.click()}});
@@ -125,5 +140,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!levAc)oyn
 const q0=new URLSearchParams(location.search).get('t');basla(q0?+q0:undefined);
 levha(`<div id="acl"><span class="kf2">${kafa({kat:{viki:3,forum:2.5,dizi:2},q:7.5,kafa:10},'ka','forum')}</span><h1>Ne okursa o olur</h1><p>Garajda yapay zekâ yapıyorsun. Ne okutacağını sen seç, yayınla, insanlar kullansın. Paran bitmesin.</p></div>`,['Başla']);
 requestAnimationFrame(dongu);
-window.__d={get s(){return s},hiz:v=>hizi=v,get lev(){return levAc},get ders(){return hedef&&hedef.q}};
+window.__d={get s(){return s},hiz:v=>hizi=v,get lev(){return levAc},get ders(){return hedef&&hedef.q},get def(){return def}};
 }

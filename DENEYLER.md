@@ -533,4 +533,8 @@ Asıl oyundan ayrı, atılabilir bir prototip. Yazılmış olay yok: çökme, s�
 
 Makine ve çalışan yok. Model ne okuduysa ona dönüşür: aklı, kişiliği ve başına gelecekler okuduklarından doğar. Ayrıntı ve ölçümler `deneme/okut/README.md` içinde.
 
-**Sonuç:** Henüz oynanmadı.
+**Sonuç (1. sürüm):** Eğlenceli bulundu. Ama "böyle kombolar falan bir şeyler yok, arkasındaki mantık tam anlaşılmıyor". Gizli çiftler vardı fakat her oyunda rastgele değişiyordu; çözülecek mantık yoktu.
+
+**2. sürüm:** 19 sabit ve anlamlı kombo, bilmece gibi ipuçları, oyunlar arasında kalan Kaan'ın defteri. Aynı tipi tekrar çıkarınca insanlar bıkar.
+
+**Sonuç (2. sürüm):** Henüz oynanmadı.

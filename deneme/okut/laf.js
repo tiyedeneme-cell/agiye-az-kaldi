@@ -8,9 +8,7 @@ const KAD={viki:'Memur gibi',forum:'Laf sokuyor',dizi:'Çok duygusal',kitap:'Hoc
 const LAF={
  soylenti:[['kaan','Ultman bu aralar çok gülümsüyor. Hiç hoşuma gitmedi.'],['jen','Büyük bir şey geliyor. Ne, söyleyemem. Ceketim güzel mi?'],['hala','Televizyonda "çok büyük bir şey geliyor" dediler. Ben de ekmek aldım.']],
  eskidi:[['kaan','Biri "öbür uygulamaya bakıp geleceğim" dedi. Gelmedi.'],['hala','Senin şeyi sildim, yerim dolmuştu. Darılma.'],['kaan','Dünya ilerledi, bizimki hâlâ geçen ayı anlatıyor.']],
- rezalet:[['kaan','Bakana "hocam sen dur bi" demiş.'],['hala','Komşunun kızına "boş yapma" demiş. Komşu bana baktı.'],['kaan','Şikâyet yazana "ağlama" yazmış. Forumdan öğrenmiş.']],
- es:[['kaan','Bu ikisi kafasında birleşti. Bir şey anladı galiba.'],['kaan','Yine zıpladı. Bu ikiliyi bir yere yaz.'],['kaan','Benim tezde olmayan şey buydu: iki kaynak.']],
- titrek:[['kaan','Bu, aklında yarım kaldı. Yanına bir şey lazım.'],['kaan','Titredi. Eşi olan bir şey bu, ama neyle?']]
+ rezalet:[['kaan','Bakana "hocam sen dur bi" demiş.'],['hala','Komşunun kızına "boş yapma" demiş. Komşu bana baktı.'],['kaan','Şikâyet yazana "ağlama" yazmış. Forumdan öğrenmiş.']]
 };
 const YORUM={
  viki:['Selam yazdım, "selamın tarihi" diye başladı.','Doğum günümü kutladı. Kaynak gösterdi.','Doğru söylüyor ama uyuyakaldım.'],
