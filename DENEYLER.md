@@ -552,3 +552,15 @@ Makine ve çalışan yok. Model ne okuduysa ona dönüşür: aklı, kişiliği v
 **Ölçüm:** Üç daldan her biri ağaçsız oyundan daha yükseğe çıkıyor. Önce bütün ağacı açmaya çalışan geriliyor.
 
 **Sonuç:** Henüz oynanmadı. Asıl oyunun kodu değişmedi.
+
+**Sonuç (oynanmadan, storyboard üstünden):** "Şu an hazırladığım kısmı beğendik. Burası veri hazırlama kısmı için." Okuma ve kombolar oyunun ilk evresi oldu; eğitim ayrı bir evre olacak.
+
+## Prototip: Veri ve laboratuvar (`deneme/lab/`)
+
+**Soru:** Veriyi hazırlamak ile modeli eğitmek iki ayrı ama bağlı karar olabilir mi? İlk modelden sonra yenisini kendi modellerin agent olarak geliştirirse sunucu kararı eğlenceli olur mu?
+
+Veri evresi bir yol çizer, laboratuvarda model o yolu yürür. Her sunucuda modelinin bir kopyası çalışır: ya müşteriye bakar ya yenisini geliştirir. Bir insan üç agent gözetir, başıboş kalanın yaptığı şüphelidir. Agent'ın karakteri çalışmasını belirler. Ayrıntı ve ölçümler `deneme/lab/README.md` içinde.
+
+**Ölçüm:** Aynı an dört farklı ekiple denendiğinde (420 karar) en iyisi yüzde 64 gözetilebilen kadar, yüzde 28 daha az, yüzde 7 daha çok agent. Kararların yarısında eski bir model yenisinden daha iyi agent. Orta acemi bot yüzde 46 ayakta kalıyor.
+
+**Sonuç:** Henüz oynanmadı. Araştırma ağacı bu prototipte yok. Asıl oyunun kodu değişmedi.
