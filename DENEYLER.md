@@ -563,4 +563,14 @@ Veri evresi bir yol çizer, laboratuvarda model o yolu yürür. Her sunucuda mod
 
 **Ölçüm:** Aynı an dört farklı ekiple denendiğinde (420 karar) en iyisi yüzde 64 gözetilebilen kadar, yüzde 28 daha az, yüzde 7 daha çok agent. Kararların yarısında eski bir model yenisinden daha iyi agent. Orta acemi bot yüzde 46 ayakta kalıyor.
 
-**Sonuç:** Henüz oynanmadı. Araştırma ağacı bu prototipte yok. Asıl oyunun kodu değişmedi.
+**Sonuç:** "tamam fikir güzel ama uygulamada çok karışık olmuyor mu". Laboratuvarda sekiz şey birden takip ediliyordu. Kaldırıldı; eski modelin çalışması fikri kaldı.
+
+## Prototip: Bir hafta daha (`deneme/dongu/`)
+
+**Soru:** Oyuncu her hafta "bir hafta daha mı, yeter mi" diye gerçekten tartıyor mu? ("bir tane daha okutsam'ın şu an bir gerilimi yok")
+
+Her hafta tek karar: masadaki üç şeyden birini okut, yan iş yap ya da yayınla. Okutmak akıl verir, bazısı zara kırmızı yüz ekler. Kırmızı gelirse model kafayı yer ve yayınlanmamış her şey gider. Şirketin aldığı her şey bu kararı değiştirir. Ayrıntı ve ölçümler `deneme/dongu/README.md` içinde.
+
+**Ölçüm:** Hiç riske girmeyen ve gözü kapalı oynayan bot hiç ayakta kalamıyor, duruma göre tartan yüzde 78. Eski prototipte bir tane daha okutmak anların yüzde 82'sinde kazandırıyordu; burada en iyi hamle yüzde 62 okut, 25 yan iş, 13 yayınla.
+
+**Sonuç:** Henüz oynanmadı. Asıl oyunun kodu değişmedi.

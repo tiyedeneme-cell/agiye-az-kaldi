@@ -1,0 +1,5 @@
+/* Gerilim oyunun sonuna kadar sürüyor mu: dönem dönem zar atılan hafta, ortalama kırmızı, kafayı yeme, kasa */
+const {B,M}=require('./bot.js'),b=B[process.argv[3]||'tartan 3'],N=+process.argv[2]||200,D=[0,1,2,3].map(()=>({h:0,oku:0,zar:0,k:0,deli:0,is:0,yay:0,kasa:0,r:0}));
+for(let i=0;i<N;i++){const s=M.yeniOyun(i*13+3);let g=0;while(!s.bitti&&g++<400){b.al(s);const d=D[Math.min(3,Math.floor(s.w/16))],w=s.w;if(!b.yap(s))M.yanIs(s);if(s.w>w){d.h++;d.kasa+=s.kasa;d.r+=s.canli?s.canli.q/s.dunya:0}
+ for(const o of s.olay){if(o.tur==='zar'){d.zar++;d.k+=o.k;d.deli+=o.deli}if(o.tur==='is')d.is++;if(o.tur==='yayin')d.yay++;if(o.tur==='oku'&&!o.kim)d.oku++}s.olay=[]}}
+D.forEach((d,i)=>console.log('hafta',i*16+'–'+(i*16+16),'okuma %'+Math.round(100*d.oku/d.h),'yan iş %'+Math.round(100*d.is/d.h),'zarlı okuma %'+Math.round(100*d.zar/d.oku),'ort kırmızı',(d.k/d.zar).toFixed(1),'kafayı yeme/16hf',(16*d.deli/d.h).toFixed(1),'yayın/16hf',(16*d.yay/d.h).toFixed(1),'kasa',(d.kasa/d.h).toFixed(0),'akıl/dünya',(d.r/d.h).toFixed(1)));
