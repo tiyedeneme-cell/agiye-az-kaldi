@@ -496,3 +496,81 @@ Tiyee üç dosya gönderdi: AGI-Yeniden-Test.pdf (17 sayfa), AGI-Meclis.html, AG
 **Sonuç:** qc18 (yeni, 27 madde), qc17 ve qc12 jsdom'da hatasız. sim_uzun yil 1040 tohum 1, 7, 99 hatasız, NaN yok. Gerçek tarayıcı ve cihazda görsel kontrol yapılmadı.
 
 **Yapılmadı:** bekleme listesi büyüme kuralı (rapor da "test etmeden ekleme" diyor), markalar için çizgi simgeler, video ve WAV ses paketi (raporla gelmedi), uzun vadede dönem kişilerinin değişmesi.
+
+**Sonradan (23.12.2026):** iPhone iflas şakası kaldırıldı. Tek seferlik bir şakaydı; Deney 18 hafta ilerlemesini yeniden yazınca zaten çalışmıyordu.
+
+### Karar penceresinde çubuklar (v0.12.1, 23.12.2026)
+
+Siyabend: "eventler çıktığında aile itibar inanç gibi metrikleri göremiyoruz". Deney 16'da çubuklar Ofis kartının içine girince olay penceresi üstlerini örtüyordu.
+
+- Pencerenin başlığı altında üç çubuk (ikinci bölümde altı). Yalnız seçim olan ya da çubuk değiştiren olayda görünür. Sayı eskisinden yenisine sayar, artan yeşil, azalan kırmızı. Zarlı seçimde sonuç zar durmadan belli olmaz.
+- Penceredeki çipler Ofis'teki kalp, yıldız, ateş simgeleriyle yazılır.
+- Karartma üst şeridin hemen altından başlar. Seçeneklerdeki mini zarların dağılan noktaları ve okunmayan unvan yazısı düzeldi. Yatay telefonda sahne kısaldı.
+
+### Çubuklara his (v0.12.2, 23.12.2026)
+
+Siyabend: "aile itibar falan değişince hiç bi juice yok belli olmuyor o".
+
+- **Kazanç:** simgeler sonuçtaki `+10`'dan kopup çubuğa uçar. Her varışta sayı ve çubuk artar, nota yükselir; sonunda büyük `+10`, halka ve kısa akor.
+- **Kayıp:** tek darbe. Çubuk titrer, simgeler dökülür, kaybedilen kısım kırmızı iz bırakıp erir; Android'de telefon titrer. 25'in altına düşerse çubuk üç kez kırmızı yanar.
+- **Ölçek:** simge sayısı, ses ve sarsıntı etkiyle büyür; 10 ve üstü kayıpta pencere sarsılır. Birden çok çubuk sırayla oynar, en uzunu iki saniyeyi biraz geçer, beklemeden Tamam'a basılabilir.
+- **Ofis şeridi:** haftalık değişimler de oynar (sessiz). Başka sekmedeyken olan değişim Ofis'e dönünce görünür.
+- Duygusal sahnede ses ve uçuşan simge yok. "Hareketi azalt" açıksa sayı doğrudan değişir. Net kayıpta kurucu artık gülmez.
+
+---
+
+## Prototip: Üç fırtına (`deneme/firtina/`)
+
+**Soru:** Çekirdek döngü "iş seç, bekle" yerine "kaynağı nereye koyayım, ne zaman çıkarayım" olursa tutar mı?
+
+Asıl oyundan ayrı, atılabilir bir prototip. Yazılmış olay yok: çökme, sıra, eskime ve kullanıcı kaybı üç mekanikten doğar. Ayrıntı ve ölçümler `deneme/firtina/README.md` içinde.
+
+**Sonuç:** İkisi de beğendi. Ama makine almak ve işe almak asıl oyunun başka mekanikleri, burada kullanılamaz.
+
+## Prototip: Ne okursa o olur (`deneme/okut/`)
+
+**Soru:** Model geliştirirken tek karar "sıradakini okut ya da yayınla" olursa tutar mı?
+
+Makine ve çalışan yok. Model ne okuduysa ona dönüşür: aklı, kişiliği ve başına gelecekler okuduklarından doğar. Ayrıntı ve ölçümler `deneme/okut/README.md` içinde.
+
+**Sonuç (1. sürüm):** Eğlenceli bulundu. Ama "böyle kombolar falan bir şeyler yok, arkasındaki mantık tam anlaşılmıyor". Gizli çiftler vardı fakat her oyunda rastgele değişiyordu; çözülecek mantık yoktu.
+
+**2. sürüm:** 19 sabit ve anlamlı kombo, bilmece gibi ipuçları, oyunlar arasında kalan Kaan'ın defteri. Aynı tipi tekrar çıkarınca insanlar bıkar.
+
+**Sonuç (2. sürüm):** "komboların verdiği ödüller pek anlaşılmıyor. bir de bu kısımda hiç dark pattern kullanmıyoruz". Ödüller "büyüme ×1,35" gibi çarpanlardı, ödendikleri an görünmüyordu ve yeni kombo eskisini siliyordu.
+
+**3. sürüm:** Kombolar birikir, ödül "10 yerine 14 kişi" diye gösterilir, yayında her kombo payını sırayla öder. Bir daha oynatan dürüst kancalar: rekor, boş kareler, yarım kalan ipucu.
+
+**Sonuç (3. sürüm):** Henüz oynanmadı.
+
+## Prototip: Ağaç ve kombolar (`deneme/agac/`)
+
+**Soru:** Araştırma ağacı puan yerine yeni kart ve yeni hamle verirse, "bugünkü modeli mi beslesem, yarınki hamleyi mi açsam" sorusu eğlenceli olur mu?
+
+`deneme/okut` üstüne kurulu. Haftan tek işe gider: okut, ağaca çalış ya da yan iş yap. 11 konu, 34 kombo, altı kartlık raf. Üst üste okutulan şey bayatlar. Ayrıntı ve ölçümler `deneme/agac/README.md` içinde.
+
+**Ölçüm:** Üç daldan her biri ağaçsız oyundan daha yükseğe çıkıyor. Önce bütün ağacı açmaya çalışan geriliyor.
+
+**Sonuç:** Henüz oynanmadı. Asıl oyunun kodu değişmedi.
+
+**Sonuç (oynanmadan, storyboard üstünden):** "Şu an hazırladığım kısmı beğendik. Burası veri hazırlama kısmı için." Okuma ve kombolar oyunun ilk evresi oldu; eğitim ayrı bir evre olacak.
+
+## Prototip: Veri ve laboratuvar (`deneme/lab/`)
+
+**Soru:** Veriyi hazırlamak ile modeli eğitmek iki ayrı ama bağlı karar olabilir mi? İlk modelden sonra yenisini kendi modellerin agent olarak geliştirirse sunucu kararı eğlenceli olur mu?
+
+Veri evresi bir yol çizer, laboratuvarda model o yolu yürür. Her sunucuda modelinin bir kopyası çalışır: ya müşteriye bakar ya yenisini geliştirir. Bir insan üç agent gözetir, başıboş kalanın yaptığı şüphelidir. Agent'ın karakteri çalışmasını belirler. Ayrıntı ve ölçümler `deneme/lab/README.md` içinde.
+
+**Ölçüm:** Aynı an dört farklı ekiple denendiğinde (420 karar) en iyisi yüzde 64 gözetilebilen kadar, yüzde 28 daha az, yüzde 7 daha çok agent. Kararların yarısında eski bir model yenisinden daha iyi agent. Orta acemi bot yüzde 46 ayakta kalıyor.
+
+**Sonuç:** "tamam fikir güzel ama uygulamada çok karışık olmuyor mu". Laboratuvarda sekiz şey birden takip ediliyordu. Kaldırıldı; eski modelin çalışması fikri kaldı.
+
+## Prototip: Bir hafta daha (`deneme/dongu/`)
+
+**Soru:** Oyuncu her hafta "bir hafta daha mı, yeter mi" diye gerçekten tartıyor mu? ("bir tane daha okutsam'ın şu an bir gerilimi yok")
+
+Her hafta tek karar: masadaki üç şeyden birini okut, yan iş yap ya da yayınla. Okutmak akıl verir, bazısı zara kırmızı yüz ekler. Kırmızı gelirse model kafayı yer ve yayınlanmamış her şey gider. Şirketin aldığı her şey bu kararı değiştirir. Ayrıntı ve ölçümler `deneme/dongu/README.md` içinde.
+
+**Ölçüm:** Hiç riske girmeyen ve gözü kapalı oynayan bot hiç ayakta kalamıyor, duruma göre tartan yüzde 78. Eski prototipte bir tane daha okutmak anların yüzde 82'sinde kazandırıyordu; burada en iyi hamle yüzde 62 okut, 25 yan iş, 13 yayınla.
+
+**Sonuç:** Henüz oynanmadı. Asıl oyunun kodu değişmedi.

@@ -358,7 +358,7 @@ doChoice=G.doChoice=function(i){const d=DQ;G.mWhy=d&&d.e&&d.e.t?d.e.t:'Olay';
  if(d)d.zar=null;
  try{_doChoice(i)}finally{G.mWhy=null;if(f0)c.fx=f0}
  if(Z&&once&&DQ===d&&d.phase==='result'){const k=fxKey(fxDiff(once,S));let hit=Z.findIndex(z=>z.key===k);if(hit<0)hit=Z.findIndex(z=>z.y.includes(f));d.zar={Z,hit,f:Z[hit]&&Z[hit].y.includes(f)?f:(Z[hit]?Z[hit].y[0]:f)};stepDlg()}
- renderTop()};
+ if(!(d&&d.zar&&!d.zarBit))renderTop()};
 /* zar: yüzler döner, durur; sonra çıkan ihtimal ve sonucu */
 /* zar: noktalı 3B zar takla atar, ışık sonuçlar arasında gezip yavaşlayarak birinde durur; anlatı zar durunca gelir */
 const ZPIP=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
@@ -374,7 +374,7 @@ function zarAt(d){const box=document.querySelector('#dlg .db');if(!box)return;
  const son=()=>{if(bitti||!el.isConnected)return;bitti=true;tm.forEach(clearTimeout);
   die.classList.remove('roll');die.innerHTML=zYuz(z.f-1);el.classList.add(iyi?'iyi':'kotu');
   rows.forEach((r,j)=>{r.classList.remove('yan');r.classList.add(j===hit?'kaz':'son')});
-  sfx(iyi?'coin':'no');if(!h&&fx)fx.classList.remove('gizli');
+  sfx(iyi?'coin':'no');d.zarBit=1;renderTop();if(G.seritOyna)seritOyna(d);if(!h&&fx)fx.classList.remove('gizli');
   tm.push(setTimeout(()=>{if(tp)tp.classList.remove('gizli');if(btn)btn.classList.remove('bekle')},450))};
  if(hit<0||(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){son();return}
  /* yavaşlayan tıklar; son tık isabetli sonuçta biter */
@@ -387,7 +387,7 @@ function zarAt(d){const box=document.querySelector('#dlg .db');if(!box)return;
 /* olay açıkken üst şerit bulanmasın, kutu onun altında kalsın */
 (function(){const dl=$('#dlg');if(!dl)return;
  const upd=()=>{const on=!dl.hidden;document.body.classList.toggle('dlgOn',on);
-  if(on){const a=$('#top'),b=$('#kpis');const h=(a?a.offsetHeight:0)+(b?b.offsetHeight:0);document.documentElement.style.setProperty('--hdrH',h+'px')}};
+  if(on){const a=$('#top'),b=$('#kpis');const h=(a?a.offsetHeight:0)+(b&&!b.closest('#main')?b.offsetHeight:0);document.documentElement.style.setProperty('--hdrH',h+'px')}};
  new MutationObserver(upd).observe(dl,{attributes:true,attributeFilter:['hidden']});upd()})();
 
 /* ---------- gece balkon: itibar dibe vurunca dertleşme sahnesi ---------- */
@@ -643,19 +643,3 @@ ACT.vmKur=v=>{if(vmKur(S,v)){sfx('buy');toast('🏭 İnşaat başladı');render(
 @keyframes zarGel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 `;document.head.appendChild(st)}
 
-/* ---------- iPhone şakası: iPhone'dan oynayana 6. aydan sonra bir ay sonunda bir kez sahte iflas ekranı, sonra "şaka" ---------- */
-G.IPHONE=typeof navigator!=='undefined'&&/iPhone|iPod/.test(navigator.userAgent||'');
-function sakaIflas(){const s=S,E=ENDS.iflas;stopTime();setAct(5);sfx('lose');
- const stars=[...Array(5)].map(()=>'<i>★</i>').join('');
- showScreen(`<div class="end"><div class="pp big">${avatar(s.f.look,{mood:'sad',logo:s.co.logo})}</div><span class="tag">${dateStr(s.w)} · ${Math.floor(s.w/4)}. ay</span><h1>${esc(E.t)}</h1><div class="stars">${stars}</div><p>${esc(E.x(s))}</p>
- <div class="kv"><div><span>En iyi model</span><b>${Math.max(0,...s.models.map(m=>m.q))||'yok'}</b></div><div><span>Kullanıcı</span><b>${num(users(s))}</b></div><div><span>Ekip</span><b>${s.staff.length+1}</b></div></div>
- <div class="mrow">${btn('sakaBit',null,'Sonucu kopyala','ghost')}${btn('sakaBit',null,'Yeniden kur','pri')}</div>${btn('sakaBit',null,'Ana menü','ghost wide')}</div>`,'ending')}
-ACT.sakaBit=()=>{sfx('win');if(typeof confetti==='function')confetti(80);
- showScreen(`<div class="end"><div class="pp big">${avatar(S.f.look,{mood:'grin',logo:S.co.logo})}</div><h1>📱 Şaka!</h1><p>iPhone'dan oynayanlara özel. Şirketin yerinde, kasan yerinde.</p>
- <div class="kv"><div><span>Kasa</span><b>💰 ${money(S.cash)}</b></div><div><span>Hafta</span><b>${S.w}</b></div></div>${btn('sakaDevam',null,'Devam','pri wide')}</div>`,'ending')};
-ACT.sakaDevam=()=>{hideScreen();setAct(1);render();save()};
-/* hafta bitince sırada olay ya da pencere varsa onlar kapanana kadar bekler */
-{const bos=()=>!BUSY&&$('#dlg').hidden&&$('#screen').hidden&&(!$('#modal')||$('#modal').hidden);
- const bekle=s=>{if(S!==s||s.ended)return;if(!bos())return setTimeout(()=>bekle(s),400);stopTime();save();sakaIflas()};
- const _sw=stepWeek;G.stepWeek=stepWeek=function(){_sw();const s=S;
- if(G.IPHONE&&s&&!s.ended&&s.w>=26&&s.w%WPM===0&&!(s.flags&&s.flags.ifSaka)){s.flags.ifSaka=1;stopTime();setTimeout(()=>bekle(s),300)}}}

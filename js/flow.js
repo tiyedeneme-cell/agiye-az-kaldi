@@ -39,7 +39,7 @@ function stepDlg(){
   return;
  }
  if(d.phase==='result'){
-  box.innerHTML=`<div class="dh"><span>${esc(d.e.t)}</span></div>${d.key?cutStage(d,s,'sen',/kaybett|ödedin|düştü|gitti|-\d/.test(d.res)?'sad':'grin'):''}<div class="cbx nar"><p>${esc(d.res)}</p></div><button class="b pri wide" data-a="dnext">Tamam</button>`;
+  box.innerHTML=`<div class="dh"><span>${esc(d.e.t)}</span></div>${d.key?cutStage(d,s,'sen',d.zar?'n':/kaybett|ödedin|düştü|gitti|-\d/.test(d.res)||(d.m0&&s.m4&&['aile','itb','inc'].reduce((t,k)=>t+Math.round(s.m4[k])-(d.m0[k]||0),0)<0)?'sad':'grin'):''}<div class="cbx nar"><p>${esc(d.res)}</p></div><button class="b pri wide" data-a="dnext">Tamam</button>`;
  }
 }
 function doChoice(i){
@@ -349,7 +349,7 @@ function showTitle(){
  showScreen(`<div class="ttl"><div class="tsc">${scene(0,'AGI\'YE AZ KALDI',{sy:'l_brain',c1:'#ff5a3c'})}</div>
  <h1>AGI'ye<br>Az Kaldı</h1><p class="sub">Babanın garajında, tek bir ekran kartıyla bir yapay zekâ şirketi kur. Model eğit, ürün çıkar, Ultman'ı geç.</p>
  <div class="tb">${g?btn('tContinue',null,`Devam et<small>${esc(g.co.name)} · ${dateStr(g.w)}</small>`,'pri wide'):''}${btn('tNew',null,'Yeni şirket kur',g?'wide':'pri wide')}${btn('help',null,'Nasıl oynanır','ghost wide')}</div>
- <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.12.0</p></div>`,'title');
+ <p class="mut ft">Hiciv. Tüm karakterler parodidir. v0.12.2</p></div>`,'title');
 }
 let NEW=null;
 const LOOK_BG={f1:'#ffd36e',f2:'#bcd2ff',f3:'#c9f2d6',f4:'#ffd0dc',f5:'#e3d7ff',f6:'#ffe0b8'};
