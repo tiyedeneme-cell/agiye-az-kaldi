@@ -37,3 +37,19 @@ const YORUM={
  kotu:['Bunu beklerken askere gidip geldim.','İki artı iki sordum, "harika bir soru" dedi.'],
  eh:['Eskisinin aynısı ama logosu dönüyor.','Bir şey değişmiş. Bulamadık, ödülü var mı?']
 };
+/* havuzun yeni yüzleri */
+Object.assign(TOONS,{
+ nuri:{sk:2,hd:'square',hr:'side',hc:'#6d6a70',mu:1,of:'vest',oc:'#7a4a2b',sc:'#e9d9b8',ex:'smirk'},
+ tulay:{sk:1,hd:'round',hr:'bob',hc:'#b5482a',gl:'round',of:'cardigan',oc:'#d9822b',sc:'#fff',ear:1,ex:'intense'},
+ berk:{sk:2,hd:'round',hr:'cap',hc:'#24242c',cc:'#ff8a4c',of:'hoodie',oc:'#3b3f55',ex:'shock',mic:1},
+ sabri:{sk:1,hd:'egg',hr:'bald',gl:'square',of:'vest',oc:'#5a3f8c',sc:'#efe9ff',mu:1,hc:'#3a3038',ex:'frown'},
+ peri:{sk:0,hd:'round',hr:'wild',hc:'#4a2350',of:'turtle',oc:'#7d4bc4',ear:1,ex:'calm'},
+ hikmet:{sk:1,hd:'round',hr:'bald',side:'#cfcfd6',hc:'#cfcfd6',gl:'round',bd:'full',of:'sweater',oc:'#8a6bd1',ex:'n'},
+ suat:{sk:3,hd:'square',hr:'buzz',hc:'#2a2422',gl:'square',of:'cardigan',oc:'#3f7fb5',sc:'#e9f4ff',ex:'n'},
+ tarik:{sk:1,hd:'egg',hr:'slick',hc:'#26303c',of:'suit',oc:'#2d6ea3',tc:'#ffcf4a',ex:'earnest'},
+ sevim:{sk:4,hd:'round',hr:'pony',hc:'#1d1512',gl:'round',of:'blazer',oc:'#6fbcf5',sc:'#fff',ex:'grin'},
+ melis:{sk:1,hd:'round',hr:'curly',hc:'#c2553a',gl:'square',of:'turtle',oc:'#2b2140',ex:'smirk'},
+ gonul:{sk:2,hd:'round',hr:'long',hc:'#e0b45a',of:'cardigan',oc:'#e2497a',sc:'#ffe3ee',pearls:1,ex:'grin'},
+ caner:{sk:0,hd:'round',hr:'spiky',hc:'#ff7fb2',of:'tee',oc:'#24304d',logo:'♥',ex:'shock',phone:1},
+ selma:{sk:3,hd:'round',hr:'bun',hc:'#5a3a26',of:'zip',oc:'#2a9d8f',ear:1,ex:'earnest'}
+});

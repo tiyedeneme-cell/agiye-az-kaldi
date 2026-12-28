@@ -9,7 +9,10 @@ KALIR:     Ekip arka arkaya zıplayınca gülümsetiyor, oyuncu duraklarda düş
 SONUÇ:     1. tur: "tam anlamadım mantığını, başta tam göstermiyor, yeterince juicy değil".
            Öğretici ve his baştan yapıldı.
            2. tur: "oyunun core eğlenceli bence artık. bunun üstüne mekanik inşa etmek daha keyifli olabilir".
-           Puan anlaşılmamıştı, rakiple yan yana gösterildi. 3. tur (mekanikler) henüz oynanmadı.
+           Puan anlaşılmamıştı, rakiple yan yana gösterildi.
+           3. tur: "hep bizi turuncu morla başlatıyor", "mavi ve pembenin hiçbir olayı yok",
+           "tokenlerin base değerlerini çok arttıramadığımız için bir yerden sonra çok takılıyoruz".
+           20 kişilik havuz, renklerin huyu ve taban değer geldi. 4. tur henüz oynanmadı.
 ```
 
 ## Tek kural
@@ -17,7 +20,8 @@ Eğitim, modelin soldan sağa yediği bir boncuk dizisidir. Boncuğun **değeri*
 
 | Şirkette | Şeritte |
 |---|---|
-| Veri (iki kaynak seçilir) | Boncukların rengi; forum şeridi uzatır |
+| Veri (iki kaynak seçilir) | Boncukların rengi; her kaynağın kendi huyu var |
+| Boncuğun değeri | Şirket'te renk renk satın alınır, o renkten her boncuk büyür |
 | Sunucu | Şerit 6 boncuk uzar, arada masa açılır |
 | Çalışan | Tek bir kuralı var: şu geçince şunu yapar. Zam kuralı büyütür |
 | Eski model | Kendi renginden boncuk katar |
@@ -26,11 +30,32 @@ Eğitim, modelin soldan sağa yediği bir boncuk dizisidir. Boncuğun **değeri*
 ## İlk model: elinle öğren
 İlk oyunda ekran boş açılır, her şey tek tek gelir (mekanik penceresindeki "Her şeyi sıfırla" ya da adresteki `?ogren` yeniden oynatır):
 1. Boncuğa dokunup beş tanesini kendin yedirirsin: sayı akıl, renk karakter.
-2. Bayram olayından gelen kişi kuralını tek boncuk dizisinde gösterir.
+2. Garajda bir sandalye boştur, dört renkten dört kişi gelir. Seçtiğin kuralını kısa bir dizide gösterir.
 3. İlk müşteri gelir; altın halkalı boncuk para demektir.
 4. İki teklif: biri sayıyı, biri parayı büyütür.
 
-Müşteri ve veri seçimi 2. modelde, korsan kitap 3., eski modelin satışı 4. modelde açılır.
+Müşteri ve veri seçimi 2. modelde, bayram 2., korsan arşiv 3., eski modelin satışı 4. modelde açılır.
+
+## Renklerin huyu
+| Renk | Kendi huyu | Fikri |
+|---|---|---|
+| Turuncu, forum | Şerit uzar | Çokluk |
+| Mor, kitap | Baştan iki değerinde | Çarpan |
+| Mavi, vikipedi | Her okutuluşta değeri kalıcı artar | Birikim |
+| Pembe, dizi | Her beşincisi sezon finali, ×4 | Bulaşma ve final |
+
+## Havuz: 20 kişi
+Oyun, her renkten birinin geldiği dört kişiden birini seçerek başlar. Her modelden sonra üç kişi gelir: biri senin renginden, biri başka renkten, biri kim denk gelirse. Az görünen önce gelir. Masa doluysa birinin yerine alınır. Senin rengini isteyen bir müşteri hep vardır.
+
+| Renk | Kişiler | Köprü |
+|---|---|---|
+| Turuncu | Nuri: 4.sü ×5 · Tülay: ilk yarıda ×2 · Berk: üçte bir çoğaltır | Ozan: 3 turuncu → mor |
+| Mor | Defne: mordan sonrası ×3 · Sabri: bekleyen mor büyür · Peri: üçte bir, sıradaki üçü ×2 | Hikmet: 3 mor → mavi |
+| Mavi | Elif: sıradaki üç mavi büyür · Suat: beşte bir kalıcı artı · Tarık: dörtte bir, sıradaki sekiz boncuk büyür | Sevim: 3 mavi → pembe |
+| Pembe | Zeynep: pembe bulaşır ×2 · Melis: son boncuğu büyütür · Gönül: dörtte bir boyar | Caner: 3 pembe → turuncu |
+| Renksiz | Bora, Hans, Lin, Selma (dört renk de geçince ×5) | |
+
+Köprüler bir halka kurar: turuncu → mor → mavi → pembe → turuncu.
 
 ## His (`his.js`)
 Üç kademe: boncuk yendi (küçük), biri zıpladı (orta), sayı patladı ya da puan indi (büyük). Etki, boncuğun toplam içindeki payıyla büyür. Zincir uzadıkça nota yükselir, sayı ısınır. Çalışanın kuralı doldukça boncukları yanar, geri sayımı azalır; zıplamadan önce belli olur. Ses kapatılabilir; "hareketi azalt" ayarında sarsıntı ve parçacık yoktur.
@@ -44,53 +69,47 @@ Oyunun başında ya da modeller arasında sağ üstteki elden seçilir. Biri aç
 | Damak tadı | Model kendi huyunun rengini iki kat yer, tersini tükürür (turuncu ↔ mor, mavi ↔ pembe) |
 | Gözü olan | SohbetGPT gördüğü en büyük boncuğa göz koyar, 5 boncukta bir uzanır. Önce sen yersen ıskalar |
 
-Ölçüm (14 oyun, el kullanan 4 oyun; kaç model yaşadı):
-
-| | elini kullanan | teklifi tartan | hep büyük sayı | rastgele teklif |
-|---|---|---|---|---|
-| Kaynaşma | 14,3 | 11,4 | 10,1 | 6,8 |
-| Damak | 10,8 | 11,7 | 9,3 | 7,7 |
-| Gözü olan | 10,5 | 11,3 | 9,6 | 7,5 |
-| Üçü birden | 16,0 | 14,1 | 13,0 | 7,2 |
-
-El en çok kaynaşmada iş görüyor; damak ve rakip tek başına açıkken elin farkı ölçülemedi. Az oyun olduğu için sayılar kabadır.
+Bu üçünün eski ölçümleri havuzdan önceydi, artık geçerli değil. Kaynaşma açıkken ölçülenler aşağıda.
 
 ## Puan
-Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip her modelde 1,75 kat büyür, sayısı ancak yayından sonra görünür. Renk puanı değil parayı belirler.
+Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip her modelde 1,9 kat büyür, sayısı ancak yayından sonra görünür. Renk puanı değil parayı belirler.
 
 ## Bir model
 1. **Kim için?** Her müşteri tek rengin parasını verir.
 2. **Ne okusun?** İki kaynak.
-3. **Eğit:** şerit akar, üç kez durur. Üç teklif gelir, hepsi şirketten. Dokununca şeride ne olacağı görünür.
+3. **Eğit:** şerit akar, üç kez durur. Üç teklif gelir, hepsi şirketten (o renkten biri ekipteyse o rengin teklifi çıkar). Dokununca şeride ne olacağı görünür.
 4. **Yayın:** müşterinin rengi paraya, bütün akıl yorumlara ve itibara döner. İtibar sonraki fiyatları yükseltir.
-5. **Şirket:** sunucu, işe alma, zam. Akıl her modelde ucuzlar, gider artar. Kasa iki model üst üste ekside kalırsa oyun biter.
+5. **Kapı:** havuzdan üç aday.
+6. **Şirket:** sunucu, boncuk değeri, zam. Akıl her modelde ucuzlar, gider artar. Kasa iki model üst üste ekside kalırsa oyun biter.
 
 ## Geçmiş
-- **Bayram:** köye gidersen Ozan ekibe, babaannenin defteri tekliflere girer. Çalışırsan Defne gelir, Ozan hiç gelmez.
-- **Korsan kitap:** indirirsen morlar büyür, arşiv teklifi açılır, onu iki kez kullanınca avukat bir durağı yer. Silersen Elif iş arar, yoksa hiç gelmez.
+- **Bayram:** köye gidersen babaannenin defteri tekliflere girer (sarı boncuk her müşteriye yarar). Çalışırsan para.
+- **Korsan arşiv:** Kaan'ın linki hep senin rengindendir. İndirirsen o renk büyür, arşiv teklifi açılır, onu iki kez kullanınca avukat bir durağı yer. Silersen itibar.
 - **Eski model:** satarsan para, tutarsan ekipte yer.
 
 ## Ölçüm
-Bot insandan çok iyi hesaplar: her teklifi sonuna kadar oynatıp bakar. Yalnız ezber taktik olup olmadığını söyler. 24'er oyun, en çok 16 model.
+Bot insandan çok iyi hesaplar: her teklifi sonuna kadar oynatıp bakar. Kaynaşma açık, el kullanmıyor, 24'er oyun, en çok 16 model.
 
 | Oyuncu | Ortalama model |
 |---|---|
-| Hepsini tartar | 13,6 |
-| Hep en büyük sayıyı seçer | 13,1 |
-| Şirketine hiçbir şey almaz | 9,2 |
-| Teklifleri rastgele seçer | 8,1 |
-| Müşteri ve veriyi rastgele seçer | 6,9 |
-| Her şeyi rastgele yapar | 3,9 |
+| Şirketini turuncuya kurar | 14,8 |
+| Mora kurar | 13,9 |
+| Maviye kurar | @MAVI@ |
+| Pembeye kurar | 15,4 |
+| Renk ayırmaz, hepsini tartar | 13,9 |
+| Hep en büyük sayıyı seçer | 14,4 |
+| Teklifleri rastgele seçer | 9,1 |
+| Her şeyi rastgele yapar | 5,0 |
 
-- 432 durakta en büyük sayıyı veren teklif, anların %28'inde en çok parayı vermiyor; o anlarda ortalama kayıp %33. İlk kurguda bu oran %3'tü.
-- Aynı oyuncu, aynı şans, yalnız üç olaydaki seçim farklı: köy + korsan + satış yolunda modellerin %85'i ukala; çalışma + silme + tutma yolunda %58'i efendi, %27'si alıngan. Uzunlukları yakın (15,9 ve 15,4 model).
+- Hepsini tartan bot boncuk değerini hiç almazsa ortalama @TABSIZ@ modelde kalıyor.
+- 186 durakta en büyük sayıyı veren teklif, anların %24'ünde en çok parayı vermiyor; o anlarda ortalama kayıp %35 (10 oyun).
+- 10 oyunda, olaylarda hep ilk seçeneği seçen botun modelleri: %45 alıngan, %23 ağzı bozuk, %19 ukala, %13 efendi.
 
-`node olcum/bot.js 24` · `node olcum/bot.js karar 16` · `node olcum/gecmis.js 16`
+`node olcum/bot.js 24` · `node olcum/bot.js karar 16` · `node olcum/bot.js kisi 40` (her çalışan tek başına ne katıyor) · `node olcum/gecmis.js 16`
 
 ## Bilinen zayıf yerler
-- "Hep en büyük sayı" ezberi, tartan bota çok yakın yaşıyor.
-- Ağzı bozuk (turuncu) karakter botlarda nadiren kazandırıyor; turuncu daha çok yakıt oluyor.
-- Babaannenin defteri para getirmiyor, yalnız itibar; bot neredeyse hiç seçmiyor.
-- Teklif havuzu ilk modelde küçük, iki durakta aynı kişi çıkabiliyor.
+- "Hep en büyük sayı" ezberi, tartan bot kadar yaşıyor.
+- Pembe, kaynaşmayla birlikte geç oyunda öbür renklerden çok daha büyük sayılara çıkıyor.
+- Köprüler (Ozan, Hikmet, Sevim, Caner) tek başına zayıf, ikisi bir araya gelince anlam kazanıyor.
 - Hiçbir şey almadan da uzun süre yaşanabiliyor.
 - Haftalar, yan iş, aile ve ofis yok.
