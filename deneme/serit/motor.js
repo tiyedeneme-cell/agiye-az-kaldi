@@ -1,7 +1,7 @@
 /* "Şerit" — kural burada, ekran yok.
    Eğitim = modelin soldan sağa yediği boncuk dizisi. Boncuk: {k:renk, v:değer}. Şirketteki her şey yalnız bu diziye dokunur. */
 'use strict';
-const AYAR={kasa:7,boy:12,boyB:6,od:2.1,es:10,iseB:1.2,gider:1.8,giderS:.5,giderK:.45,giderB:1.34,mus:[[.7,.5],[1,1],[1.5,2]],renk:{f:.75,v:.5,d:1.8,k:1.8},satK:3,itb:.012,sunF:2.6,sunB:2.2,zamF:2.2,zamB:2.4,dunya:44,dunyaB:1.48,dunyaA:1.012,ist:400,tabF:3,tabB:1.9,sez:5,sezK:3,yuk:1,melis:.25,
+const AYAR={kasa:7,boy:12,boyB:6,od:2.1,fi:.13,fiB:.66,iseB:1.2,gider:1.8,giderS:.4,giderK:.3,giderB:1.34,mus:[1.25,1,.8],renk:{f:1.3,v:1.5,d:.8,k:.8},satK:1.5,itb:.012,sunF:2.6,sunB:3.2,zamF:2.2,zamB:5,dunya:44,dunyaB:1.75,dunyaA:1.012,ist:400,tabF:3,tabB:2.6,sez:5,sezK:3,yuk:1,melis:.15,
  /* mekanikler: el = durak başına hamle, pen = rakibin gördüğü yer, rs = kaç boncukta bir uzanır, enf = mekanik açıkken akıl ne kadar şişer (rakip o kadar büyük, boncuk o kadar ucuz) */
  el:2,pen:8,rs:5,enf:{huy:1,kay:1,rak:1}};
 const RENKLER=['f','v','d','k']; /* forum, vikipedi, dizi, kitap; s = sarı, renksiz */
@@ -50,15 +50,13 @@ const bedV=(s,k)=>bv(s,k)+deger(s,k);
 const boy=s=>AYAR.boy+AYAR.boyB*s.sunucu;
 /* Üç müşteri: her biri tek rengin parasını verir. Bütün akıl ise yorumlara, oradan itibara gider. Akıl her modelde ucuzlar. */
 const enf=s=>Object.keys(AYAR.enf).reduce((a,k)=>a*(s.mk[k]?AYAR.enf[k]:1),1);
-/* Sipariş: müşteri kendi renginden ilk eşiği görünce bir kere öder, sayı her katlandığında bir daha. Üstü açık.
-   Akıl katlanarak, para adım adım büyür: dev kombo her zaman para, ama bir dev kombo oyunu bitirmez.
-   b = bir adımın parası, h = ilk eşik çarpanı (büyük müşteri çok öder, geç başlar) */
+/* Para düz akar: müşterinin renginden yenen her boncuk, değeri × birim fiyat kadar ödeyip geçer. Eşik, basamak, tavan yok.
+   Akıl her modelde biraz ucuzlar (rakipler çoğalır); denge harcamada: masraf ve fiyatlar gelirden hızlı büyür. */
 const kat=s=>1+AYAR.itb*s.itb,taban=s=>AYAR.od*Math.pow(AYAR.giderB,s.no)*kat(s);
 const zor=s=>Math.pow(AYAR.dunyaB,s.no)*Math.pow(AYAR.dunyaA,s.no*s.no);
-const adimF=(s,m)=>taban(s)*m.b,yuv=v=>{const o=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1));return Math.max(1,Math.round(v/o)*o)},esik=(s,m)=>yuv(AYAR.es*zor(s)*m.h*AYAR.renk[m.k]);
-const adim=(s,m,x)=>{const e=esik(s,m);return x<e?0:Math.floor(Math.log2(x/e)+1e-9)+1};
+const birim=(s,m)=>AYAR.fi*Math.pow(AYAR.fiB,s.no)*kat(s)*m.b*AYAR.renk[m.k];
 /* senin rengini isteyen bir müşteri hep vardır */
-function musteri(s){let R=kar(s,RENKLER).slice(0,3);if(s.ana&&!R.includes(s.ana))R[Math.floor(zar(s)*3)]=s.ana;{const B=kar(s,AYAR.mus);s.mus=R.map((k,i)=>({k,b:B[i][0],h:B[i][1],ad:Math.floor(zar(s)*3)}))}}
+function musteri(s){let R=kar(s,RENKLER).slice(0,3);if(s.ana&&!R.includes(s.ana))R[Math.floor(zar(s)*3)]=s.ana;{const B=kar(s,AYAR.mus);s.mus=R.map((k,i)=>({k,b:B[i],ad:Math.floor(zar(s)*3)}))}}
 
 function serit(s,a,b){const L=boy(s),D=RENKLER.filter(k=>k!==a&&k!==b),B=[];for(let i=0;i<L;i++){const k=i<Math.round(L*.38)?a:i<Math.round(L*.72)?b:D[i%2];B.push({k,v:deger(s,k)})}
  /* forum boldur: seçilirse şerit uzar */
@@ -73,7 +71,8 @@ const pay=(T,k)=>{const t=RENKLER.reduce((a,r)=>a+T.renk[r],0);return t?T.renk[k
 /* Bir boncuk ye. Dönen liste, zıplayanları ve ne yaptıklarını söyler. */
 const KAC={nuri:3,berk:3,ozan:3,peri:3,hikmet:3,suat:5,tarik:4,sevim:3,gonul:4,caner:3};
 function ye(s){const T=s.T,E=s.ekip,b=T.kalan.shift(),ham=b.v,z=[],sv=k=>(E[k]||0)+(E[k]&&T.ek[k]||0),taze=b.n!=null?b.n:b.ek?0:1,say1=taze?1:0;T.n++;T.gecen+=taze;const kt=(k,v)=>T.katki[k]=(T.katki[k]||0)+v;if(b.kim)kt(b.kim,b.v); /* katkı: kim ne kadar akıl getirdi */
- const x=(k,m)=>{if(m<=1)return;kt(k,b.v*(m-1));b.v*=m;z.push([k,'×'+m])};
+ /* çarpanlar toplanır: ×3 ile ×4 aynı boncukta ×6 eder (1+2+3). Çarpışsalardı tek boncuk şirketi zengin ederdi. */
+ const x=(k,m)=>{if(m<=1)return;const e=ham*(m-1);kt(k,e);b.v+=e;z.push([k,'×'+m])};
  /* rengi sayan: kaçıncı kez doldu */
  const dol=(k,n=1)=>{const c=T.c[k]||0;T.c[k]=c+n;return Math.floor((c+n)/KAC[k])-Math.floor(c/KAC[k])};
  const ozk=b.k;if(E.zeynep&&T.sonD&&b.k!=='d'&&b.k!=='s'){b.k='d';x('zeynep',1+sv('zeynep'))}
@@ -175,14 +174,14 @@ const kopya=s=>JSON.parse(JSON.stringify(s));
 const dene=(s,k)=>{const c=kopya(s);TEK[k].y(c,c.T);otur(c);return c};
 
 /* ---- Yayın ---- */
-const odeme=(s,m=s.T.m)=>{const T=s.T,c=s.mus[m];return adimF(s,c)*adim(s,c,T.renk[c.k]+T.sari)};
+const odeme=(s,m=s.T.m)=>{const T=s.T,c=s.mus[m];return birim(s,c)*(T.renk[c.k]+T.sari)};
 const itbFark=s=>{const p=puan(s);return Math.max(-s.itb,Math.round((p-5)*3))};
 /* puan: senin aklın rakibin aklına karşı. Eşitse 5. */
 const rakip=s=>Math.round(AYAR.dunya*zor(s)*enf(s)+(s.T.cal||0));
 const puan=s=>{const x=Math.pow(s.T.akil/rakip(s),1.2);return Math.round(Math.max(1,10*x/(x+1))*10)/10};
 const gider=s=>(AYAR.gider+AYAR.giderS*s.sunucu+AYAR.giderK*Object.values(s.ekip).reduce((a,b)=>a+b,0))*Math.pow(AYAR.giderB,s.no);
-function yayinla(s){const T=s.T,m=T.m,c=s.mus[m],p=odeme(s,m),ad=adim(s,c,T.renk[c.k]+T.sari),g=gider(s),k=lider(T),d=itbFark(s);s.kasa+=p-g;const pu=puan(s),rk=rakip(s);s.itb=Math.min(100,s.itb+d);s.modeller.push({k,q:Math.round(T.akil),renk:T.renk,m,p,g,ad,mb:c.b,rk,n:T.n,puan:pu,itb:d});if(s.iz.usta)s.usta={k,q:T.akil};
- s.no++;s.T=null;s.ana=anaRenk(s);if(s.kasa<0){s.eksi=(s.eksi||0)+1;if(s.eksi>1)s.bitti='iflas'}else s.eksi=0;musteri(s);adaylar(s);return{p,g,d,puan:pu,rk,ad}}
+function yayinla(s){const T=s.T,m=T.m,c=s.mus[m],p=odeme(s,m),g=gider(s),k=lider(T),d=itbFark(s);s.kasa+=p-g;const pu=puan(s),rk=rakip(s);s.itb=Math.min(100,s.itb+d);s.modeller.push({k,q:Math.round(T.akil),renk:T.renk,m,p,g,mb:c.b,rk,n:T.n,puan:pu,itb:d});if(s.iz.usta)s.usta={k,q:T.akil};
+ s.no++;s.T=null;s.ana=anaRenk(s);if(s.kasa<0){s.eksi=(s.eksi||0)+1;if(s.eksi>1)s.bitti='iflas'}else s.eksi=0;musteri(s);adaylar(s);return{p,g,d,puan:pu,rk}}
 
 /* ---- Şirket ---- */
 /* şirketin rengi: ekipte en çok emeği olan renk, eşitse son modelin huyu */
@@ -208,4 +207,4 @@ const OLAY=[
  {id:'sat',no:3,a:s=>{s.kasa+=satF(s)},b:s=>{s.iz.usta=1;const m=s.modeller.reduce((x,y)=>y.q>x.q?y:x);s.usta={k:m.k,q:m.q};s.ekip.usta=1}}];
 const olay=s=>OLAY.find(o=>o.no===s.no&&!s.iz['o_'+o.id]);
 function olaySec(s,o,y){s.iz['o_'+o.id]=y;o[y](s)}
-if(typeof module!=='undefined')module.exports={bedV,HAVUZ,KAC,basSec,anaRenk,finaller,kimi,deger,kdeg,bv,art,guc,ustaV,tabF,tabAl,yerine,rakip,kaynas,hedefBak,rakipAdim,otur,tam,tasi,elVar,damak,TERS,enf,AYAR,RENKLER,EKIP,EKS,TEK,OLAY,yeniOyun,basla,ye,durakMi,teklif,dene,kopya,lider,odeme,puan,gider,pay,kat,itbFark,yayinla,adaylar,sunF,zamF,alF,dolu,koltuk,sunucuAl,iseAl,zam,cikar,olay,olaySec,boy,adimF,esik,adim,zor,taban,satF,say,sec,zar};
+if(typeof module!=='undefined')module.exports={bedV,HAVUZ,KAC,basSec,anaRenk,finaller,kimi,deger,kdeg,bv,art,guc,ustaV,tabF,tabAl,yerine,rakip,kaynas,hedefBak,rakipAdim,otur,tam,tasi,elVar,damak,TERS,enf,AYAR,RENKLER,EKIP,EKS,TEK,OLAY,yeniOyun,basla,ye,durakMi,teklif,dene,kopya,lider,odeme,puan,gider,pay,kat,itbFark,yayinla,adaylar,sunF,zamF,alF,dolu,koltuk,sunucuAl,iseAl,zam,cikar,olay,olaySec,boy,birim,zor,taban,satF,say,sec,zar};

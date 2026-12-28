@@ -16,7 +16,8 @@ SONUÇ:     1. tur: "tam anlamadım mantığını, başta tam göstermiyor, yete
            4. tur: "bütün ekonomisini bozmuşsun, 7. modelde 200-300 milyon". Müşteriye bütçe tavanı kondu.
            5. tur: "hangi oyunda böyle bir tasarım gördün", "maviyi ve arşivci Suat'ı alıyoruz, oyun bitiyor",
            "kafa yormalık bir şey kalmamış, ilk hali bayağı eğlenceliydi". Tavan kalktı, kurallar baştan yazıldı.
-           6. tur henüz oynanmadı.
+           6. tur: "batch yaptın para kazanma olayını, niye böyle bir mekanik getiriyorsun".
+           Basamaklı ödeme kalktı, her boncuk yenince öder. 7. tur henüz oynanmadı.
 ```
 
 ## Tek kural
@@ -80,11 +81,16 @@ Bu üçünün eski ölçümleri havuzdan önceydi, artık geçerli değil. Kayna
 ## Puan
 Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip gittikçe hızlanarak büyür, sayısı ancak yayından sonra görünür. Renk puanı değil parayı belirler.
 
-## Para: adım adım
-Müşteri kendi renginden ilk eşiği görünce bir kez öder, sayı **her katlandığında** bir kez daha. Üst sınır yok. Akıl katlanarak, para adım adım büyüdüğü için dev kombo her zaman kazandırır ama tek kombo oyunu bitirmez. Büyük müşteri adım başına çok öder, geç başlar.
+## Para: boncuk boncuk
+Müşterinin renginden her boncuk yenir yenmez öder: değeri × birim fiyat (`● 1 = 200 $`). Eşik, basamak, tavan yok; kasa o an artar, yayında yalnız masraf düşer. Akıl her modelde ucuzlar (×0,66), çünkü rakipler çoğalır.
+
+Dengeyi tutan üç şey, hepsi harcama ve büyüme tarafında:
+- **Çarpanlar toplanır:** ×3 ile ×4 aynı boncukta ×6 eder (1+2+3). Çarpıştıklarında tek boncuk ×48 olup şirketi 3. modelde zengin ediyordu.
+- **Zam pahalılaşır:** her kademe bir öncekinin 5 katı. Sunucu ×3,2, boncuk değeri ×2,6.
+- **Rakip ve ucuzlama** her modelde sürer; büyümeyen geride kalır.
 
 ## Bir model
-1. **Kim için?** Her müşteri tek rengin parasını verir: `● 13 → 1,7 bin $`, katlandıkça bir daha.
+1. **Kim için?** Her müşteri tek rengin parasını verir: `● 200 $`.
 2. **Ne okusun?** İki kaynak.
 3. **Eğit:** şerit akar, üç kez durur. Üç teklif gelir, hepsi şirketten (o renkten biri ekipteyse o rengin teklifi çıkar). Dokununca şeride ne olacağı görünür.
 4. **Yayın:** müşterinin rengi paraya, bütün akıl yorumlara ve itibara döner. İtibar sonraki siparişlerin parasını yükseltir.
@@ -101,23 +107,25 @@ Botlar dengeyi ölçer, eğlenceyi ölçmez. Kaynaşma açık, en çok 16 model.
 
 | Oyuncu | Oyun | Ortalama model |
 |---|---|---|
-| Her alımı deneyip ekibini uyumlu kurar, elini kullanır | 16 | 14,3 |
-| Aynısı, yalnız turuncu | 12 | 14,2 |
-| Aynısı, yalnız pembe | 12 | 13,1 |
-| Aynısı, yalnız mor | 12 | 11,7 |
-| Aynısı, yalnız mavi | 12 | 11,6 |
-| Elini kullanır, ucuz olanı alır | 20 | 10,9 |
-| El yok, ucuz olanı alır | 40 | 10,1 |
-| Teklifleri rastgele seçer | 40 | 8,1 |
+| Her alımı deneyip ekibini uyumlu kurar, elini kullanır | 16 | 15,2 (16'da durduruldu) |
+| Aynısı, yalnız turuncu | 12 | 11,4 |
+| Aynısı, yalnız mor | 12 | 11,3 |
+| Aynısı, yalnız pembe | 12 | 10,8 |
+| Aynısı, yalnız mavi | 12 | 8,6 |
+| Elini kullanır, ucuz olanı alır | 24 | 10,1 |
+| El yok, ucuz olanı alır | 40 | 8,9 |
+| Hiçbir şey almaz | 40 | 8,4 |
+| Teklifleri rastgele seçer | 40 | 6,5 |
 
-- Ekibini uyumlu kuranın 7. modelde ortanca geliri 99 bin $ (4 oyun), ölçülen en büyüğü 166 bin $; sınır koyan bir kural yok.
-- Suat'la başlayıp ekibini uyumlu kuran 12 oyunda ortalama 14,3 model gidiyor; Suat ne çöp ne anahtar.
-- Durakların beşte birinde en büyük sayı en çok parayı vermiyor (son para ayarından önce, 12 oyun).
+- Uyumlu kuranın 7. modelde ortanca geliri yarım milyon $, 4 oyunun en iyisi 625 bin $.
+- Suat'la başlayıp uyumlu kuran 12 oyunda ortalama 13,9.
+- Durakların üçte birinde en büyük sayı en çok parayı vermiyor.
 
-`node olcum/kasa.js 6 "el,tartar,sayi,rastgele"` (gelir, gider, ödeme adımı, akıl/rakip; ekonomiye dokununca bunu koş) · `node olcum/bot.js 24` · `node olcum/bot.js karar 16` · `node olcum/bot.js kisi 40` (her çalışan tek başına ne katıyor) · `node olcum/gecmis.js 16`
+`node olcum/kasa.js 6 "el,tartar,sayi,rastgele"` (gelir, gider, akıl/rakip; ekonomiye dokununca bunu koş) · `node olcum/bot.js 24` · `node olcum/bot.js karar 16` · `node olcum/bot.js kisi 40` (her çalışan tek başına ne katıyor) · `node olcum/gecmis.js 16`
 
 ## Bilinen zayıf yerler
-- Yalnız turuncuya kuran akıllı oyuncu, karıştıran kadar gidiyor.
-- Akıllı oyuncu 16 modele sık ulaşıyor; oyunun sonu ölçülmedi.
-- Eski modeli tutmak, satmaktan hâlâ zayıf.
+- Akıllı oyuncu çoğu oyunda 16. modele ulaşıyor; sonrası ölçülmedi.
+- Hiçbir şey almamak, ucuzu gelişigüzel almak kadar yaşatıyor.
+- Yalnız mavi öbür renklerden zayıf (yükleyecek başka renk ister).
+- Eski modeli tutmak ile satmak bu ayarla yeniden ölçülmedi.
 - Haftalar, yan iş, aile ve ofis yok.
