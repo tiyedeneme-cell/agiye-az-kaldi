@@ -1,5 +1,6 @@
 /* okut denemesinden: simgeler, yüzler, sözler */
 const S={beyin:'<path d="M9 4a3 3 0 0 0-3 3 3.2 3.2 0 0 0-2 5 3.2 3.2 0 0 0 2 5 3 3 0 0 0 6 1V6a2.6 2.6 0 0 0-3-2Zm6 0a3 3 0 0 1 3 3 3.2 3.2 0 0 1 2 5 3.2 3.2 0 0 1-2 5 3 3 0 0 1-6 1V6a2.6 2.6 0 0 1 3-2Z"/>',
+ el:'<path d="M8 12V5.500a1.500 1.500 0 0 1 3 0V11m0-.5v-7a1.500 1.500 0 0 1 3 0V11m0-5.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-6 7-3 0-4.500-1.500-6-4l-2-3.500a1.500 1.500 0 0 1 2.600-1.500L8 14"/>',
  kisi:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-4.5 3.6-6.5 7.5-6.5s6.9 2 7.5 6.5"/>',
  para:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.6-1-1.7-1.4-2.8-1.4-1.5 0-2.7.8-2.7 2.1 0 2.900 5.500 1.300 5.500 4.300 0 1.300-1.300 2.100-2.800 2.100-1.200 0-2.400-.5-3-1.500M12 6v12"/>',
  oyna:'<path d="M8 5v14l11-7Z" fill="currentColor"/>',dur:'<path d="M8 5v14M16 5v14" stroke-width="3.5"/>',
@@ -21,8 +22,8 @@ const YUZ={
 /* Sözler. Hiçbiri olay değildir; motorda olan bir şeyin üstüne söylenir. */
 const AD=['Zeki','Zeki 2','Zeki 2 Yeni','Zeki 2 Yeni (Son)','Zeki 3','Zeki 3 Son Hali','Zeki 3 Son Hali 2','Zeki Gerçekten Son','Zeki 4 Bu Sefer Oldu','Zeki 4 Kopyası','Zeki 5','Zeki 5 Dokunma'];
 const adi=n=>AD[n-1]||'Zeki '+(n-6);
-const AN={f:'forum',v:'viki',d:'dizi',k:'kitap',s:'defter'};
-const RENK={f:'#ff8a4c',v:'#6fbcf5',d:'#ff7fb2',k:'#a98bff',s:'#ffcf4a'};
+const AN={f:'forum',v:'viki',d:'dizi',k:'kitap',s:'defter',r:'rakip'};
+const RENK={f:'#ff8a4c',v:'#6fbcf5',d:'#ff7fb2',k:'#a98bff',s:'#ffcf4a',r:'#8d95a8'};
 const OAD={f:'Forumlar',v:'Vikipedi',d:'Dizi altyazısı',k:'Kitaplar',s:'Tarif defteri'};
 const KAD={f:'Ağzı bozuk',v:'Efendi',d:'Alıngan',k:'Ukala'};
 const MAD={f:['Maç yorum kanalı','Taksi durağı','Oyun sohbeti'],v:['Kargo şirketi','Noter','Apartman yönetimi'],d:['Flört uygulaması','Dizi yapımcısı','Çiçekçi'],k:['Dershane','Köşe yazarı','Bilgi yarışması']};

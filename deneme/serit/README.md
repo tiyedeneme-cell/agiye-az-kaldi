@@ -7,7 +7,9 @@ SORU:      Eğitimi izlemek ve üç kez araya girmek heyecan veriyor mu, şirket
 KALIR:     Ekip arka arkaya zıplayınca gülümsetiyor, oyuncu duraklarda düşünüyor, bitince öbür seçimlerle yeniden başlıyor.
 ÇÖPE:      Durakta hep ilk göze çarpana basılıyor ya da iki farklı geçmiş aynı oyun gibi geliyor.
 SONUÇ:     1. tur: "tam anlamadım mantığını, başta tam göstermiyor, yeterince juicy değil".
-           Öğretici ve his baştan yapıldı. 2. tur henüz oynanmadı.
+           Öğretici ve his baştan yapıldı.
+           2. tur: "oyunun core eğlenceli bence artık. bunun üstüne mekanik inşa etmek daha keyifli olabilir".
+           Puan anlaşılmamıştı, rakiple yan yana gösterildi. 3. tur (mekanikler) henüz oynanmadı.
 ```
 
 ## Tek kural
@@ -32,6 +34,29 @@ Müşteri ve veri seçimi 2. modelde, korsan kitap 3., eski modelin satışı 4.
 
 ## His (`his.js`)
 Üç kademe: boncuk yendi (küçük), biri zıpladı (orta), sayı patladı ya da puan indi (büyük). Etki, boncuğun toplam içindeki payıyla büyür. Zincir uzadıkça nota yükselir, sayı ısınır. Çalışanın kuralı doldukça boncukları yanar, geri sayımı azalır; zıplamadan önce belli olur. Ses kapatılabilir; "hareketi azalt" ayarında sarsıntı ve parçacık yoktur.
+
+## Mekanikler (açılıp kapanır)
+Oyunun başında ya da modeller arasında sağ üstteki elden seçilir. Biri açıkken **elin şerittedir**: eğitim başında ve iki durakta iki boncuğu tutup başka yere koyarsın (teklifli durak üçten ikiye iner).
+
+| Mekanik | Kural |
+|---|---|
+| Kaynaşma | Yan yana üç ya da daha çok aynı renk tek boncuk olur, toplamı ikiye katlanır. Bora kaynaşanı daha çok katlar |
+| Damak tadı | Model kendi huyunun rengini iki kat yer, tersini tükürür (turuncu ↔ mor, mavi ↔ pembe) |
+| Gözü olan | SohbetGPT gördüğü en büyük boncuğa göz koyar, 5 boncukta bir uzanır. Önce sen yersen ıskalar |
+
+Ölçüm (14 oyun, el kullanan 4 oyun; kaç model yaşadı):
+
+| | elini kullanan | teklifi tartan | hep büyük sayı | rastgele teklif |
+|---|---|---|---|---|
+| Kaynaşma | 14,3 | 11,4 | 10,1 | 6,8 |
+| Damak | 10,8 | 11,7 | 9,3 | 7,7 |
+| Gözü olan | 10,5 | 11,3 | 9,6 | 7,5 |
+| Üçü birden | 16,0 | 14,1 | 13,0 | 7,2 |
+
+El en çok kaynaşmada iş görüyor; damak ve rakip tek başına açıkken elin farkı ölçülemedi. Az oyun olduğu için sayılar kabadır.
+
+## Puan
+Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip her modelde 1,75 kat büyür, sayısı ancak yayından sonra görünür. Renk puanı değil parayı belirler.
 
 ## Bir model
 1. **Kim için?** Her müşteri tek rengin parasını verir.
