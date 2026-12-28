@@ -12,7 +12,11 @@ SONUÇ:     1. tur: "tam anlamadım mantığını, başta tam göstermiyor, yete
            Puan anlaşılmamıştı, rakiple yan yana gösterildi.
            3. tur: "hep bizi turuncu morla başlatıyor", "mavi ve pembenin hiçbir olayı yok",
            "tokenlerin base değerlerini çok arttıramadığımız için bir yerden sonra çok takılıyoruz".
-           20 kişilik havuz, renklerin huyu ve taban değer geldi. 4. tur henüz oynanmadı.
+           20 kişilik havuz, renklerin huyu ve taban değer geldi. 
+           4. tur: "bütün ekonomisini bozmuşsun, 7. modelde 200-300 milyon". Müşteriye bütçe tavanı kondu.
+           5. tur: "hangi oyunda böyle bir tasarım gördün", "maviyi ve arşivci Suat'ı alıyoruz, oyun bitiyor",
+           "kafa yormalık bir şey kalmamış, ilk hali bayağı eğlenceliydi". Tavan kalktı, kurallar baştan yazıldı.
+           6. tur henüz oynanmadı.
 ```
 
 ## Tek kural
@@ -41,17 +45,19 @@ Müşteri ve veri seçimi 2. modelde, bayram 2., korsan arşiv 3., eski modelin 
 |---|---|---|
 | Turuncu, forum | Şerit uzar | Çokluk |
 | Mor, kitap | Baştan iki değerinde | Çarpan |
-| Mavi, vikipedi | Her okutuluşta değeri kalıcı artar | Birikim |
-| Pembe, dizi | Her beşincisi sezon finali, ×4 | Bulaşma ve final |
+| Mavi, vikipedi | Değerini sıradaki **başka** renge de verir | Yükler |
+| Pembe, dizi | Her beşincisi sezon finali, ×3 | Bulaşma ve final |
+
+Asıl fikir: turuncu çoğaltır, mavi yükler, mor katlar, pembe patlatır. Çalışanlar etkisini **başka boncuğa** yazar; bu yüzden sıra ve karışım önemlidir. Dizisi tek renk olan şeritte mavinin yükünü alacak kimse yoktur.
 
 ## Havuz: 20 kişi
 Oyun, her renkten birinin geldiği dört kişiden birini seçerek başlar. Her modelden sonra üç kişi gelir: biri senin renginden, biri başka renkten, biri kim denk gelirse. Az görünen önce gelir. Masa doluysa birinin yerine alınır. Senin rengini isteyen bir müşteri hep vardır.
 
 | Renk | Kişiler | Köprü |
 |---|---|---|
-| Turuncu | Nuri: 4.sü ×5 · Tülay: ilk yarıda ×2 · Berk: üçte bir çoğaltır | Ozan: 3 turuncu → mor |
-| Mor | Defne: mordan sonrası ×3 · Sabri: bekleyen mor büyür · Peri: üçte bir, sıradaki üçü ×2 | Hikmet: 3 mor → mavi |
-| Mavi | Elif: sıradaki üç mavi büyür · Suat: beşte bir kalıcı artı · Tarık: dörtte bir, sıradaki sekiz boncuk büyür | Sevim: 3 mavi → pembe |
+| Turuncu | Nuri: 3 turuncudan sonraki ×3 · Tülay: ilk yarıda ×2 · Berk: üçte bir çoğaltır | Ozan: 3 turuncu → mor |
+| Mor | Defne: mordan sonrası ×2 · Sabri: bekleyen mor büyür · Peri: üçte bir, sıradaki üçü ×2 | Hikmet: 3 mor → mavi |
+| Mavi | Elif: yük iki kat · Suat: 5 mavi → sarı (her müşteriye yarar) · Tarık: dörtte bir, sıradaki sekiz boncuk büyür | Sevim: 3 mavi → pembe |
 | Pembe | Zeynep: pembe bulaşır ×2 · Melis: son boncuğu büyütür · Gönül: dörtte bir boyar | Caner: 3 pembe → turuncu |
 | Renksiz | Bora, Hans, Lin, Selma (dört renk de geçince ×5) | |
 
@@ -61,24 +67,27 @@ Köprüler bir halka kurar: turuncu → mor → mavi → pembe → turuncu.
 Üç kademe: boncuk yendi (küçük), biri zıpladı (orta), sayı patladı ya da puan indi (büyük). Etki, boncuğun toplam içindeki payıyla büyür. Zincir uzadıkça nota yükselir, sayı ısınır. Çalışanın kuralı doldukça boncukları yanar, geri sayımı azalır; zıplamadan önce belli olur. Ses kapatılabilir; "hareketi azalt" ayarında sarsıntı ve parçacık yoktur.
 
 ## Mekanikler (açılıp kapanır)
-Oyunun başında ya da modeller arasında sağ üstteki elden seçilir. Biri açıkken **elin şerittedir**: eğitim başında ve iki durakta iki boncuğu tutup başka yere koyarsın (teklifli durak üçten ikiye iner).
+Kaynaşma ve el baştan açıktır; öbürleri modeller arasında sağ üstteki elden denenir. Biri açıkken **elin şerittedir**: eğitim başında ve iki durakta iki boncuğu tutup başka yere koyarsın (teklifli durak üçten ikiye iner).
 
 | Mekanik | Kural |
 |---|---|
-| Kaynaşma | Yan yana üç ya da daha çok aynı renk tek boncuk olur, toplamı ikiye katlanır. Bora kaynaşanı daha çok katlar |
+| Kaynaşma | Yan yana üç ya da daha çok aynı renk tek boncuk olur; toplamın üstüne her biri için bir taban değer eklenir (2+2+2 → 12). Dev boncuk kendi kendini katlamaz. Bora daha çok ekler |
 | Damak tadı | Model kendi huyunun rengini iki kat yer, tersini tükürür (turuncu ↔ mor, mavi ↔ pembe) |
 | Gözü olan | SohbetGPT gördüğü en büyük boncuğa göz koyar, 5 boncukta bir uzanır. Önce sen yersen ıskalar |
 
 Bu üçünün eski ölçümleri havuzdan önceydi, artık geçerli değil. Kaynaşma açıkken ölçülenler aşağıda.
 
 ## Puan
-Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip her modelde 1,8 kat büyür, sayısı ancak yayından sonra görünür. Renk puanı değil parayı belirler.
+Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip gittikçe hızlanarak büyür, sayısı ancak yayından sonra görünür. Renk puanı değil parayı belirler.
+
+## Para: adım adım
+Müşteri kendi renginden ilk eşiği görünce bir kez öder, sayı **her katlandığında** bir kez daha. Üst sınır yok. Akıl katlanarak, para adım adım büyüdüğü için dev kombo her zaman kazandırır ama tek kombo oyunu bitirmez. Büyük müşteri adım başına çok öder, geç başlar.
 
 ## Bir model
-1. **Kim için?** Her müşteri tek rengin parasını verir ve bütçesi vardır; bütçe dolunca altın halkalar söner, gerisi yalnız akıldır. Büyük bütçeyi doldurmak daha zor.
+1. **Kim için?** Her müşteri tek rengin parasını verir: `● 13 → 1,7 bin $`, katlandıkça bir daha.
 2. **Ne okusun?** İki kaynak.
 3. **Eğit:** şerit akar, üç kez durur. Üç teklif gelir, hepsi şirketten (o renkten biri ekipteyse o rengin teklifi çıkar). Dokununca şeride ne olacağı görünür.
-4. **Yayın:** müşterinin rengi paraya, bütün akıl yorumlara ve itibara döner. İtibar sonraki bütçeleri ve fiyatları yükseltir.
+4. **Yayın:** müşterinin rengi paraya, bütün akıl yorumlara ve itibara döner. İtibar sonraki siparişlerin parasını yükseltir.
 5. **Kapı:** havuzdan üç aday.
 6. **Şirket:** sunucu, boncuk değeri, zam. Akıl her modelde ucuzlar, gider artar. Kasa iki model üst üste ekside kalırsa oyun biter.
 
@@ -88,25 +97,27 @@ Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip her modelde
 - **Eski model:** satarsan para, tutarsan ekipte yer.
 
 ## Ölçüm
-Bot insandan çok iyi hesaplar: her teklifi sonuna kadar oynatıp bakar. Kaynaşma açık, en çok 16 model.
+Botlar dengeyi ölçer, eğlenceyi ölçmez. Kaynaşma açık, en çok 16 model.
 
-Bütçeden önce eli iyi bir oyuncu 7. modelde yüz milyonlarca dolar kazanıyordu, çünkü müşteri boncuk başına sınırsız ödüyordu ve yalnız elini kullanmayan bot ölçülmüştü. Şimdi 7. modelde alınabilecek en büyük ödeme formülle sınırlı (itibar 100 iken 227 bin $).
+| Oyuncu | Oyun | Ortalama model |
+|---|---|---|
+| Her alımı deneyip ekibini uyumlu kurar, elini kullanır | 16 | 14,3 |
+| Aynısı, yalnız turuncu | 12 | 14,2 |
+| Aynısı, yalnız pembe | 12 | 13,1 |
+| Aynısı, yalnız mor | 12 | 11,7 |
+| Aynısı, yalnız mavi | 12 | 11,6 |
+| Elini kullanır, ucuz olanı alır | 20 | 10,9 |
+| El yok, ucuz olanı alır | 40 | 10,1 |
+| Teklifleri rastgele seçer | 40 | 8,1 |
 
-| Oyuncu | Oyun | Ortalama model | 7. modelde gelir (ortanca) | gelir / gider |
-|---|---|---|---|---|
-| Elini kullanır, hepsini tartar | 8 | 12,6 | 98 bin $ | 2,1 |
-| El yok, hepsini tartar | 24 | 10,3 | 35 bin $ | 0,8 |
-| El yok, hep en büyük sayı | 24 | 10,0 | 47 bin $ | 1,1 |
-| Teklifleri rastgele seçer | 24 | 7,5 | 17 bin $ | 0,6 |
-| Hiçbir şey almaz | 24 | 8,6 | 2 bin $ | 0,1 |
+- Ekibini uyumlu kuranın 7. modelde ortanca geliri 99 bin $ (4 oyun), ölçülen en büyüğü 166 bin $; sınır koyan bir kural yok.
+- Suat'la başlayıp ekibini uyumlu kuran 12 oyunda ortalama 14,3 model gidiyor; Suat ne çöp ne anahtar.
+- Durakların beşte birinde en büyük sayı en çok parayı vermiyor (son para ayarından önce, 12 oyun).
 
-Renge kuran ve elini kullanan oyuncu (5'er oyun, en çok 14 model): turuncu 14,0 · mavi 13,0 · pembe 12,8 · mor 12,4.
-
-`node olcum/kasa.js 6 "el,tartar,sayi,rastgele"` (gelir, gider, bütçe doluluğu; ekonomiye dokununca bunu koş) · `node olcum/bot.js 24` · `node olcum/bot.js karar 16` · `node olcum/bot.js kisi 40` (her çalışan tek başına ne katıyor) · `node olcum/gecmis.js 16`
+`node olcum/kasa.js 6 "el,tartar,sayi,rastgele"` (gelir, gider, ödeme adımı, akıl/rakip; ekonomiye dokununca bunu koş) · `node olcum/bot.js 24` · `node olcum/bot.js karar 16` · `node olcum/bot.js kisi 40` (her çalışan tek başına ne katıyor) · `node olcum/gecmis.js 16`
 
 ## Bilinen zayıf yerler
-- "Hep en büyük sayı" ezberi, tartan bot kadar yaşıyor.
-- Eli iyi oyuncu ilk modellerde bütçeyi hep dolduruyor; orada para kararı zayıf.
-- Köprüler (Ozan, Hikmet, Sevim, Caner) tek başına zayıf, ikisi bir araya gelince anlam kazanıyor.
-- Hiçbir şey almayan 8–9 model yaşıyor, teklifleri rastgele seçenden uzun.
+- Yalnız turuncuya kuran akıllı oyuncu, karıştıran kadar gidiyor.
+- Akıllı oyuncu 16 modele sık ulaşıyor; oyunun sonu ölçülmedi.
+- Eski modeli tutmak, satmaktan hâlâ zayıf.
 - Haftalar, yan iş, aile ve ofis yok.
