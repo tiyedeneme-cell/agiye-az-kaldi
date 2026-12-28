@@ -94,14 +94,14 @@ Bot insandan çok iyi hesaplar: her teklifi sonuna kadar oynatıp bakar. Kaynaş
 |---|---|
 | Şirketini turuncuya kurar | 14,8 |
 | Mora kurar | 13,9 |
-| Maviye kurar | @MAVI@ |
+| Maviye kurar | 15,5 |
 | Pembeye kurar | 15,4 |
 | Renk ayırmaz, hepsini tartar | 13,9 |
 | Hep en büyük sayıyı seçer | 14,4 |
 | Teklifleri rastgele seçer | 9,1 |
 | Her şeyi rastgele yapar | 5,0 |
 
-- Hepsini tartan bot boncuk değerini hiç almazsa ortalama @TABSIZ@ modelde kalıyor.
+- Hepsini tartan bot boncuk değerini hiç almazsa ortalama 11,8 modelde kalıyor.
 - 186 durakta en büyük sayıyı veren teklif, anların %24'ünde en çok parayı vermiyor; o anlarda ortalama kayıp %35 (10 oyun).
 - 10 oyunda, olaylarda hep ilk seçeneği seçen botun modelleri: %45 alıngan, %23 ağzı bozuk, %19 ukala, %13 efendi.
 
