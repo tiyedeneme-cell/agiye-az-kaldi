@@ -574,3 +574,15 @@ Her hafta tek karar: masadaki üç şeyden birini okut, yan iş yap ya da yayın
 **Ölçüm:** Hiç riske girmeyen ve gözü kapalı oynayan bot hiç ayakta kalamıyor, duruma göre tartan yüzde 78. Eski prototipte bir tane daha okutmak anların yüzde 82'sinde kazandırıyordu; burada en iyi hamle yüzde 62 okut, 25 yan iş, 13 yayınla.
 
 **Sonuç:** Henüz oynanmadı. Asıl oyunun kodu değişmedi.
+
+**Oyuncunun sözü:** "Bu oyun benim istediğim gibi olmuyor." Zarlı döngü tycoon'dan uzaklaşmıştı. Kaldırıldı.
+
+## Prototip: Şerit (`deneme/serit/`)
+
+**Soru:** Oyunun bütün parçaları tek bir yerde buluşabilir mi? ("bu mekaniklerin hepsi ortak noktada nasıl buluşacak")
+
+Eğitim, modelin yediği bir boncuk dizisi. Boncuğun değeri akıl, rengi karakter. Veri rengi, sunucu uzunluğu, çalışan kuralı, olaylardaki seçimler de gelen teklifleri belirler. Şerit üç kez durur, şirketten gelen üç tekliften biri seçilir. Müşteri tek rengin parasını verir, bütün akıl itibara gider.
+
+**Ölçüm:** İlk kurguda en büyük sayı neredeyse hep en çok parayı veriyordu (anların yüzde 97'si), ikilem yoktu. Müşteri baştan seçilince bu oran yüzde 72'ye indi. Üç olaydaki seçim değişince ortaya başka bir şirket çıkıyor: bir yolda modellerin yüzde 85'i ukala, öbüründe yüzde 58'i efendi. Ayrıntı ve zayıf yerler `deneme/serit/README.md` içinde.
+
+**Sonuç:** Henüz oynanmadı. Asıl oyunun kodu değişmedi.
