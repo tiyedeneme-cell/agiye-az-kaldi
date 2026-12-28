@@ -1,7 +1,7 @@
 /* "Şerit" — kural burada, ekran yok.
    Eğitim = modelin soldan sağa yediği boncuk dizisi. Boncuk: {k:renk, v:değer}. Şirketteki her şey yalnız bu diziye dokunur. */
 'use strict';
-const AYAR={kasa:7,boy:12,boyB:6,fiyat:.1,iseB:1.2,fiyatB:.78,gider:1.8,giderS:.5,giderK:.45,giderB:1.34,mus:[1.25,1,.8],renk:{f:1.7,v:1.3,d:.75,k:.95},satK:3,itb:.03,sunF:2.6,sunB:2.5,zamF:2.2,zamB:3,dunya:37.8,dunyaB:1.9,ist:400,tabF:3,tabB:2.7,tabK:1.6,sunMx:7,sez:5,sezK:4,
+const AYAR={kasa:7,boy:12,boyB:6,but:7,ih:2.4,iseB:1.2,gider:1.8,giderS:.5,giderK:.45,giderB:1.34,mus:[[.75,.5],[1,1],[1.4,1.9]],renk:{f:1.7,v:1.3,d:.75,k:.95},satK:1,itb:.03,sunF:2.6,sunB:2.5,zamF:2.2,zamB:3,dunya:37.8,dunyaB:1.8,ist:400,tabF:3,tabB:2.7,tabK:1.6,sunMx:7,sez:5,sezK:4,
  /* mekanikler: el = durak başına hamle, pen = rakibin gördüğü yer, rs = kaç boncukta bir uzanır, enf = mekanik açıkken akıl ne kadar şişer (rakip o kadar büyük, boncuk o kadar ucuz) */
  el:2,pen:8,rs:5,enf:{huy:1.3,kay:1.2,rak:.65}};
 const RENKLER=['f','v','d','k']; /* forum, vikipedi, dizi, kitap; s = sarı, renksiz */
@@ -49,9 +49,12 @@ const bv=(s,k)=>Math.max(deger(s,k)+1,Math.round(deger(s,k)*(1.5+guc(s)*.4))),ar
 const boy=s=>AYAR.boy+AYAR.boyB*s.sunucu;
 /* Üç müşteri: her biri tek rengin parasını verir. Bütün akıl ise yorumlara, oradan itibara gider. Akıl her modelde ucuzlar. */
 const enf=s=>Object.keys(AYAR.enf).reduce((a,k)=>a*(s.mk[k]?AYAR.enf[k]:1),1);
-const birim=s=>AYAR.fiyat*Math.pow(AYAR.fiyatB,s.no)/enf(s);
+/* Müşterinin bütçesi var: boncuk başına öder ama bütçesinden fazlasını ödemez. Bütçe itibarla büyür.
+   b = bütçe çarpanı, h = o bütçeyi bitirmek için gereken akıl çarpanı (küçük müşteri kolay doyar, büyüğü zor) */
+const kat=s=>1+AYAR.itb*s.itb,taban=s=>AYAR.but*Math.pow(AYAR.giderB,s.no)*kat(s);
+const butce=(s,m)=>taban(s)*m.b,fiyat=(s,m)=>butce(s,m)*AYAR.renk[m.k]/(AYAR.ih*AYAR.dunya*Math.pow(AYAR.dunyaB,s.no)*enf(s)*m.h);
 /* senin rengini isteyen bir müşteri hep vardır */
-function musteri(s){let R=kar(s,RENKLER).slice(0,3);if(s.ana&&!R.includes(s.ana))R[Math.floor(zar(s)*3)]=s.ana;s.mus=R.map((k,i)=>({k,c:AYAR.mus[i]*AYAR.renk[k],ad:Math.floor(zar(s)*3)}))}
+function musteri(s){let R=kar(s,RENKLER).slice(0,3);if(s.ana&&!R.includes(s.ana))R[Math.floor(zar(s)*3)]=s.ana;{const B=kar(s,AYAR.mus);s.mus=R.map((k,i)=>({k,b:B[i][0],h:B[i][1],ad:Math.floor(zar(s)*3)}))}}
 
 function serit(s,a,b){const L=boy(s),D=RENKLER.filter(k=>k!==a&&k!==b),B=[];for(let i=0;i<L;i++){const k=i<Math.round(L*.38)?a:i<Math.round(L*.72)?b:D[i%2];B.push({k,v:deger(s,k)})}
  /* forum boldur: seçilirse şerit uzar */
@@ -165,17 +168,16 @@ const kopya=s=>JSON.parse(JSON.stringify(s));
 const dene=(s,k)=>{const c=kopya(s);TEK[k].y(c,c.T);otur(c);return c};
 
 /* ---- Yayın ---- */
-const kat=s=>1+AYAR.itb*s.itb;
-const odeme=(s,m=s.T.m)=>{const T=s.T;return birim(s)*kat(s)*(T.renk[s.mus[m].k]+T.sari)*s.mus[m].c};
+const odeme=(s,m=s.T.m)=>{const T=s.T,c=s.mus[m];return Math.min(butce(s,c),fiyat(s,c)*(T.renk[c.k]+T.sari))};
 const itbFark=s=>{const p=puan(s);return Math.max(-s.itb,Math.round((p-5)*3))};
 /* puan: senin aklın rakibin aklına karşı. Eşitse 5. */
 const rakip=s=>Math.round(AYAR.dunya*Math.pow(AYAR.dunyaB,s.no)*enf(s)+(s.T.cal||0));
 const puan=s=>{const x=Math.pow(s.T.akil/rakip(s),1.2);return Math.round(Math.max(1,10*x/(x+1))*10)/10};
 const gider=s=>(AYAR.gider+AYAR.giderS*s.sunucu+AYAR.giderK*Object.values(s.ekip).reduce((a,b)=>a+b,0))*Math.pow(AYAR.giderB,s.no);
-function yayinla(s){const T=s.T,m=T.m,p=odeme(s,m),g=gider(s),k=lider(T),d=itbFark(s);s.kasa+=p-g;const pu=puan(s),rk=rakip(s);s.itb=Math.min(100,s.itb+d);s.modeller.push({k,q:Math.round(T.akil),renk:T.renk,m,p,puan:pu,itb:d});if(s.iz.usta)s.usta={k,q:T.akil};
+function yayinla(s){const T=s.T,m=T.m,p=odeme(s,m),g=gider(s),k=lider(T),d=itbFark(s),bt=butce(s,s.mus[m]);s.kasa+=p-g;const pu=puan(s),rk=rakip(s);s.itb=Math.min(100,s.itb+d);s.modeller.push({k,q:Math.round(T.akil),renk:T.renk,m,p,g,bt,mb:s.mus[m].b,n:T.n,puan:pu,itb:d});if(s.iz.usta)s.usta={k,q:T.akil};
  /* Vikipedi unutulmaz: okutulduysa mavinin tabanı kalıcı büyür */
  let mv=0;if(T.a==='v'||T.b==='v'){const e=deger(s,'v');s.tab.v++;mv=[e,deger(s,'v')]}
- s.no++;s.T=null;s.ana=anaRenk(s);if(s.kasa<0){s.eksi=(s.eksi||0)+1;if(s.eksi>1)s.bitti='iflas'}else s.eksi=0;musteri(s);adaylar(s);return{p,g,d,puan:pu,rk,mv}}
+ s.no++;s.T=null;s.ana=anaRenk(s);if(s.kasa<0){s.eksi=(s.eksi||0)+1;if(s.eksi>1)s.bitti='iflas'}else s.eksi=0;musteri(s);adaylar(s);return{p,g,d,puan:pu,rk,mv,dol:p>=bt*.9999}}
 
 /* ---- Şirket ---- */
 /* şirketin rengi: ekipte en çok emeği olan renk, eşitse son modelin huyu */
@@ -194,10 +196,11 @@ function zam(s,k){const f=zamF(s,k);if(!s.ekip[k]||s.ekip[k]>=EKIP[k].mx||s.kasa
 function cikar(s,k){delete s.ekip[k];if(k==='usta')s.iz.usta=0}
 
 /* ---- Olaylar: iki seçenek, ikisi de şirkette kalır ---- */
+const satF=s=>Math.round(taban(s)*AYAR.satK);
 const OLAY=[
  {id:'bayram',no:1,a:s=>{s.iz.koy=1},b:s=>{s.iz.koy=0;s.kasa+=5}},
  {id:'torrent',no:2,a:s=>{s.iz.korsan=s.ana;s.tab[s.ana]++},b:s=>{s.iz.korsan=0;s.itb=Math.min(100,s.itb+8)}},
- {id:'sat',no:3,a:s=>{s.kasa+=Math.round(s.modeller.at(-1).q*birim(s)*AYAR.satK+6)},b:s=>{s.iz.usta=1;const m=s.modeller.reduce((x,y)=>y.q>x.q?y:x);s.usta={k:m.k,q:m.q};s.ekip.usta=1}}];
+ {id:'sat',no:3,a:s=>{s.kasa+=satF(s)},b:s=>{s.iz.usta=1;const m=s.modeller.reduce((x,y)=>y.q>x.q?y:x);s.usta={k:m.k,q:m.q};s.ekip.usta=1}}];
 const olay=s=>OLAY.find(o=>o.no===s.no&&!s.iz['o_'+o.id]);
 function olaySec(s,o,y){s.iz['o_'+o.id]=y;o[y](s)}
-if(typeof module!=='undefined')module.exports={HAVUZ,KAC,basSec,anaRenk,finaller,kimi,deger,kdeg,bv,art,guc,ustaV,tabF,tabAl,yerine,rakip,kaynas,hedefBak,rakipAdim,otur,tam,tasi,elVar,damak,TERS,enf,AYAR,RENKLER,EKIP,EKS,TEK,OLAY,yeniOyun,basla,ye,durakMi,teklif,dene,kopya,lider,odeme,puan,gider,pay,kat,itbFark,yayinla,adaylar,sunF,zamF,alF,dolu,koltuk,sunucuAl,iseAl,zam,cikar,olay,olaySec,boy,birim,say,sec,zar};
+if(typeof module!=='undefined')module.exports={HAVUZ,KAC,basSec,anaRenk,finaller,kimi,deger,kdeg,bv,art,guc,ustaV,tabF,tabAl,yerine,rakip,kaynas,hedefBak,rakipAdim,otur,tam,tasi,elVar,damak,TERS,enf,AYAR,RENKLER,EKIP,EKS,TEK,OLAY,yeniOyun,basla,ye,durakMi,teklif,dene,kopya,lider,odeme,puan,gider,pay,kat,itbFark,yayinla,adaylar,sunF,zamF,alF,dolu,koltuk,sunucuAl,iseAl,zam,cikar,olay,olaySec,boy,butce,fiyat,taban,satF,say,sec,zar};

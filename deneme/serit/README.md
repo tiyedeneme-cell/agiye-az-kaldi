@@ -72,13 +72,13 @@ Oyunun başında ya da modeller arasında sağ üstteki elden seçilir. Biri aç
 Bu üçünün eski ölçümleri havuzdan önceydi, artık geçerli değil. Kaynaşma açıkken ölçülenler aşağıda.
 
 ## Puan
-Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip her modelde 1,9 kat büyür, sayısı ancak yayından sonra görünür. Renk puanı değil parayı belirler.
+Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip her modelde 1,8 kat büyür, sayısı ancak yayından sonra görünür. Renk puanı değil parayı belirler.
 
 ## Bir model
-1. **Kim için?** Her müşteri tek rengin parasını verir.
+1. **Kim için?** Her müşteri tek rengin parasını verir ve bütçesi vardır; bütçe dolunca altın halkalar söner, gerisi yalnız akıldır. Büyük bütçeyi doldurmak daha zor.
 2. **Ne okusun?** İki kaynak.
 3. **Eğit:** şerit akar, üç kez durur. Üç teklif gelir, hepsi şirketten (o renkten biri ekipteyse o rengin teklifi çıkar). Dokununca şeride ne olacağı görünür.
-4. **Yayın:** müşterinin rengi paraya, bütün akıl yorumlara ve itibara döner. İtibar sonraki fiyatları yükseltir.
+4. **Yayın:** müşterinin rengi paraya, bütün akıl yorumlara ve itibara döner. İtibar sonraki bütçeleri ve fiyatları yükseltir.
 5. **Kapı:** havuzdan üç aday.
 6. **Şirket:** sunucu, boncuk değeri, zam. Akıl her modelde ucuzlar, gider artar. Kasa iki model üst üste ekside kalırsa oyun biter.
 
@@ -88,28 +88,25 @@ Puan yalnız toplam akla bakar: seninki rakibinkine eşitse 5. Rakip her modelde
 - **Eski model:** satarsan para, tutarsan ekipte yer.
 
 ## Ölçüm
-Bot insandan çok iyi hesaplar: her teklifi sonuna kadar oynatıp bakar. Kaynaşma açık, el kullanmıyor, 24'er oyun, en çok 16 model.
+Bot insandan çok iyi hesaplar: her teklifi sonuna kadar oynatıp bakar. Kaynaşma açık, en çok 16 model.
 
-| Oyuncu | Ortalama model |
-|---|---|
-| Şirketini turuncuya kurar | 14,8 |
-| Mora kurar | 13,9 |
-| Maviye kurar | 15,5 |
-| Pembeye kurar | 15,4 |
-| Renk ayırmaz, hepsini tartar | 13,9 |
-| Hep en büyük sayıyı seçer | 14,4 |
-| Teklifleri rastgele seçer | 9,1 |
-| Her şeyi rastgele yapar | 5,0 |
+Bütçeden önce eli iyi bir oyuncu 7. modelde yüz milyonlarca dolar kazanıyordu, çünkü müşteri boncuk başına sınırsız ödüyordu ve yalnız elini kullanmayan bot ölçülmüştü. Şimdi 7. modelde alınabilecek en büyük ödeme formülle sınırlı (itibar 100 iken 227 bin $).
 
-- Hepsini tartan bot boncuk değerini hiç almazsa ortalama 11,8 modelde kalıyor.
-- 186 durakta en büyük sayıyı veren teklif, anların %24'ünde en çok parayı vermiyor; o anlarda ortalama kayıp %35 (10 oyun).
-- 10 oyunda, olaylarda hep ilk seçeneği seçen botun modelleri: %45 alıngan, %23 ağzı bozuk, %19 ukala, %13 efendi.
+| Oyuncu | Oyun | Ortalama model | 7. modelde gelir (ortanca) | gelir / gider |
+|---|---|---|---|---|
+| Elini kullanır, hepsini tartar | 8 | 12,6 | 98 bin $ | 2,1 |
+| El yok, hepsini tartar | 24 | 10,3 | 35 bin $ | 0,8 |
+| El yok, hep en büyük sayı | 24 | 10,0 | 47 bin $ | 1,1 |
+| Teklifleri rastgele seçer | 24 | 7,5 | 17 bin $ | 0,6 |
+| Hiçbir şey almaz | 24 | 8,6 | 2 bin $ | 0,1 |
 
-`node olcum/bot.js 24` · `node olcum/bot.js karar 16` · `node olcum/bot.js kisi 40` (her çalışan tek başına ne katıyor) · `node olcum/gecmis.js 16`
+Renge kuran ve elini kullanan oyuncu (5'er oyun, en çok 14 model): turuncu 14,0 · mavi 13,0 · pembe 12,8 · mor 12,4.
+
+`node olcum/kasa.js 6 "el,tartar,sayi,rastgele"` (gelir, gider, bütçe doluluğu; ekonomiye dokununca bunu koş) · `node olcum/bot.js 24` · `node olcum/bot.js karar 16` · `node olcum/bot.js kisi 40` (her çalışan tek başına ne katıyor) · `node olcum/gecmis.js 16`
 
 ## Bilinen zayıf yerler
 - "Hep en büyük sayı" ezberi, tartan bot kadar yaşıyor.
-- Pembe, kaynaşmayla birlikte geç oyunda öbür renklerden çok daha büyük sayılara çıkıyor.
+- Eli iyi oyuncu ilk modellerde bütçeyi hep dolduruyor; orada para kararı zayıf.
 - Köprüler (Ozan, Hikmet, Sevim, Caner) tek başına zayıf, ikisi bir araya gelince anlam kazanıyor.
-- Hiçbir şey almadan da uzun süre yaşanabiliyor.
+- Hiçbir şey almayan 8–9 model yaşıyor, teklifleri rastgele seçenden uzun.
 - Haftalar, yan iş, aile ve ofis yok.
