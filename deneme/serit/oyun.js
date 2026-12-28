@@ -4,7 +4,10 @@ const $=q=>document.querySelector(q),nf=(v,n=0)=>v.toLocaleString('tr-TR',{minim
 const pS=v=>{const a=Math.abs(v),e=v<0?'−':'';if(a>=1000)return e+nf(a/1000,a<1e4?1:0)+' mn $';if(a>=1)return e+nf(a,a<20?1:0)+' bin $';const d=a*1000;return e+(d>=20?nf(Math.round(d/10)*10):nf(d,d<10?1:0))+' $'};
 const aS=v=>v>=1e6?nf(v/1e6,1)+' mn':v>=1e4?nf(v/1e3,v<1e5?1:0)+' bin':nf(Math.round(v));
 const rs=L=>L[Math.floor(Math.random()*L.length)];
-let s,hizi=1,ivme=1,mesgul=false,sec2=[],mus=null,secili=null,gor={},no0=0,rekor=0,izli=null;const DK='serit-1',DO='serit-ogrendi';try{rekor=+localStorage.getItem(DK)||0}catch(e){}
+let s,hizi=1,ivme=1,mesgul=false,sec2=[],mus=null,secili=null,gor={},no0=0,rekor=0,izli=null;const DK='serit-1',DO='serit-ogrendi';
+/* ilerlemeyi siler (ses ayarı kalır); SF büyürse herkes bir kez baştan başlar */
+const SF='2',sil=()=>{rekor=0;gor={};try{for(const k of [DK,DO,'serit-mk'])localStorage.removeItem(k);localStorage.setItem('serit-sf',SF)}catch(e){}};
+try{if(localStorage.getItem('serit-sf')!==SF)sil();rekor=+localStorage.getItem(DK)||0}catch(e){}
 const bekle=ms=>new Promise(r=>setTimeout(r,ms/hizi/ivme));
 const GAM=[0,2,4,7,9,12,14,16,19,21,24,26,28],nota=i=>294*Math.pow(2,GAM[Math.min(12,i)]/12);
 
@@ -163,7 +166,8 @@ function elFaz(){if(!elVar(s)||s.T.kalan.length<2)return Promise.resolve();retur
 
 /* ---- hangi mekanik ---- */
 const MK={kay:['Kaynaşma',()=>bn('k','2')+bn('k','2')+bn('k','2')+ok+bn('k','12'),'Yan yana üç aynı renk tek boncuk olur, ikiye katlanır.'],huy:['Damak tadı',()=>`${bn('k','×2')}<s>${bn('f')}</s><s class="bs"></s>${bn('f','×2')}<s>${bn('k')}</s>`,'Huyunun rengini iki kat yer, tersini tükürür.'],rak:['Gözü olan',()=>`<span class="por ust">${kafaC({},0,'r','mkr')}</span>${ok}${bn('k','9')}`,'SohbetGPT en büyük boncuğa göz koyar. Önce sen yemezsen kapar.']};
-async function mkSec(){let c;try{c=JSON.parse(localStorage.getItem('serit-mk'))}catch(e){}c=c||{kay:1};const pr=levha(`<h2>Hangisini deneyelim?</h2><p>Birini aç ya da karıştır. Hepsinde elin şeritte: başta ve duraklarda iki boncuğu taşırsın.</p><div class="mks">${Object.keys(MK).map(k=>`<button data-mk="${k}" aria-pressed="${!!c[k]}"><b>${MK[k][0]}</b><span class="ku">${MK[k][1]()}</span><p>${MK[k][2]}</p></button>`).join('')}</div>`,'Başla');
+async function mkSec(){let c;try{c=JSON.parse(localStorage.getItem('serit-mk'))}catch(e){}c=c||{kay:1};const pr=levha(`<h2>Hangisini deneyelim?</h2><p>Birini aç ya da karıştır. Hepsinde elin şeritte: başta ve duraklarda iki boncuğu taşırsın.</p><div class="mks">${Object.keys(MK).map(k=>`<button data-mk="${k}" aria-pressed="${!!c[k]}"><b>${MK[k][0]}</b><span class="ku">${MK[k][1]()}</span><p>${MK[k][2]}</p></button>`).join('')}</div><button class="sfr">Her şeyi sıfırla</button>`,'Başla');
+ const sf=$('#lev .sfr');sf.onclick=()=>{Ses.ac();if(!sf.dataset.e){sf.dataset.e=1;sf.textContent='Emin misin? Bir daha dokun';return}sil();$('#perde').classList.remove('var');yeni((Date.now()%1e6)|0)};
  document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk;Ses.ac();c[k]=c[k]?0:1;b.setAttribute('aria-pressed',!!c[k]);Ses.n(c[k]?587:330,0,.1)});await pr;s.mk={};for(const k in MK)if(c[k])s.mk[k]=1;s.mkS=1;['kay','huy','rak','cal','el'].forEach(k=>delete gor[k]);izAn='';try{localStorage.setItem('serit-mk',JSON.stringify(c))}catch(e){}}
 $('#mkB').innerHTML=I('el');$('#mkB').onclick=async()=>{if(mesgul||s.T)return;await mkSec();ciz();hazirlik()};
 
@@ -202,7 +206,7 @@ async function ilk(){const A=$('#app');A.classList.add('sade');mesgul=true;s.mus
  akisP();for(let i=0;i<4;i++)await birBoncuk(1);while(uçan>0)await bekle(30);T.bed='k';gor.durak=1;const p=durak(['on','bedava']);laf('kaan','Biri sayıyı, biri parayı büyütür. İkisine de dokun, şeride bak.',15000);await p;await akis();
  try{localStorage.setItem(DO,1)}catch(e){}await yayin()}
 async function olayBak2(){const T=s.T;s.T=null;const o=olay(s);s.T=T;const d=OL2[o.id],y=await levha(`<h2>${d.h}</h2><p>${d.p}</p><div class="iki">${['a','b'].map(k=>`<button data-s="${k}"><b>${d[k][0]}</b><div class="so">${d[k][1]()}</div></button>`).join('')}</div>`,null);olaySec(s,o,y);ust();ekipC();return y}
-async function yeni(t){s=yeniOyun(t);mus=null;sec2=[];mesgul=false;izli=null;izAn='';ekipVar=new Set();altinK=null;temizle();PN.innerHTML='';ciz();let og=0;try{og=localStorage.getItem(DO)}catch(e){}
+async function yeni(t){s=yeniOyun(t);mus=null;sec2=[];mesgul=false;izli=null;izAn='';ekipVar=new Set();altinK=null;temizle();clearTimeout(lafT);$('#laf').classList.remove('var');PN.innerHTML='';ciz();let og=0;try{og=localStorage.getItem(DO)}catch(e){}
  if(!og||new URLSearchParams(location.search).has('ogren'))return ilk();await mkSec();ciz();await olayBak();hazirlik();ders('mus','Müşterini seç. Her biri tek rengin parasını verir.')}
 $('#ses').onclick=()=>{sesli=!sesli;try{localStorage.setItem('serit-ses',sesli?1:0)}catch(e){}$('#ses').innerHTML=I(sesli?'ses':'sus');Ses.ac();Ses.n(523,0,.1)};$('#ses').innerHTML=I(sesli?'ses':'sus');
 His.kur();robotKur();

@@ -24,7 +24,7 @@ Eğitim, modelin soldan sağa yediği bir boncuk dizisidir. Boncuğun **değeri*
 | Olaylardaki seçim | Kimin gelebileceği, hangi tekliflerin çıkacağı |
 
 ## İlk model: elinle öğren
-İlk oyunda ekran boş açılır, her şey tek tek gelir (adrese `?ogren` eklenirse yeniden oynanır):
+İlk oyunda ekran boş açılır, her şey tek tek gelir (mekanik penceresindeki "Her şeyi sıfırla" ya da adresteki `?ogren` yeniden oynatır):
 1. Boncuğa dokunup beş tanesini kendin yedirirsin: sayı akıl, renk karakter.
 2. Bayram olayından gelen kişi kuralını tek boncuk dizisinde gösterir.
 3. İlk müşteri gelir; altın halkalı boncuk para demektir.
