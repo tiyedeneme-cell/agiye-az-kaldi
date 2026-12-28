@@ -6,7 +6,8 @@ Atılabilir prototip, asıl oyunun hiçbir dosyasını kullanmaz ve değiştirme
 SORU:      Eğitimi izlemek ve üç kez araya girmek heyecan veriyor mu, şirketin her parçası bu eğitimde hissediliyor mu?
 KALIR:     Ekip arka arkaya zıplayınca gülümsetiyor, oyuncu duraklarda düşünüyor, bitince öbür seçimlerle yeniden başlıyor.
 ÇÖPE:      Durakta hep ilk göze çarpana basılıyor ya da iki farklı geçmiş aynı oyun gibi geliyor.
-SONUÇ:     Henüz bir insan oynamadı.
+SONUÇ:     1. tur: "tam anlamadım mantığını, başta tam göstermiyor, yeterince juicy değil".
+           Öğretici ve his baştan yapıldı. 2. tur henüz oynanmadı.
 ```
 
 ## Tek kural
@@ -19,6 +20,18 @@ Eğitim, modelin soldan sağa yediği bir boncuk dizisidir. Boncuğun **değeri*
 | Çalışan | Tek bir kuralı var: şu geçince şunu yapar. Zam kuralı büyütür |
 | Eski model | Kendi renginden boncuk katar |
 | Olaylardaki seçim | Kimin gelebileceği, hangi tekliflerin çıkacağı |
+
+## İlk model: elinle öğren
+İlk oyunda ekran boş açılır, her şey tek tek gelir (adrese `?ogren` eklenirse yeniden oynanır):
+1. Boncuğa dokunup beş tanesini kendin yedirirsin: sayı akıl, renk karakter.
+2. Bayram olayından gelen kişi kuralını tek boncuk dizisinde gösterir.
+3. İlk müşteri gelir; altın halkalı boncuk para demektir.
+4. İki teklif: biri sayıyı, biri parayı büyütür.
+
+Müşteri ve veri seçimi 2. modelde, korsan kitap 3., eski modelin satışı 4. modelde açılır.
+
+## His (`his.js`)
+Üç kademe: boncuk yendi (küçük), biri zıpladı (orta), sayı patladı ya da puan indi (büyük). Etki, boncuğun toplam içindeki payıyla büyür. Zincir uzadıkça nota yükselir, sayı ısınır. Çalışanın kuralı doldukça boncukları yanar, geri sayımı azalır; zıplamadan önce belli olur. Ses kapatılabilir; "hareketi azalt" ayarında sarsıntı ve parçacık yoktur.
 
 ## Bir model
 1. **Kim için?** Her müşteri tek rengin parasını verir.

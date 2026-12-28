@@ -118,8 +118,8 @@ function cikar(s,k){delete s.ekip[k];if(k==='usta')s.iz.usta=0}
 /* ---- Olaylar: iki seçenek, ikisi de şirkette kalır ---- */
 const OLAY=[
  {id:'bayram',no:0,a:s=>{s.iz.koy=1;s.ekip.ozan=1},b:s=>{s.iz.koy=0;s.ekip.defne=1;s.kasa+=3}},
- {id:'torrent',no:1,a:s=>{s.iz.korsan=1},b:s=>{s.iz.korsan=0;s.iz.elif=1}},
- {id:'sat',no:2,a:s=>{s.kasa+=Math.round(s.modeller.at(-1).q*birim(s)*AYAR.satK+6)},b:s=>{s.iz.usta=1;const m=s.modeller.reduce((x,y)=>y.q>x.q?y:x);s.usta={k:m.k,q:m.q};s.ekip.usta=1}}];
+ {id:'torrent',no:2,a:s=>{s.iz.korsan=1},b:s=>{s.iz.korsan=0;s.iz.elif=1}},
+ {id:'sat',no:3,a:s=>{s.kasa+=Math.round(s.modeller.at(-1).q*birim(s)*AYAR.satK+6)},b:s=>{s.iz.usta=1;const m=s.modeller.reduce((x,y)=>y.q>x.q?y:x);s.usta={k:m.k,q:m.q};s.ekip.usta=1}}];
 const olay=s=>OLAY.find(o=>o.no===s.no&&!s.iz['o_'+o.id]);
 function olaySec(s,o,y){s.iz['o_'+o.id]=y;o[y](s);if(o.id==='torrent'&&y==='b'&&!s.ekip.elif)s.aday=['elif',...s.aday.filter(k=>k!=='elif')].slice(0,2)}
 if(typeof module!=='undefined')module.exports={AYAR,RENKLER,EKIP,EKS,TEK,OLAY,yeniOyun,basla,ye,durakMi,teklif,dene,kopya,lider,odeme,puan,gider,pay,kat,itbFark,yayinla,adaylar,sunF,zamF,alF,dolu,koltuk,sunucuAl,iseAl,zam,cikar,olay,olaySec,boy,birim,say,sec,zar};
