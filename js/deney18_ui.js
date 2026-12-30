@@ -67,7 +67,7 @@ G.typeInto=typeInto=function(el,txt,who){if(typeof typing!=='undefined'&&typing)
 const duygu=id=>{if(!id)return false;if(id==='cemCto'||id==='yeniden'||id==='yeniden2')return true;if(id.startsWith('ms_')&&G.LROWS){const r=LROWS.find(x=>'ms_'+x[0]===id);return !!(r&&r[2]==='duygu')}const E=EV[id];return !!(E&&['anne','baba'].includes(E.who)&&E.major)};
 {const _se=showEvent;G.showEvent=showEvent=function(id,done){const kis=duygu(id)&&typeof A!=='undefined'&&A.ctx&&A.musG;
  if(kis)try{A.musG.gain.setTargetAtTime(A.mus?.08:0,A.ctx.currentTime,.3)}catch(e){}
- return _se(id,function(){if(kis)try{A.musG.gain.setTargetAtTime(A.mus?.3:0,A.ctx.currentTime,.6)}catch(e){}if(done)return done.apply(this,arguments)})}}
+ const R=_se(id,function(){if(kis)try{A.musG.gain.setTargetAtTime(A.mus?.3:0,A.ctx.currentTime,.6)}catch(e){}if(done)return done.apply(this,arguments)});if(typeof DQ!=='undefined'&&DQ)DQ.duygu=duygu(id);return R}}
 
 const CSS18=`
 body.tk #main .gvl{display:grid;gap:8px;margin-top:10px}

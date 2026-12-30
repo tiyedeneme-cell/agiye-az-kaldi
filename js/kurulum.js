@@ -26,7 +26,7 @@ showTitle=function(){
  <div class="ykart">${TKSTUDIO()}<div class="yktalk"><b>Baba</b> “Arabayı nereye park edeyim?”</div></div>
  <div class="ykmenu">${g?btn('tContinue',`<span>Devam et<small>${esc(g.co.name)} · ${esc(dateStr(g.w))}</small></span>${right}`,'ykgo'):''}
  ${btn('tNew','Yeni şirket kur '+right,g?'ykborder':'ykgo')}
- ${btn('help','Nasıl oynanır?','ykplain')}<div class="ykfine">Hiciv · Tüm karakterler parodidir. · v0.12.0</div>
+ ${btn('help','Nasıl oynanır?','ykplain')}<div class="ykfine">Hiciv · Tüm karakterler parodidir. · v0.12.2</div>
  </div></div>`,'ykstart')
 }
 const steps=st=>`<div class="yktop">${btn('cBack',left,'ykback','aria-label="Geri"')}<div><small>${st?'2 / 2':'1 / 2'}</small><strong>${st?'Şirketini kur':'Kurucunu seç'}</strong></div><div class="yksteps"><i></i><i class="${st?'':'off'}"></i></div></div>`
