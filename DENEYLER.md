@@ -586,3 +586,15 @@ Eğitim, modelin yediği bir boncuk dizisi. Boncuğun değeri akıl, rengi karak
 **Ölçüm:** İlk kurguda en büyük sayı neredeyse hep en çok parayı veriyordu (anların yüzde 97'si), ikilem yoktu. Müşteri baştan seçilince bu oran yüzde 72'ye indi. Üç olaydaki seçim değişince ortaya başka bir şirket çıkıyor: bir yolda modellerin yüzde 85'i ukala, öbüründe yüzde 58'i efendi. Ayrıntı ve zayıf yerler `deneme/serit/README.md` içinde.
 
 **Sonuç:** "tam anlamadım kral mantığını. oyun başta tam göstermiyor da gibi. bir de yeterince juicy değil". İlk model elle oynanan bir öğreticiye çevrildi, his baştan yapıldı. İkinci tur: "oyunun core eğlenceli bence artık. bunun üstüne mekanik inşa etmek daha keyifli olabilir". Puan anlaşılmıyordu, rakiple yan yana gösterildi. Üstüne açılıp kapanan üç mekanik kondu: kaynaşma, damak tadı, göz koyan rakip; hepsinde boncuklar elle taşınıyor. Üçüncü tur: "hep bizi turuncu morla başlatıyor. bu sebeple oyunda turuncu veya mor gitmek zorunda kalıyoruz", "mavi ve pembenin hiçbir olayı yok neredeyse", "tokenlerin base değerlerini çok arttıramadığımız için bir yerden sonra çok takılıyoruz". Oyun artık dört renkten birini seçerek başlıyor, 20 kişilik havuzdan her modelden sonra üç aday geliyor, her rengin kendi huyu var (mavi kalıcı büyür, pembenin beşincisi final), boncuğun değeri satın alınıyor. Oynandı: "oyunun bütün ekonomisini bozmuşsun, 7. modelde 200-300 milyon dolar kazanıyoruz". Haklı: müşteri boncuk başına sınırsız ödüyordu, ölçen bot da elini kullanmıyordu. Müşterilere bütçe geldi (dolunca gerisi yalnız akıl), ölçüme elini kullanan oyuncu eklendi. Bütçe de tutmadı: "hangi oyunda böyle bir tasarım gördün", "maviyi ve Suat'ı alıyoruz oyun bitiyor", "kafa yormalık bir şey kalmamış", "ilk hali bayağı eğlenceliydi". Ders: sorun paranın büyüklüğü değil, akılla paranın aynı sayı olması ve çalışanların hep kendi rengini büyütmesiydi. Tavan kalktı, müşteri sayı her katlandığında bir kez daha ödüyor; çalışanlar yeniden başka boncuğa iş yapıyor (mavi yükler, mor katlar, pembe patlatır); kalıcı kendini büyütme kalktı. Katlandıkça ödeme de tutmadı: "batch yaptın para kazanma olayını". Para ilk sürümdeki gibi boncuk boncuk akıyor. Ders: denge için oyuncunun kazancına dokunma, büyümenin bedeline dokun; patlamanın kaynağı aynı boncukta çarpışan çarpanlardı, artık toplanıyorlar. Bu hali henüz oynanmadı. Asıl oyunun kodu değişmedi.
+
+---
+
+## Deneme: Nesil (ana oyunun yeni çekirdeği için)
+
+**Soru:** Ana oyunda bir kez iyi oynayan sonsuza kadar kazanıyordu, seçimlerin ağırlığı yoktu. Çözülen durumun her nesilde bozulduğu bir çekirdek düşündürür mü?
+
+Makineler ya müşteriye ya eğitime çalışır. Yeni nesli kim çıkarırsa çıkarsın eski modeller ölür, rakibin tarihi bilinmez. Kod ve kurallar `deneme/nesil/` altında, ana oyuna dokunmaz. Araştırma dayanağı: `reports/Tycoon oyunlarının çekirdek mekanikleri.md`.
+
+**Botlar:** gelişigüzel oynayan %0–1, en iyi tek formül %10–27, duruma bakan %59–82 kazanıyor.
+
+**Karar:** Bekliyor, kullanıcı oynayacak.
